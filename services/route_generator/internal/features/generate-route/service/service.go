@@ -6,6 +6,7 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
 )
 
+//go:generate mockgen -source service.go -destination mocks/generate_route_repository.go -package mocks
 type GenerateRouteRepository interface {
 	FindCandidates(
 		ctx context.Context,
