@@ -21,9 +21,38 @@ type fakeGenerateRouteRepository struct {
 func (f *fakeGenerateRouteRepository) FindCandidates(
 	ctx context.Context,
 	criteria FindCandidatesCriteria,
-) ([]domain.Route, error) {
+) ([]domain.Place, error) {
 	f.called = true
-	return []domain.Route{}, nil
+	return []domain.Place{
+		{
+			ID:                   1,
+			CityName:             "Nizhny Novgorod",
+			Name:                 "Stop 1",
+			Description:          "Stop 1 description",
+			PlaceType:            domain.PlaceType(domain.PlaceTypeExterior),
+			Categories:           []domain.Category{},
+			Interests:            []domain.Interest{},
+			Latitude:             55.7539,
+			Longitude:            37.6208,
+			Address:              "Some stop address",
+			VisitDurationMinutes: 60,
+			Status:               "open",
+		},
+		{
+			ID:                   2,
+			CityName:             "Nizhny Novgorod",
+			Name:                 "Stop 2",
+			Description:          "Stop 2 description",
+			PlaceType:            domain.PlaceType(domain.PlaceTypeExterior),
+			Categories:           []domain.Category{},
+			Interests:            []domain.Interest{},
+			Latitude:             55.7539,
+			Longitude:            37.6208,
+			Address:              "Some stop address",
+			VisitDurationMinutes: 60,
+			Status:               "open",
+		},
+	}, nil
 }
 
 func newValidTrip() *domain.Trip {
