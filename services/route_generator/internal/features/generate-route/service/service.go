@@ -10,7 +10,7 @@ type GenerateRouteRepository interface {
 	FindCandidates(
 		ctx context.Context,
 		criterial FindCandidatesCriteria,
-	) ([]domain.Route, error)
+	) ([]domain.Place, error)
 }
 type GenerateRouteService struct {
 	generateRouteRepository GenerateRouteRepository
