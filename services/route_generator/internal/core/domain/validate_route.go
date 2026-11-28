@@ -1,7 +1,10 @@
 package domain
 
 import (
+	"strings"
 	"time"
+
+	"github.com/nyaruka/phonenumbers"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
@@ -16,6 +19,18 @@ func validateRouteTravelMode(travelMode TravelMode) error {
 	default:
 		return core_errors.ErrUnsupportedRouteTravelMode
 	}
+}
+
+func validateCategories(categories []Category) error {
+	for _, category := range categories {
+		if len([]rune(strings.TrimSpace(string(category)))) == 0 {
+			return core_errors.ErrInvalidCategory
+		}
+		if _, ok := AllowedCategories[category]; !ok {
+			return core_errors.ErrUnsupportedCategory
+		}
+	}
+	return nil
 }
 
 func validateRouteDistance(distance int) error {
@@ -89,14 +104,14 @@ func validateDepartureTime(departureTime time.Time) error {
 	return nil
 }
 
-func validateRouteStopTimesOrder(arrivalTime time.Time, visitDuration time.Duration, departureTime time.Time) error {
-	if visitDuration < 0 {
+func validateRouteStopTimesOrder(arrivalTime time.Time, visitDurationMinutes int, departureTime time.Time) error {
+	if visitDurationMinutes < 0 {
 		return core_errors.ErrInvalidRouteStopDatesOrder
 	}
 	if arrivalTime.After(departureTime) {
 		return core_errors.ErrInvalidRouteStopDatesOrder
 	}
-	if arrivalTime.Add(visitDuration).After(departureTime) {
+	if arrivalTime.Add(time.Duration(visitDurationMinutes) * time.Minute).After(departureTime) {
 		return core_errors.ErrInvalidRouteStopDatesOrder
 	}
 	return nil
@@ -123,10 +138,10 @@ func validateStopsAndLegs(stops []RouteStop, legs []RouteLeg) error {
 	existingStops := map[int]struct{}{}
 
 	for _, stop := range stops {
-		if _, ok := existingStops[stop.ID]; ok {
+		if _, ok := existingStops[stop.Position]; ok {
 			return core_errors.ErrDuplicateRouteStopID
 		}
-		existingStops[stop.ID] = struct{}{}
+		existingStops[stop.Position] = struct{}{}
 	}
 
 	for _, leg := range legs {
@@ -139,6 +154,52 @@ func validateStopsAndLegs(stops []RouteStop, legs []RouteLeg) error {
 		if _, ok := existingStops[leg.ToStopID]; !ok {
 			return core_errors.ErrInvalidRouteLegStopReference
 		}
+	}
+	return nil
+}
+
+func validateRouteStopAddress(address string) error {
+	if len([]rune(address)) == 0 {
+		return core_errors.ErrInvalidAddress
+	}
+	return nil
+}
+
+func validateRouteStopWebsiteURL(websiteURL string) error {
+	if len([]rune(websiteURL)) == 0 {
+		return core_errors.ErrInvalidWebsiteURL
+	}
+	return nil
+}
+
+func validateRouteStopVisitDurationMinutes(visitDurationMinutes int) error {
+	if visitDurationMinutes < 0 {
+		return core_errors.ErrInvalidRouteStopVisitDurationMinutes
+	}
+	return nil
+}
+
+func validateRouteStopOpeningHours(openingHours []OpeningHours) error {
+	for _, openingHour := range openingHours {
+		if openingHour.OpensAt >= openingHour.ClosesAt {
+			return core_errors.ErrInvalidRouteStopOpeningHours
+		}
+	}
+	return nil
+}
+
+func validatePhoneNumber(phoneNumber string) error {
+	num, err := phonenumbers.Parse(phoneNumber, "")
+	if err != nil {
+		return core_errors.ErrInvalidPhoneNumber
+	}
+
+	if !phonenumbers.IsValidNumber(num) {
+		return core_errors.ErrInvalidPhoneNumber
+	}
+
+	if phoneNumber != phonenumbers.Format(num, phonenumbers.E164) {
+		return core_errors.ErrInvalidPhoneNumber
 	}
 	return nil
 }

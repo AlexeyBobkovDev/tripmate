@@ -17,8 +17,10 @@ func validRoute() *Route {
 }
 
 func validRouteDay(futureDate time.Time) RouteDay {
+	websiteURL := "https://stop.example.com"
+
 	secondValidStop := validStop(futureDate)
-	secondValidStop.ID = 2
+
 	secondValidStop.PlaceID = 2
 	secondValidStop.Position = 2
 
@@ -28,15 +30,15 @@ func validRouteDay(futureDate time.Time) RouteDay {
 		DayNumber: 1,
 		Stops: []RouteStop{
 			{
-				ID:            1,
 				PlaceID:       1,
 				Position:      1,
 				Name:          "Stop",
 				Description:   "Stop description",
+				Address:       "Some stop address",
+				WebsiteURL:    &websiteURL,
 				Coordinates:   Coordinates{Latitude: 55.7539, Longitude: 37.6208},
 				ArrivalTime:   futureDate.Add(time.Hour),
 				DepartureTime: futureDate.Add(2 * time.Hour),
-				VisitDuration: 30 * time.Minute,
 			},
 			secondValidStop,
 		},
@@ -54,16 +56,18 @@ func validRouteDay(futureDate time.Time) RouteDay {
 }
 
 func validStop(futureDate time.Time) RouteStop {
+	websiteURL := "https://stop.example.com"
+
 	return RouteStop{
-		ID:            1,
 		PlaceID:       1,
 		Position:      1,
 		Name:          "Stop",
 		Description:   "Stop description",
+		Address:       "Some stop address",
+		WebsiteURL:    &websiteURL,
 		Coordinates:   Coordinates{Latitude: 55.7539, Longitude: 37.6208},
 		ArrivalTime:   futureDate.Add(time.Hour),
 		DepartureTime: futureDate.Add(2 * time.Hour),
-		VisitDuration: 30 * time.Minute,
 	}
 }
 
@@ -78,7 +82,7 @@ func TestRoute_Validate(t *testing.T) {
 		{name: "no days", mutate: func(r *Route) { r.Days = nil }, wantErr: core_errors.ErrInvalidRouteDaysAmount},
 		{name: "day without stops", mutate: func(r *Route) { r.Days = []RouteDay{{ID: 1, Date: time.Now().Add(24 * time.Hour), DayNumber: 1}} }, wantErr: core_errors.ErrInvalidRouteDayStopsAmount},
 		{name: "day with invalid stop", mutate: func(r *Route) {
-			r.Days = []RouteDay{{ID: 1, Date: time.Now().Add(24 * time.Hour), DayNumber: 1, Stops: []RouteStop{{ID: 1, PlaceID: 1, Position: 0}}, Legs: []RouteLeg{}}}
+			r.Days[0].Stops[0].Position = 0
 		}, wantErr: core_errors.ErrInvalidRouteStopPosition},
 		{name: "day with invalid date", mutate: func(r *Route) {
 			r.Days = []RouteDay{{ID: 1, Date: time.Time{}, DayNumber: 1, Stops: validRouteDay(time.Now().Add(24 * time.Hour)).Stops, Legs: validRouteDay(time.Now().Add(24 * time.Hour)).Legs}}

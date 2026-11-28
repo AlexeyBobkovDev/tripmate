@@ -3,24 +3,28 @@ package domain
 import "time"
 
 type RouteStop struct {
-	ID      int
 	PlaceID int
 
-	Position    int
-	Name        string
-	Description string
+	Position int
+
+	Name                 string
+	Description          string
+	Categories           []Category
+	Interests            []Interest
+	Address              string
+	WebsiteURL           *string
+	Phone                *string
+	VisitDurationMinutes int
+
+	OpeningHours []OpeningHours
 
 	Coordinates Coordinates
 
 	ArrivalTime   time.Time
 	DepartureTime time.Time
-	VisitDuration time.Duration
 }
 
 func (s *RouteStop) Validate() error {
-	if err := validateID(s.ID); err != nil {
-		return err
-	}
 	if err := validateID(s.PlaceID); err != nil {
 		return err
 	}
@@ -33,6 +37,31 @@ func (s *RouteStop) Validate() error {
 	if err := validateRouteStopDescription(s.Description); err != nil {
 		return err
 	}
+	if err := validateCategories(s.Categories); err != nil {
+		return err
+	}
+	if err := validateInterests(s.Interests); err != nil {
+		return err
+	}
+	if err := validateRouteStopAddress(s.Address); err != nil {
+		return err
+	}
+	if s.WebsiteURL != nil {
+		if err := validateRouteStopWebsiteURL(*s.WebsiteURL); err != nil {
+			return err
+		}
+	}
+	if s.Phone != nil {
+		if err := validatePhoneNumber(*s.Phone); err != nil {
+			return err
+		}
+	}
+	if err := validateRouteStopVisitDurationMinutes(s.VisitDurationMinutes); err != nil {
+		return err
+	}
+	if err := validateRouteStopOpeningHours(s.OpeningHours); err != nil {
+		return err
+	}
 	if err := s.Coordinates.Validate(); err != nil {
 		return err
 	}
@@ -42,7 +71,7 @@ func (s *RouteStop) Validate() error {
 	if err := validateDepartureTime(s.DepartureTime); err != nil {
 		return err
 	}
-	if err := validateRouteStopTimesOrder(s.ArrivalTime, s.VisitDuration, s.DepartureTime); err != nil {
+	if err := validateRouteStopTimesOrder(s.ArrivalTime, s.VisitDurationMinutes, s.DepartureTime); err != nil {
 		return err
 	}
 

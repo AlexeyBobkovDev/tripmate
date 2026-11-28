@@ -67,7 +67,7 @@ func TestRouteCreateValidate(t *testing.T) {
 		{
 			name: "day with invalid stop",
 			mutate: func(r *RouteCreate) {
-				r.Days = []RouteDay{{ID: 1, Date: futureDate, DayNumber: 1, Stops: []RouteStop{{ID: 1, PlaceID: 1, Position: 0}}, Legs: []RouteLeg{}}}
+				r.Days[0].Stops[0].Position = 0
 			},
 			wantErr: core_errors.ErrInvalidRouteStopPosition,
 		},
