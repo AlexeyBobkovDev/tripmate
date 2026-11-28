@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"strings"
 	"time"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -108,6 +109,18 @@ func validateRouteDayDate(date time.Time) error {
 	}
 	if date.Before(time.Now().UTC()) {
 		return core_errors.ErrInvalidRouteDayDate
+	}
+	return nil
+}
+
+func validateCategories(categories []Category) error {
+	for _, category := range categories {
+		if len([]rune(strings.TrimSpace(string(category)))) == 0 {
+			return core_errors.ErrInvalidCategory
+		}
+		if _, ok := AllowedCategories[category]; !ok {
+			return core_errors.ErrUnsupportedCategory
+		}
 	}
 	return nil
 }
