@@ -52,8 +52,10 @@ func (s *RouteStop) Validate() error {
 	if err := validateRouteStopAddress(s.Address); err != nil {
 		return err
 	}
-	if err := validateRouteStopWebsiteURL(*s.WebsiteURL); err != nil {
-		return err
+	if s.WebsiteURL != nil {
+		if err := validateRouteStopWebsiteURL(*s.WebsiteURL); err != nil {
+			return err
+		}
 	}
 	if s.Phone != nil {
 		if err := validatePhoneNumber(*s.Phone); err != nil {
