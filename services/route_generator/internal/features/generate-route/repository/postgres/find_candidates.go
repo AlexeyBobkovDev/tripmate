@@ -28,6 +28,7 @@ SELECT p.id,
 FROM route_generator.places p
 JOIN route_generator.cities c ON p.city_id = c.id
 WHERE c.name = $1 AND
+	p.status = 'active' AND
 	interests && $2::TEXT[];
 `
 
