@@ -20,7 +20,7 @@ String defaultApiBaseUrl() {
   }
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     // The Android emulator reaches the host machine through 10.0.2.2.
-    return 'http://10.0.2.2:8080/api/v1';
+    return 'http://192.168.0.105:8080/api/v1';
   }
   if (kIsWeb) {
     // A hosted build talks to its own origin, which the preview server
