@@ -32,3 +32,6 @@ profile.cov
 # Service folders
 out/
 data/
+
+# Preview server (root npm project serving the Flutter web build)
+node_modules/

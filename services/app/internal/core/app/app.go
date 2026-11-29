@@ -129,14 +129,14 @@ func NewApplication(ctx context.Context, isProd bool) (*Application, error) {
 
 	var httpServer *core_server.HTTPServer
 	middlewareConfig := core_middleware.NewConfigMust()
-	corsConfiguration := core_middleware.NewCORSConfigMust()
+	//corsConfiguration := core_middleware.NewCORSConfigMust()
 	if isProd {
 		httpServer = core_server.NewHTTPServer(
 			core_server.NewConfigMust(),
 			logger,
-			core_middleware.CORSMiddleware(
-				corsConfiguration,
-			),
+			//core_middleware.CORSMiddleware(
+			//	corsConfiguration,
+			//),
 			core_middleware.RateLimiterMiddleware(
 				middlewareConfig.MaxReqAmount,
 				middlewareConfig.WindowSize,

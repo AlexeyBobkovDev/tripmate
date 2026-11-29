@@ -1,0 +1,15 @@
+{
+  "name": "tripmate",
+  "private": true,
+  "description": "Preview server for the TripMate Flutter web build (apps/mobile/build/web).",
+  "scripts": {
+    "dev": "vite",
+    "web": "sh -c 'cd apps/mobile && ${FLUTTER:-flutter} build web --release --no-web-resources-cdn && cd build/web && rm -f *.symbols flutter.js.map canvaskit/*.symbols canvaskit/*/*.symbols canvaskit/skwasm* canvaskit/wimp* && rm -rf canvaskit/webparagraph'"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
