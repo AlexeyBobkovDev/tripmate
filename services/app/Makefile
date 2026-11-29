@@ -84,10 +84,10 @@ migrate-action:
 		if [ -z "$(name)" ]; then printf '\033[1;31mERROR:\033[0m specify name=...\n'; exit 1; fi; \
 		$(MIGRATE_CMD) create -dir $(MIGRATE_DIR) -ext sql -seq "$(name)"; \
 	elif [ "$(action)" = "up" ] || [ "$(action)" = "down" ]; then \
-		$(MIGRATE_CMD) -path=$(MIGRATE_DIR) -database=postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(APP_POSTGRES_PORT)/$(POSTGRES_DB)?sslmode=disable $(action); \
+		$(MIGRATE_CMD) -path=$(MIGRATE_DIR) -database=postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(APP_EXTERNAL_POSTGRES_PORT)/$(POSTGRES_DB)?sslmode=disable $(action); \
 	elif [ "$(action)" = "force" ]; then \
 		if [ -z "$(v)" ]; then printf '\033[1;31mERROR:\033[0m specify migration version with v=VERSION\n'; exit 1; fi; \
-		$(MIGRATE_CMD) -path=$(MIGRATE_DIR) -database=postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(APP_POSTGRES_PORT)/$(POSTGRES_DB)?sslmode=disable force "$(v)"; \
+		$(MIGRATE_CMD) -path=$(MIGRATE_DIR) -database=postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(APP_EXTERNAL_POSTGRES_PORT)/$(POSTGRES_DB)?sslmode=disable force "$(v)"; \
 	else \
 		printf '\033[1;31mERROR:\033[0m unsupported migration action: %s\n' "$(action)"; exit 1; \
 	fi
