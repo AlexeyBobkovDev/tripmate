@@ -70,7 +70,7 @@ func convertStopFromDomainToDTO(stop domain.RouteStop) *route_generator_api_v1.R
 		WebsiteUrl:           websiteURL,
 		Phone:                phone,
 		VisitDurationMinutes: int32(stop.VisitDurationMinutes),
-		OpeningHours:         openingHoursDomainToDTO(stop.OpeningHours),
+		WorkingHours:         openingHoursDomainToDTO(stop.WorkingHours),
 		Coordinates:          convertStartCoordinatesDomainToDTO(stop.Coordinates),
 		ArrivalTime:          timestamppb.New(stop.ArrivalTime),
 		DepartureTime:        timestamppb.New(stop.DepartureTime),
@@ -127,15 +127,15 @@ func categoriesDomainToDTO(categories []domain.Category) []route_generator_api_v
 	return convertedCategories
 }
 
-func openingHoursDomainToDTO(openingHours []domain.OpeningHours) []*route_generator_common_v1.OpeningHours {
-	convertedOpeningHours := make([]*route_generator_common_v1.OpeningHours, len(openingHours))
-	for ind := range openingHours {
-		convertedOpeningHours[ind] = &route_generator_common_v1.OpeningHours{
-			OpensAt:  int32(openingHours[ind].OpensAt),
-			ClosesAt: int32(openingHours[ind].ClosesAt),
+func openingHoursDomainToDTO(workingHours []domain.WorkingHours) []*route_generator_common_v1.WorkingHours {
+	convertedWorkingHours := make([]*route_generator_common_v1.WorkingHours, len(workingHours))
+	for ind := range workingHours {
+		convertedWorkingHours[ind] = &route_generator_common_v1.WorkingHours{
+			OpensAt:  int32(workingHours[ind].OpensAt),
+			ClosesAt: int32(workingHours[ind].ClosesAt),
 		}
 	}
-	return convertedOpeningHours
+	return convertedWorkingHours
 }
 
 func convertLegsFromDomainToDTO(legs []domain.RouteLeg) []*route_generator_api_v1.RouteLeg {

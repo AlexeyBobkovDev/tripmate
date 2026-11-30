@@ -19,7 +19,7 @@ type RouteStop struct {
 	Phone                *string    `json:"phone"`
 	VisitDurationMinutes int        `json:"visit_duration_minutes"   example:"60"`
 
-	OpeningHours []OpeningHours `json:"opening_hours"`
+	WorkingHours []WorkingHours `json:"opening_hours"`
 
 	Coordinates Coordinates `json:"coordinates"`
 
@@ -65,7 +65,7 @@ func (s *RouteStop) Validate() error {
 	if err := validateRouteStopVisitDurationMinutes(s.VisitDurationMinutes); err != nil {
 		return err
 	}
-	if err := validateRouteStopOpeningHours(s.OpeningHours); err != nil {
+	if err := validateRouteStopWorkingHours(s.WorkingHours); err != nil {
 		return err
 	}
 	if err := s.Coordinates.Validate(); err != nil {

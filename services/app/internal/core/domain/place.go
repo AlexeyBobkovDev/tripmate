@@ -5,10 +5,9 @@ type Place struct {
 	CityName             string
 	Name                 string
 	Description          string
-	ShortDescription     string
 	PlaceType            PlaceType
-	Categories           []string
-	Interests            []string
+	Categories           []Category
+	Interests            []Interest
 	Latitude             float64
 	Longitude            float64
 	Address              string
@@ -16,6 +15,5 @@ type Place struct {
 	Phone                *string
 	VisitDurationMinutes int
 	Status               string
-	OpeningHours         []Schedule
-	Exceptions           []Exception
+	WorkingHours         []WorkingHours
 }

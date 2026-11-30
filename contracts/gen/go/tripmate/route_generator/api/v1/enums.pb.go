@@ -7,12 +7,11 @@
 package route_generator_api_v1
 
 import (
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
-
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
 const (
@@ -358,16 +357,13 @@ func file_tripmate_route_generator_api_v1_enums_proto_rawDescGZIP() []byte {
 	return file_tripmate_route_generator_api_v1_enums_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_api_v1_enums_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-	file_tripmate_route_generator_api_v1_enums_proto_goTypes   = []any{
-		RouteStatus(0), // 0: tripmate.route_generator.api.v1.RouteStatus
-		TravelMode(0),  // 1: tripmate.route_generator.api.v1.TravelMode
-		Interest(0),    // 2: tripmate.route_generator.api.v1.Interest
-		Category(0),    // 3: tripmate.route_generator.api.v1.Category
-	}
-)
-
+var file_tripmate_route_generator_api_v1_enums_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_tripmate_route_generator_api_v1_enums_proto_goTypes = []any{
+	(RouteStatus)(0), // 0: tripmate.route_generator.api.v1.RouteStatus
+	(TravelMode)(0),  // 1: tripmate.route_generator.api.v1.TravelMode
+	(Interest)(0),    // 2: tripmate.route_generator.api.v1.Interest
+	(Category)(0),    // 3: tripmate.route_generator.api.v1.Category
+}
 var file_tripmate_route_generator_api_v1_enums_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
 	0, // [0:0] is the sub-list for method input_type

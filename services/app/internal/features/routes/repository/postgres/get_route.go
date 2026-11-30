@@ -213,11 +213,11 @@ func getRouteStops(
 			return nil, fmt.Errorf("failed to fetch route stop: %w", err)
 		}
 
-		openingHours, err := getOpeningHours(ctx, pool, routeStopResponse.ID)
+		openingHours, err := getWorkingHours(ctx, pool, routeStopResponse.ID)
 		if err != nil {
 			return nil, err
 		}
-		routeStopResponse.OpeningHours = openingHours
+		routeStopResponse.WorkingHours = openingHours
 
 		routeStopsResponses = append(routeStopsResponses, routeStopResponse)
 	}
@@ -228,11 +228,11 @@ func getRouteStops(
 	return routeStopsResponses, nil
 }
 
-func getOpeningHours(
+func getWorkingHours(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
 	stopID int,
-) ([]domain.OpeningHours, error) {
+) ([]domain.WorkingHours, error) {
 	openingHoursRows, err := pool.Query(
 		ctx,
 		getOpeningHoursQuery,
@@ -243,10 +243,10 @@ func getOpeningHours(
 	}
 	defer openingHoursRows.Close()
 
-	var openingHoursResponses []domain.OpeningHours
+	var openingHoursResponses []domain.WorkingHours
 
 	for openingHoursRows.Next() {
-		var openingHoursResponse domain.OpeningHours
+		var openingHoursResponse domain.WorkingHours
 		if err := openingHoursRows.Scan(
 			&openingHoursResponse.OpensAt,
 			&openingHoursResponse.ClosesAt,

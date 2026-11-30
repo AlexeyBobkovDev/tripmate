@@ -15,6 +15,5 @@ type Place struct {
 	Phone                *string
 	VisitDurationMinutes int
 	Status               string
-	OpeningHours         []Schedule
-	Exceptions           []Exception
+	WorkingHours         []WorkingHours
 }

@@ -47,7 +47,7 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 						WebsiteURL:           nil,
 						Phone:                nil,
 						VisitDurationMinutes: 60,
-						OpeningHours:         nil,
+						WorkingHours:         nil,
 						Coordinates:          domain.Coordinates{Latitude: 55.7539, Longitude: 37.6208},
 						ArrivalTime:          time.Date(2026, time.November, 14, 9, 0, 0, 0, time.UTC),
 						DepartureTime:        time.Date(2026, time.November, 14, 10, 0, 0, 0, time.UTC),

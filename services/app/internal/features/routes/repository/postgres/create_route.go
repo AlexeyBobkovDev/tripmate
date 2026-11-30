@@ -202,8 +202,8 @@ func (r *RoutesRepository) CreateRoute(
 			}
 			mapStopIDInTripToStopIDInDB[generatedRoute.Days[day_ind].Stops[stop_ind].Position] = routeResponse.Days[day_ind].Stops[stop_ind].ID
 
-			for _, openingHour := range stop.OpeningHours {
-				var scannedOpeningHour domain.OpeningHours
+			for _, openingHour := range stop.WorkingHours {
+				var scannedOpeningHour domain.WorkingHours
 
 				if err := tx.QueryRow(
 					ctx,
@@ -218,7 +218,7 @@ func (r *RoutesRepository) CreateRoute(
 					_ = tx.Rollback(ctx)
 					return nil, fmt.Errorf("failed to insert opening hours: %w", err)
 				}
-				routeResponse.Days[day_ind].Stops[stop_ind].OpeningHours = append(routeResponse.Days[day_ind].Stops[stop_ind].OpeningHours, openingHour)
+				routeResponse.Days[day_ind].Stops[stop_ind].WorkingHours = append(routeResponse.Days[day_ind].Stops[stop_ind].WorkingHours, openingHour)
 			}
 		}
 

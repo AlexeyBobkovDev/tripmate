@@ -2,7 +2,9 @@ package generate_route_service
 
 import (
 	"context"
+	"fmt"
 
+	"github.com/k0kubun/pp/v3"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -25,13 +27,24 @@ func (s *GenerateRouteService) GenerateRoute(
 
 	places, err := s.generateRouteRepository.FindCandidates(ctx, criteria)
 	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to get places")
+		return nil, status.Error(codes.Internal, fmt.Errorf("failed to get places: %w", err).Error())
 	}
 
-	route, err := generateItinerary(ctx, trip, places)
+	pp.Println(places)
+
+	organizedPlaces, err := organizePlacesWorkingHours(trip, places)
 	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to generate itinerary")
+		return nil, status.Error(codes.Internal, fmt.Errorf("failed to organize place's working hours: %w", err).Error())
 	}
+
+	pp.Println(organizedPlaces)
+
+	route, err := generateItinerary(ctx, trip, organizedPlaces)
+	if err != nil {
+		return nil, status.Error(codes.Internal, fmt.Errorf("failed to generate itinerary: %w", err).Error())
+	}
+
+	pp.Println(route)
 
 	// if err := route.Validate(); err != nil {
 	// 	return nil, status.Error(codes.Internal, "invalid returned route data")

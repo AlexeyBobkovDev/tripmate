@@ -21,7 +21,7 @@ func generateItinerary(
 	var routeStops []domain.RouteStop
 	for ind, place := range places {
 		var openingHours []domain.OpeningHours
-		for _, openHour := range place.OpeningHours {
+		for _, openHour := range place.WorkingHours {
 			openingHours = append(openingHours, openHour.OpeningHours)
 		}
 		routeStops = append(routeStops, domain.RouteStop{
@@ -39,7 +39,7 @@ func generateItinerary(
 				Latitude:  place.Latitude,
 				Longitude: place.Longitude,
 			},
-			OpeningHours:  openingHours,
+			WorkingHours:  place.WorkingHours,
 			ArrivalTime:   time.Now().Add(time.Duration(ind+1) * time.Hour),
 			DepartureTime: time.Now().Add(time.Duration(ind+1) * time.Hour),
 		})

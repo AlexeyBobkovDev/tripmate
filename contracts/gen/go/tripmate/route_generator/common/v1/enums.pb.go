@@ -7,12 +7,11 @@
 package route_generator_common_v1
 
 import (
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
-
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
 const (
@@ -97,13 +96,10 @@ func file_tripmate_route_generator_common_v1_enums_proto_rawDescGZIP() []byte {
 	return file_tripmate_route_generator_common_v1_enums_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_common_v1_enums_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-	file_tripmate_route_generator_common_v1_enums_proto_goTypes   = []any{
-		MealType(0), // 0: tripmate.route_generator.common.v1.MealType
-	}
-)
-
+var file_tripmate_route_generator_common_v1_enums_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_tripmate_route_generator_common_v1_enums_proto_goTypes = []any{
+	(MealType)(0), // 0: tripmate.route_generator.common.v1.MealType
+}
 var file_tripmate_route_generator_common_v1_enums_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
 	0, // [0:0] is the sub-list for method input_type

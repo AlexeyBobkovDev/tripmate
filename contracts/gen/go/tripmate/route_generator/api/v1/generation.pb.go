@@ -7,11 +7,10 @@
 package route_generator_api_v1
 
 import (
-	reflect "reflect"
-	unsafe "unsafe"
-
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	reflect "reflect"
+	unsafe "unsafe"
 )
 
 const (
@@ -33,7 +32,6 @@ var file_tripmate_route_generator_api_v1_generation_proto_goTypes = []any{
 	(*GenerateRouteRequest)(nil),  // 0: tripmate.route_generator.api.v1.GenerateRouteRequest
 	(*GenerateRouteResponse)(nil), // 1: tripmate.route_generator.api.v1.GenerateRouteResponse
 }
-
 var file_tripmate_route_generator_api_v1_generation_proto_depIdxs = []int32{
 	0, // 0: tripmate.route_generator.api.v1.RouteGeneratorService.GenerateRoute:input_type -> tripmate.route_generator.api.v1.GenerateRouteRequest
 	1, // 1: tripmate.route_generator.api.v1.RouteGeneratorService.GenerateRoute:output_type -> tripmate.route_generator.api.v1.GenerateRouteResponse

@@ -10,6 +10,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 	core_postgres_pool "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool"
 	core_postgres_pool_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/errors"
+	"github.com/jackc/pgx/v5"
 )
 
 const getTripQuery = `
@@ -149,7 +150,7 @@ func getTrip(
 
 		tripResponse.MealRequirements = append(tripResponse.MealRequirements, scannedMealRequirement)
 	}
-	if err := rows.Err(); err != nil {
+	if err := rows.Err(); err != nil && err != pgx.ErrNoRows {
 		return nil, fmt.Errorf("failed to scan rows: %w", err)
 	}
 

@@ -7,13 +7,12 @@
 package route_generator_api_v1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -96,15 +95,12 @@ func file_tripmate_route_generator_api_v1_generation_response_proto_rawDescGZIP(
 	return file_tripmate_route_generator_api_v1_generation_response_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_api_v1_generation_response_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-	file_tripmate_route_generator_api_v1_generation_response_proto_goTypes  = []any{
-		(*GenerateRouteResponse)(nil), // 0: tripmate.route_generator.api.v1.GenerateRouteResponse
-		RouteStatus(0),                // 1: tripmate.route_generator.api.v1.RouteStatus
-		(*RouteDay)(nil),              // 2: tripmate.route_generator.api.v1.RouteDay
-	}
-)
-
+var file_tripmate_route_generator_api_v1_generation_response_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tripmate_route_generator_api_v1_generation_response_proto_goTypes = []any{
+	(*GenerateRouteResponse)(nil), // 0: tripmate.route_generator.api.v1.GenerateRouteResponse
+	(RouteStatus)(0),              // 1: tripmate.route_generator.api.v1.RouteStatus
+	(*RouteDay)(nil),              // 2: tripmate.route_generator.api.v1.RouteDay
+}
 var file_tripmate_route_generator_api_v1_generation_response_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.api.v1.GenerateRouteResponse.status:type_name -> tripmate.route_generator.api.v1.RouteStatus
 	2, // 1: tripmate.route_generator.api.v1.GenerateRouteResponse.days:type_name -> tripmate.route_generator.api.v1.RouteDay

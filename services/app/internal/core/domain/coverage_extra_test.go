@@ -93,19 +93,19 @@ func TestValidateRouteStopOpeningHours(t *testing.T) {
 
 	tests := []struct {
 		name         string
-		openingHours []OpeningHours
+		workingHours []WorkingHours
 		wantErr      error
 	}{
 		{name: "no opening hours"},
-		{name: "valid opening hours", openingHours: []OpeningHours{{OpensAt: 9, ClosesAt: 18}}},
+		{name: "valid opening hours", workingHours: []WorkingHours{{OpensAt: 9, ClosesAt: 18}}},
 		{
 			name:         "opens at equals closes at",
-			openingHours: []OpeningHours{{OpensAt: 9, ClosesAt: 9}},
+			workingHours: []WorkingHours{{OpensAt: 9, ClosesAt: 9}},
 			wantErr:      core_errors.ErrInvalidRouteStopOpeningHours,
 		},
 		{
 			name:         "opens after closes",
-			openingHours: []OpeningHours{{OpensAt: 18, ClosesAt: 9}},
+			workingHours: []WorkingHours{{OpensAt: 18, ClosesAt: 9}},
 			wantErr:      core_errors.ErrInvalidRouteStopOpeningHours,
 		},
 	}
@@ -114,7 +114,7 @@ func TestValidateRouteStopOpeningHours(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			err := validateRouteStopOpeningHours(tt.openingHours)
+			err := validateRouteStopWorkingHours(tt.workingHours)
 			if tt.wantErr != nil {
 				require.ErrorIs(t, err, tt.wantErr)
 				return
@@ -174,7 +174,7 @@ func TestRouteStop_Validate_NewFields(t *testing.T) {
 			WebsiteURL:           &websiteURL,
 			Phone:                &validPhone,
 			VisitDurationMinutes: 60,
-			OpeningHours:         []OpeningHours{{OpensAt: 9, ClosesAt: 18}},
+			WorkingHours:         []WorkingHours{{OpensAt: 9, ClosesAt: 18}},
 			Coordinates:          Coordinates{Latitude: 55.7539, Longitude: 37.6208},
 			ArrivalTime:          time.Date(2026, time.October, 28, 12, 0, 0, 0, time.UTC),
 			DepartureTime:        time.Date(2026, time.October, 28, 14, 0, 0, 0, time.UTC),
@@ -219,7 +219,7 @@ func TestRouteStop_Validate_NewFields(t *testing.T) {
 		},
 		{
 			name:    "invalid opening hours",
-			mutate:  func(s *RouteStop) { s.OpeningHours = []OpeningHours{{OpensAt: 18, ClosesAt: 9}} },
+			mutate:  func(s *RouteStop) { s.WorkingHours = []WorkingHours{{OpensAt: 18, ClosesAt: 9}} },
 			wantErr: core_errors.ErrInvalidRouteStopOpeningHours,
 		},
 	}

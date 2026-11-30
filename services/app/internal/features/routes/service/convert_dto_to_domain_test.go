@@ -184,23 +184,23 @@ func TestConvertDtoToDomain_CategoriesDomainFromDTO(t *testing.T) {
 func TestConvertDtoToDomain_OpeningHoursDomainFromDTO(t *testing.T) {
 	tests := []struct {
 		name     string
-		input    []*route_generator_common_v1.OpeningHours
-		expected []domain.OpeningHours
+		input    []*route_generator_common_v1.WorkingHours
+		expected []domain.WorkingHours
 	}{
 		{
 			name:     "Empty opening hours",
-			input:    []*route_generator_common_v1.OpeningHours{},
-			expected: []domain.OpeningHours{},
+			input:    []*route_generator_common_v1.WorkingHours{},
+			expected: []domain.WorkingHours{},
 		},
 		{
 			name:     "Single opening hour",
-			input:    []*route_generator_common_v1.OpeningHours{{OpensAt: 9, ClosesAt: 18}},
-			expected: []domain.OpeningHours{{OpensAt: 9, ClosesAt: 18}},
+			input:    []*route_generator_common_v1.WorkingHours{{OpensAt: 9, ClosesAt: 18}},
+			expected: []domain.WorkingHours{{OpensAt: 9, ClosesAt: 18}},
 		},
 		{
 			name:     "Multiple opening hours",
-			input:    []*route_generator_common_v1.OpeningHours{{OpensAt: 9, ClosesAt: 18}, {OpensAt: 19, ClosesAt: 22}},
-			expected: []domain.OpeningHours{{OpensAt: 9, ClosesAt: 18}, {OpensAt: 19, ClosesAt: 22}},
+			input:    []*route_generator_common_v1.WorkingHours{{OpensAt: 9, ClosesAt: 18}, {OpensAt: 19, ClosesAt: 22}},
+			expected: []domain.WorkingHours{{OpensAt: 9, ClosesAt: 18}, {OpensAt: 19, ClosesAt: 22}},
 		},
 	}
 
@@ -282,7 +282,7 @@ func TestConvertDtoToDomain_RouteDomainFromDTO(t *testing.T) {
 								WebsiteURL:           nil,
 								Phone:                nil,
 								VisitDurationMinutes: 60,
-								OpeningHours:         []domain.OpeningHours{},
+								WorkingHours:         []domain.WorkingHours{},
 								Coordinates: domain.Coordinates{
 									Latitude:  55.7539,
 									Longitude: 37.6208,

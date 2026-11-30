@@ -7,7 +7,7 @@ import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "tripmate/route_generator/api/v1/enums.proto";
 import "tripmate/route_generator/common/v1/coordinates.proto";
-import "tripmate/route_generator/common/v1/opening_hours.proto";
+import "tripmate/route_generator/common/v1/working_hours.proto";
 
 option go_package = "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1;route_generator_api_v1";
 
@@ -33,7 +33,7 @@ message RouteStop {
     gt: 0
     lt: 1440
   }];
-  repeated tripmate.route_generator.common.v1.OpeningHours opening_hours = 11 [(buf.validate.field).repeated.min_items = 1];
+  repeated tripmate.route_generator.common.v1.WorkingHours working_hours = 11 [(buf.validate.field).repeated.min_items = 1];
 
   tripmate.route_generator.common.v1.Coordinates coordinates = 12;
   google.protobuf.Timestamp arrival_time = 13;

@@ -177,8 +177,8 @@ func validateRouteStopVisitDurationMinutes(visitDurationMinutes int) error {
 	return nil
 }
 
-func validateRouteStopOpeningHours(openingHours []OpeningHours) error {
-	for _, openingHour := range openingHours {
+func validateRouteStopWorkingHours(workingHours []WorkingHours) error {
+	for _, openingHour := range workingHours {
 		if openingHour.OpensAt >= openingHour.ClosesAt {
 			return core_errors.ErrInvalidRouteStopOpeningHours
 		}

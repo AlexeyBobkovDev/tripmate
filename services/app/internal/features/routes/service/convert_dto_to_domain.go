@@ -79,7 +79,7 @@ func stopsDomainFromDTO(stops []*route_generator_api_v1.RouteStop) []domain.Rout
 			WebsiteURL:           stop.WebsiteUrl,
 			Phone:                stop.Phone,
 			VisitDurationMinutes: int(stop.VisitDurationMinutes),
-			OpeningHours:         openingHoursDomainFromDTO(stop.OpeningHours),
+			WorkingHours:         openingHoursDomainFromDTO(stop.WorkingHours),
 			Coordinates: domain.Coordinates{
 				Latitude:  stop.Coordinates.Latitude,
 				Longitude: stop.Coordinates.Longitude,
@@ -141,10 +141,10 @@ func categoriesDomainFromDTO(categories []route_generator_api_v1.Category) []dom
 	return convertedCategories
 }
 
-func openingHoursDomainFromDTO(openingHours []*route_generator_common_v1.OpeningHours) []domain.OpeningHours {
-	convertedOpeningHours := make([]domain.OpeningHours, len(openingHours))
+func openingHoursDomainFromDTO(openingHours []*route_generator_common_v1.WorkingHours) []domain.WorkingHours {
+	convertedOpeningHours := make([]domain.WorkingHours, len(openingHours))
 	for ind := range openingHours {
-		convertedOpeningHours[ind] = domain.OpeningHours{
+		convertedOpeningHours[ind] = domain.WorkingHours{
 			OpensAt:  int(openingHours[ind].OpensAt),
 			ClosesAt: int(openingHours[ind].ClosesAt),
 		}

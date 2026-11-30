@@ -7,16 +7,14 @@
 package route_generator_api_v1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
-
-	v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -173,19 +171,16 @@ func file_tripmate_route_generator_api_v1_generation_request_proto_rawDescGZIP()
 	return file_tripmate_route_generator_api_v1_generation_request_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_api_v1_generation_request_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-	file_tripmate_route_generator_api_v1_generation_request_proto_goTypes  = []any{
-		(*GenerateRouteRequest)(nil),  // 0: tripmate.route_generator.api.v1.GenerateRouteRequest
-		(*v1.Coordinates)(nil),        // 1: tripmate.route_generator.common.v1.Coordinates
-		(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
-		(*v1.DailySchedule)(nil),      // 3: tripmate.route_generator.common.v1.DailySchedule
-		(*v1.MealRequirement)(nil),    // 4: tripmate.route_generator.common.v1.MealRequirement
-		(*v1.Money)(nil),              // 5: tripmate.route_generator.common.v1.Money
-		Interest(0),                   // 6: tripmate.route_generator.api.v1.Interest
-	}
-)
-
+var file_tripmate_route_generator_api_v1_generation_request_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tripmate_route_generator_api_v1_generation_request_proto_goTypes = []any{
+	(*GenerateRouteRequest)(nil),  // 0: tripmate.route_generator.api.v1.GenerateRouteRequest
+	(*v1.Coordinates)(nil),        // 1: tripmate.route_generator.common.v1.Coordinates
+	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
+	(*v1.DailySchedule)(nil),      // 3: tripmate.route_generator.common.v1.DailySchedule
+	(*v1.MealRequirement)(nil),    // 4: tripmate.route_generator.common.v1.MealRequirement
+	(*v1.Money)(nil),              // 5: tripmate.route_generator.common.v1.Money
+	(Interest)(0),                 // 6: tripmate.route_generator.api.v1.Interest
+}
 var file_tripmate_route_generator_api_v1_generation_request_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.api.v1.GenerateRouteRequest.start_coordinates:type_name -> tripmate.route_generator.common.v1.Coordinates
 	2, // 1: tripmate.route_generator.api.v1.GenerateRouteRequest.start_date:type_name -> google.protobuf.Timestamp

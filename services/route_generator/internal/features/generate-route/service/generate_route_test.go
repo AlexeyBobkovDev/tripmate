@@ -12,6 +12,7 @@ import (
 
 	core_consts "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/consts"
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
+	generate_route_dto "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/dto"
 )
 
 type fakeGenerateRouteRepository struct {
@@ -21,9 +22,9 @@ type fakeGenerateRouteRepository struct {
 func (f *fakeGenerateRouteRepository) FindCandidates(
 	ctx context.Context,
 	criteria FindCandidatesCriteria,
-) ([]domain.Place, error) {
+) ([]generate_route_dto.PlaceRecord, error) {
 	f.called = true
-	return []domain.Place{
+	return []generate_route_dto.PlaceRecord{
 		{
 			ID:                   1,
 			CityName:             "Nizhny Novgorod",

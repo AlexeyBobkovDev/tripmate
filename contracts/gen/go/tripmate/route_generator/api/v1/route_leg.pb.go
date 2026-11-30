@@ -7,14 +7,13 @@
 package route_generator_api_v1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -136,15 +135,12 @@ func file_tripmate_route_generator_api_v1_route_leg_proto_rawDescGZIP() []byte {
 	return file_tripmate_route_generator_api_v1_route_leg_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_api_v1_route_leg_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-	file_tripmate_route_generator_api_v1_route_leg_proto_goTypes  = []any{
-		(*RouteLeg)(nil),            // 0: tripmate.route_generator.api.v1.RouteLeg
-		TravelMode(0),               // 1: tripmate.route_generator.api.v1.TravelMode
-		(*durationpb.Duration)(nil), // 2: google.protobuf.Duration
-	}
-)
-
+var file_tripmate_route_generator_api_v1_route_leg_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tripmate_route_generator_api_v1_route_leg_proto_goTypes = []any{
+	(*RouteLeg)(nil),            // 0: tripmate.route_generator.api.v1.RouteLeg
+	(TravelMode)(0),             // 1: tripmate.route_generator.api.v1.TravelMode
+	(*durationpb.Duration)(nil), // 2: google.protobuf.Duration
+}
 var file_tripmate_route_generator_api_v1_route_leg_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.api.v1.RouteLeg.travel_mode:type_name -> tripmate.route_generator.api.v1.TravelMode
 	2, // 1: tripmate.route_generator.api.v1.RouteLeg.duration:type_name -> google.protobuf.Duration

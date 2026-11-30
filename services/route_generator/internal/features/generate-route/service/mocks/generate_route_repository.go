@@ -15,7 +15,7 @@ import (
 
 	gomock "go.uber.org/mock/gomock"
 
-	domain "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
+	generate_route_dto "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/dto"
 	generate_route_service "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/service"
 )
 
@@ -44,10 +44,10 @@ func (m *MockGenerateRouteRepository) EXPECT() *MockGenerateRouteRepositoryMockR
 }
 
 // FindCandidates mocks base method.
-func (m *MockGenerateRouteRepository) FindCandidates(ctx context.Context, criterial generate_route_service.FindCandidatesCriteria) ([]domain.Place, error) {
+func (m *MockGenerateRouteRepository) FindCandidates(ctx context.Context, criterial generate_route_service.FindCandidatesCriteria) ([]generate_route_dto.PlaceRecord, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "FindCandidates", ctx, criterial)
-	ret0, _ := ret[0].([]domain.Place)
+	ret0, _ := ret[0].([]generate_route_dto.PlaceRecord)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
