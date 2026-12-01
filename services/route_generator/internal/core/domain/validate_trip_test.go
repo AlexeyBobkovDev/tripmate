@@ -17,7 +17,7 @@ func TestValidateTripDatesOrder(t *testing.T) {
 		want       error
 	}{
 		{name: "valid start equals end", start: base.Add(time.Hour), end: base.Add(time.Hour)},
-		{name: "start before end", start: base.Add(1 * time.Hour), end: base.Add(2 * time.Hour), want: core_errors.ErrInvalidTripEndDate},
+		{name: "valid start before end", start: base.Add(1 * time.Hour), end: base.Add(2 * time.Hour)},
 		{name: "start after end", start: base.Add(2 * time.Hour), end: base.Add(1 * time.Hour), want: core_errors.ErrInvalidTripEndDate},
 	}
 	for _, tt := range tests {

@@ -56,7 +56,8 @@ func organizeWorkingHours(
 	exceptionsOpeningHoursByDay := make(map[time.Time][]domain.OpeningHours)
 	for _, exception := range exceptions {
 		// pp.Println(exception)
-		exceptionsOpeningHoursByDay[exception.ExceptionDate] = append(exceptionsOpeningHoursByDay[exception.ExceptionDate], exception.OpeningHours)
+		day := exception.ExceptionDate
+		exceptionsOpeningHoursByDay[day] = append(exceptionsOpeningHoursByDay[day], exception.OpeningHours)
 	}
 
 	// pp.Println(exceptionsOpeningHoursByDay)
@@ -69,12 +70,12 @@ func organizeWorkingHours(
 	// pp.Println(openingHoursByDay)
 
 	openingHoursMap := map[time.Time][]domain.OpeningHours{}
-	for date := startDate; date.Before(endDate); date = date.Add(24 * time.Hour) {
+	for date := startDate; !date.After(endDate); date = date.Add(24 * time.Hour) {
 		openingHoursMap[date] = []domain.OpeningHours{}
 	}
 
 	for date := range openingHoursMap {
-		if exception, ok := exceptionsOpeningHoursByDay[time.Now()]; ok {
+		if exception, ok := exceptionsOpeningHoursByDay[date]; ok {
 			openingHoursMap[date] = exception
 			continue
 		}
