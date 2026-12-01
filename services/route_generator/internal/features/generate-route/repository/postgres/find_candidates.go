@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/k0kubun/pp/v3"
 
 	core_postgres_pool "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/repository/postgres/pool"
 	generate_route_dto "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/dto"
@@ -72,7 +71,7 @@ func (r *GenerateRouteRepository) FindCandidates(
 	}
 	defer rows.Close()
 
-	pp.Println("Get rows")
+	// pp.Println("Get rows")
 
 	for rows.Next() {
 		var routePlace generate_route_dto.PlaceRecord
@@ -96,13 +95,13 @@ func (r *GenerateRouteRepository) FindCandidates(
 		}
 		places = append(places, routePlace)
 
-		pp.Println(routePlace)
+		// pp.Println(routePlace)
 	}
 	if err := rows.Err(); err != nil && err != pgx.ErrNoRows {
 		return nil, fmt.Errorf("failed to scan rows: %w", err)
 	}
 
-	pp.Println(places)
+	// pp.Println(places)
 
 	for ind, place := range places {
 		openingHours, err := getOpeningHours(ctx, r.pool, place.ID)
@@ -110,17 +109,17 @@ func (r *GenerateRouteRepository) FindCandidates(
 			return nil, fmt.Errorf("failed to scan openingHours: %w", err)
 		}
 		places[ind].Schedule = openingHours
-		pp.Println(openingHours)
+		// pp.Println(openingHours)
 
 		openingHoursException, err := getOpeningHoursExceptions(ctx, r.pool, place.ID, criteria.Date)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan openingHoursException: %w", err)
 		}
 		places[ind].Exceptions = openingHoursException
-		pp.Println(openingHoursException)
+		// pp.Println(openingHoursException)
 	}
 
-	pp.Println(places)
+	// pp.Println(places)
 
 	return places, nil
 }

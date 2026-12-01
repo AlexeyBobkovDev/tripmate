@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 	generate_route_dto "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/dto"
 )
 
@@ -14,6 +15,15 @@ func organizePlacesWorkingHours(
 	organizedPlaces := make([]domain.Place, len(places))
 
 	for placeInd, place := range places {
+		workingHours, err := organizeWorkingHours(
+			trip.StartDate,
+			trip.EndDate,
+			place.Schedule,
+			place.Exceptions,
+		)
+		if err != nil {
+			return nil, err
+		}
 		organizedPlaces[placeInd] = domain.Place{
 			ID:                   place.ID,
 			CityName:             place.CityName,
@@ -29,12 +39,7 @@ func organizePlacesWorkingHours(
 			Phone:                place.Phone,
 			VisitDurationMinutes: place.VisitDurationMinutes,
 			Status:               place.Status,
-			WorkingHours: organizeWorkingHours(
-				trip.StartDate,
-				trip.EndDate,
-				place.Schedule,
-				place.Exceptions,
-			),
+			WorkingHours:         workingHours,
 		}
 	}
 
@@ -46,44 +51,52 @@ func organizeWorkingHours(
 	endDate time.Time,
 	schedule []generate_route_dto.Schedule,
 	exceptions []generate_route_dto.Exception,
-) []domain.WorkingHours {
-	tripDuration := int(endDate.Sub(startDate).Hours()) / 24
-	workingHoursMap := make(map[time.Time][]domain.OpeningHours, tripDuration)
-
-	dateToException := make(map[time.Time][]generate_route_dto.Exception)
+) ([]domain.WorkingHours, error) {
+	// pp.Println(exceptions)
 	exceptionsOpeningHoursByDay := make(map[time.Time][]domain.OpeningHours)
 	for _, exception := range exceptions {
-		dateToException[exception.ExceptionDate] = append(dateToException[exception.ExceptionDate], exception)
-
+		// pp.Println(exception)
 		exceptionsOpeningHoursByDay[exception.ExceptionDate] = append(exceptionsOpeningHoursByDay[exception.ExceptionDate], exception.OpeningHours)
 	}
+
+	// pp.Println(exceptionsOpeningHoursByDay)
 
 	openingHoursByDay := make(map[int][]domain.OpeningHours)
 	for _, openingHour := range schedule {
 		openingHoursByDay[openingHour.WeekDayNumber] = append(openingHoursByDay[openingHour.WeekDayNumber], openingHour.OpeningHours)
 	}
 
+	// pp.Println(openingHoursByDay)
+
+	openingHoursMap := map[time.Time][]domain.OpeningHours{}
 	for date := startDate; date.Before(endDate); date = date.Add(24 * time.Hour) {
-		if _, ok := dateToException[date]; ok {
-			exceptionOpeningHours, _ := exceptionsOpeningHoursByDay[date]
-			workingHoursMap[date] = exceptionOpeningHours
+		openingHoursMap[date] = []domain.OpeningHours{}
+	}
+
+	for date := range openingHoursMap {
+		if exception, ok := exceptionsOpeningHoursByDay[time.Now()]; ok {
+			openingHoursMap[date] = exception
 			continue
 		}
-		openingHours, _ := openingHoursByDay[int(date.Weekday())]
-		workingHoursMap[date] = openingHours
+
+		if openingHour, ok := openingHoursByDay[int(date.Weekday())]; ok {
+			openingHoursMap[date] = openingHour
+			continue
+		}
+		return nil, core_errors.ErrInvalidWorkingHoursData
 	}
 
-	workingHours := make([]domain.WorkingHours, len(schedule))
-	workingHoursInd := 0
-	for date, openingHours := range workingHoursMap {
+	workingHours := make([]domain.WorkingHours, 0, len(openingHoursMap))
+	for date, openingHours := range openingHoursMap {
 		for _, openingHour := range openingHours {
-			workingHours[workingHoursInd] = domain.WorkingHours{
+			workingHours = append(workingHours, domain.WorkingHours{
 				Date:         date,
 				OpeningHours: openingHour,
-			}
-			workingHoursInd++
+			})
 		}
 	}
 
-	return workingHours
+	// pp.Println(workingHours)
+
+	return workingHours, nil
 }
