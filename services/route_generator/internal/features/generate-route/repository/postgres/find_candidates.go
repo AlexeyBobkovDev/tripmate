@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/k0kubun/pp/v3"
 
 	core_postgres_pool "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/repository/postgres/pool"
 	generate_route_dto "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/dto"
@@ -164,7 +165,7 @@ func getOpeningHoursExceptions(
 	placeID int,
 	date time.Time,
 ) ([]generate_route_dto.Exception, error) {
-	var openingHoursException []generate_route_dto.Exception
+	openingHoursException := make([]generate_route_dto.Exception, 0, 1)
 	rows, err := repository.Query(
 		ctx,
 		queryGetOpeningHoursExceptions,
@@ -190,6 +191,8 @@ func getOpeningHoursExceptions(
 	if err := rows.Err(); err != nil && err != pgx.ErrNoRows {
 		return nil, fmt.Errorf("failed to scan openingHoursException: %w", err)
 	}
+
+	pp.Println(openingHoursException)
 
 	return openingHoursException, nil
 }

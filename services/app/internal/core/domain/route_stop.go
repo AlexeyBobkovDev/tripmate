@@ -19,7 +19,7 @@ type RouteStop struct {
 	Phone                *string    `json:"phone"`
 	VisitDurationMinutes int        `json:"visit_duration_minutes"   example:"60"`
 
-	WorkingHours []WorkingHours `json:"opening_hours"`
+	WorkingHours []WorkingHours `json:"working_hours"`
 
 	Coordinates Coordinates `json:"coordinates"`
 

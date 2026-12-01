@@ -56,7 +56,7 @@ func organizeWorkingHours(
 	pp.Println(exceptions)
 	exceptionsOpeningHoursByDay := make(map[time.Time][]domain.OpeningHours)
 	for _, exception := range exceptions {
-		// pp.Println(exception)
+		pp.Println(exception)
 		day := exception.ExceptionDate
 		exceptionsOpeningHoursByDay[day] = append(exceptionsOpeningHoursByDay[day], exception.OpeningHours)
 	}
