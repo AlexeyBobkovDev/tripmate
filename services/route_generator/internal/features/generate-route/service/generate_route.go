@@ -36,7 +36,7 @@ func (s *GenerateRouteService) GenerateRoute(
 	}
 	pp.Println("FindCandidates End")
 
-	pp.Println(places)
+	// pp.Println(places)
 
 	pp.Println("organize working hours Start")
 	organizedPlaces, err := organizePlacesWorkingHours(trip, places)

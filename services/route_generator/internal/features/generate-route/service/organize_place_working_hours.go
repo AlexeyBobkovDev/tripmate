@@ -6,6 +6,7 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 	generate_route_dto "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/dto"
+	"github.com/k0kubun/pp/v3"
 )
 
 func organizePlacesWorkingHours(
@@ -52,7 +53,7 @@ func organizeWorkingHours(
 	schedule []generate_route_dto.Schedule,
 	exceptions []generate_route_dto.Exception,
 ) ([]domain.WorkingHours, error) {
-	// pp.Println(exceptions)
+	pp.Println(exceptions)
 	exceptionsOpeningHoursByDay := make(map[time.Time][]domain.OpeningHours)
 	for _, exception := range exceptions {
 		// pp.Println(exception)
@@ -60,17 +61,18 @@ func organizeWorkingHours(
 		exceptionsOpeningHoursByDay[day] = append(exceptionsOpeningHoursByDay[day], exception.OpeningHours)
 	}
 
-	// pp.Println(exceptionsOpeningHoursByDay)
+	pp.Println(exceptionsOpeningHoursByDay)
 
+	pp.Println(schedule)
 	openingHoursByDay := make(map[int][]domain.OpeningHours)
 	for _, openingHour := range schedule {
-		openingHoursByDay[openingHour.WeekDayNumber] = append(openingHoursByDay[openingHour.WeekDayNumber], openingHour.OpeningHours)
+		openingHoursByDay[openingHour.WeekDayNumber-1] = append(openingHoursByDay[openingHour.WeekDayNumber-1], openingHour.OpeningHours)
 	}
 
-	// pp.Println(openingHoursByDay)
+	pp.Println(openingHoursByDay)
 
 	openingHoursMap := map[time.Time][]domain.OpeningHours{}
-	for date := startDate; !date.After(endDate); date = date.Add(24 * time.Hour) {
+	for date := startDate; date.Day() <= endDate.Day(); date = date.Add(24 * time.Hour) {
 		openingHoursMap[date] = []domain.OpeningHours{}
 	}
 
@@ -80,7 +82,7 @@ func organizeWorkingHours(
 			continue
 		}
 
-		if openingHour, ok := openingHoursByDay[int(date.Weekday())]; ok {
+		if openingHour, ok := openingHoursByDay[int(date.Weekday())-1]; ok {
 			openingHoursMap[date] = openingHour
 			continue
 		}
@@ -97,7 +99,7 @@ func organizeWorkingHours(
 		}
 	}
 
-	// pp.Println(workingHours)
+	pp.Println(workingHours)
 
 	return workingHours, nil
 }
