@@ -34,7 +34,7 @@ func validateTripDatesOrder(
 	startDate,
 	endDate time.Time,
 ) error {
-	if endDate.Before(startDate) {
+	if !startDate.Equal(endDate) {
 		return core_errors.ErrInvalidTripEndDate
 	}
 	return nil
