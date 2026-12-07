@@ -81,15 +81,14 @@ func TestMapErrors(t *testing.T) {
 	}
 }
 
-func TestMapErrors_PgErrorCauseIsDiscarded(t *testing.T) {
-	// BUG: MapErrors formats the original error with %v instead of %w, so the
-	// *pgconn.PgError is not in the returned chain: callers cannot use
-	// errors.As to read the SQLSTATE code or constraint name.
+func TestMapErrors_PreservesPgErrorCause(t *testing.T) {
+	// The original *pgconn.PgError must stay in the returned chain so callers
+	// can use errors.As to read the SQLSTATE code or constraint name.
 	pgErr := &pgconn.PgError{Code: "23505", ConstraintName: "trips_pkey"}
 	mapped := MapErrors(fmt.Errorf("exec: %w", pgErr))
 
 	var recovered *pgconn.PgError
-	require.NotErrorAs(t, mapped, &recovered, "the original PgError should stay unwrapped in the chain but is dropped")
+	require.ErrorAs(t, mapped, &recovered, "the original PgError must stay in the error chain")
 }
 
 func TestPgxRowScan(t *testing.T) {

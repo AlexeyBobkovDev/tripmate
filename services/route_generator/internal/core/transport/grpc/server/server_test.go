@@ -108,7 +108,7 @@ func TestGRPCServer_Run(t *testing.T) {
 		err := server.Run(context.Background())
 
 		require.Error(t, err)
-		require.ErrorContains(t, err, "failed to listen tcp port")
+		require.ErrorContains(t, err, "listen on tcp address")
 	})
 
 	t.Run("a stopped server reports an unexpected stop", func(t *testing.T) {
@@ -119,7 +119,7 @@ func TestGRPCServer_Run(t *testing.T) {
 		err := server.Run(context.Background())
 
 		require.Error(t, err)
-		require.ErrorContains(t, err, "gRPC server stopped unexpectedly")
+		require.ErrorContains(t, err, "grpc server stopped unexpectedly")
 	})
 
 	t.Run("serves until the context is cancelled", func(t *testing.T) {

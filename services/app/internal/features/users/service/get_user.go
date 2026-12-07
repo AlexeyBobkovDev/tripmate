@@ -13,7 +13,7 @@ func (s *UsersService) GetUser(
 	userID int,
 ) (*domain.User, error) {
 	if userID <= 0 {
-		return nil, fmt.Errorf("userID must be greater than 0: %w", core_errors.ErrBadRequest)
+		return nil, fmt.Errorf("invalid user id: must be greater than 0, got %d: %w", userID, core_errors.ErrBadRequest)
 	}
 	return s.usersRepository.GetUser(ctx, userID)
 }

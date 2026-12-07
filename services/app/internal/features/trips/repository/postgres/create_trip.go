@@ -76,7 +76,7 @@ func (r *TripsRepository) CreateTrip(
 
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create CreateTrip transaction: %w", err)
+		return nil, fmt.Errorf("begin create trip transaction: %w", err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 

@@ -80,7 +80,7 @@ func TestApplication_Run(t *testing.T) {
 	err := app.Run(context.Background())
 
 	require.Error(t, err)
-	require.ErrorContains(t, err, "failed to listen tcp port")
+	require.ErrorContains(t, err, "listen on tcp address")
 }
 
 func TestNewApplication_LoggerFailure(t *testing.T) {

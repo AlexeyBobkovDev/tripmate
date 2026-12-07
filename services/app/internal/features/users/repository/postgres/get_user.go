@@ -58,7 +58,7 @@ func (r *UsersRepository) GetUser(
 	if err != nil {
 		if errors.Is(err, core_postgres_pool_errors.ErrNoRows) {
 			return nil, fmt.Errorf(
-				"get userID %d: %w",
+				"get user %d: %w",
 				userID,
 				core_errors.NewError(
 					errors.Join(err, core_errors.ErrNotFound),
@@ -66,7 +66,7 @@ func (r *UsersRepository) GetUser(
 				),
 			)
 		}
-		return nil, fmt.Errorf("get user: %w", err)
+		return nil, fmt.Errorf("get user %d: %w", userID, err)
 	}
 
 	return &userResponse, nil

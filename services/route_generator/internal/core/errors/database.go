@@ -2,4 +2,7 @@ package core_errors
 
 import "errors"
 
-var ErrInvalidWorkingHoursData = NewError(errors.New("invalid working hours data"), CategoryDatabase)
+var (
+	errInvalidWorkingHoursData = errors.New("invalid working hours data: opening and closing times are inconsistent")
+	ErrInvalidWorkingHoursData = NewError(errInvalidWorkingHoursData, CategoryDatabase)
+)

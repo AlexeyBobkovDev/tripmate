@@ -2,4 +2,7 @@ package core_errors
 
 import "errors"
 
-var ErrInvalidBirthDateFormat = NewError(errors.New("invalid birth date format"), CategoryBadRequest)
+var (
+	errInvalidBirthDateFormat = errors.New("invalid birth date format: expected YYYY-MM-DD")
+	ErrInvalidBirthDateFormat = NewError(errInvalidBirthDateFormat, CategoryBadRequest)
+)

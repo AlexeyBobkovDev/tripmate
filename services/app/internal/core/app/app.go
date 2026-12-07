@@ -71,8 +71,7 @@ func NewApplication(ctx context.Context, isProd bool) (*Application, error) {
 	if err != nil {
 		if closeLoggerErr := logger.Close(); closeLoggerErr != nil {
 			return nil, errors.Join(
-				closeLoggerErr,
-				fmt.Errorf("failed to close logger"),
+				fmt.Errorf("close logger: %w", closeLoggerErr),
 				fmt.Errorf("initialize PostgreSQL pool: %w", err),
 			)
 		}
@@ -88,7 +87,7 @@ func NewApplication(ctx context.Context, isProd bool) (*Application, error) {
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
 	if err != nil {
-		return nil, fmt.Errorf("failed to initialize new grpc client: %w", err)
+		return nil, fmt.Errorf("initialize gRPC client: %w", err)
 	}
 
 	grpcClient := route_generator_api_v1.NewRouteGeneratorServiceClient(conn)

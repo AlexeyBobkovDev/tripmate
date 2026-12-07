@@ -189,7 +189,7 @@ func TestRoutesRepository_GetRoutes_QueryError(t *testing.T) {
 
 	require.Error(t, err)
 	assert.Nil(t, routes)
-	require.ErrorContains(t, err, "failed to fetch route rows")
+	require.ErrorContains(t, err, "query routes for trip")
 }
 
 func TestRoutesRepository_GetRoutes_RowsScanError(t *testing.T) {
@@ -208,7 +208,7 @@ func TestRoutesRepository_GetRoutes_RowsScanError(t *testing.T) {
 
 	require.Error(t, err)
 	assert.Nil(t, routes)
-	require.ErrorContains(t, err, "failed to fetch route")
+	require.ErrorContains(t, err, "scan route")
 }
 
 func TestRoutesRepository_GetRoutes_RowsError(t *testing.T) {
@@ -227,7 +227,7 @@ func TestRoutesRepository_GetRoutes_RowsError(t *testing.T) {
 
 	require.Error(t, err)
 	assert.Nil(t, routes)
-	require.ErrorContains(t, err, "error while fetching routes rows")
+	require.ErrorContains(t, err, "iterate route rows")
 }
 
 func TestRoutesRepository_GetRoutes_RouteLegScanError(t *testing.T) {

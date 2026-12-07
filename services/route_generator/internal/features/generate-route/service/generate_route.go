@@ -2,7 +2,6 @@ package generate_route_service
 
 import (
 	"context"
-	"fmt"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -15,7 +14,7 @@ func (s *GenerateRouteService) GenerateRoute(
 	trip *domain.Trip,
 ) (*domain.Route, error) {
 	if err := trip.Validate(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, "invalid trip data")
+		return nil, status.Errorf(codes.InvalidArgument, "invalid trip data: %v", err)
 	}
 
 	criteria := FindCandidatesCriteria{
@@ -26,17 +25,17 @@ func (s *GenerateRouteService) GenerateRoute(
 
 	places, err := s.generateRouteRepository.FindCandidates(ctx, criteria)
 	if err != nil {
-		return nil, status.Error(codes.Internal, fmt.Errorf("failed to get places: %w", err).Error())
+		return nil, status.Errorf(codes.Internal, "find candidate places: %v", err)
 	}
 
 	organizedPlaces, err := organizePlacesWorkingHours(trip, places)
 	if err != nil {
-		return nil, status.Error(codes.Internal, fmt.Errorf("failed to organize place's working hours: %w", err).Error())
+		return nil, status.Errorf(codes.Internal, "organize places working hours: %v", err)
 	}
 
 	route, err := generateItinerary(ctx, trip, organizedPlaces)
 	if err != nil {
-		return nil, status.Error(codes.Internal, fmt.Errorf("failed to generate itinerary: %w", err).Error())
+		return nil, status.Errorf(codes.Internal, "generate itinerary: %v", err)
 	}
 
 	// if err := route.Validate(); err != nil {

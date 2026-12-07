@@ -54,7 +54,7 @@ func TestNewLogger(t *testing.T) {
 
 		require.Error(t, err)
 		require.Nil(t, logger)
-		require.ErrorContains(t, err, "create file")
+		require.ErrorContains(t, err, "create log file")
 	})
 
 	t.Run("creates log file and writes to it", func(t *testing.T) {

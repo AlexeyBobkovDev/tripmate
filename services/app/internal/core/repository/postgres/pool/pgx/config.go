@@ -37,7 +37,7 @@ func (cfg Config) BuildDSN() string {
 func NewConfig() (Config, error) {
 	var config Config
 	if err := envconfig.Process("POSTGRES", &config); err != nil {
-		return Config{}, fmt.Errorf("failed to load postgres config environment variables")
+		return Config{}, fmt.Errorf("load postgres config from environment: %w", err)
 	}
 	return config, nil
 }

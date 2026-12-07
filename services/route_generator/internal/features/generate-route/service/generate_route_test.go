@@ -360,7 +360,7 @@ func TestGenerateRouteService_RepositoryError(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, route)
 	require.Equal(t, codes.Internal, status.Code(err))
-	assert.ErrorContains(t, err, "failed to get places")
+	assert.ErrorContains(t, err, "find candidate places")
 	assert.ErrorContains(t, err, repositoryErr.Error())
 }
 
@@ -387,7 +387,7 @@ func TestGenerateRouteService_OrganizeWorkingHoursError(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, route)
 	require.Equal(t, codes.Internal, status.Code(err))
-	assert.ErrorContains(t, err, "failed to organize place's working hours")
+	assert.ErrorContains(t, err, "organize places working hours")
 }
 
 func TestGenerateRouteService_ItineraryError(t *testing.T) {
@@ -411,7 +411,7 @@ func TestGenerateRouteService_ItineraryError(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, route)
 	require.Equal(t, codes.Internal, status.Code(err))
-	assert.ErrorContains(t, err, "failed to generate itinerary")
+	assert.ErrorContains(t, err, "generate itinerary")
 }
 
 func TestGenerateRouteService_PassesTripCriteriaToRepository(t *testing.T) {

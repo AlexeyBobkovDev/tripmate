@@ -11,6 +11,8 @@ import (
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 )
 
+var errInternalServerError = errors.New("internal server error")
+
 type HTTPResponseHandler struct {
 	rw  http.ResponseWriter
 	log *core_logger.Logger
@@ -48,7 +50,7 @@ func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 
 		h.errorResponse(
 			http.StatusInternalServerError,
-			errors.New("internal server error"),
+			errInternalServerError,
 			"an unexpected error occurred",
 		)
 		return

@@ -17,7 +17,7 @@ type PasswordHasherConfig struct {
 func NewPasswordHasherConfig() (PasswordHasherConfig, error) {
 	var config PasswordHasherConfig
 	if err := envconfig.Process("PASSWORDHASHER", &config); err != nil {
-		return PasswordHasherConfig{}, fmt.Errorf("failed to get config variables for password hasher")
+		return PasswordHasherConfig{}, fmt.Errorf("failed to get config variables for password hasher: %w", err)
 	}
 
 	return config, nil

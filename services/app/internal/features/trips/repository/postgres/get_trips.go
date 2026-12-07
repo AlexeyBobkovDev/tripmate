@@ -32,7 +32,7 @@ func (r *TripsRepository) GetTrips(
 	if err != nil {
 		if errors.Is(err, core_postgres_pool_errors.ErrNoRows) {
 			return nil, fmt.Errorf(
-				"get ownerID %d: %w",
+				"get trips for owner %d: %w",
 				ownerID,
 				core_errors.NewError(
 					errors.Join(err, core_errors.ErrNotFound),
@@ -40,7 +40,7 @@ func (r *TripsRepository) GetTrips(
 				),
 			)
 		}
-		return nil, fmt.Errorf("get trip: %w", err)
+		return nil, fmt.Errorf("query trips for owner %d: %w", ownerID, err)
 	}
 	defer tripRows.Close()
 

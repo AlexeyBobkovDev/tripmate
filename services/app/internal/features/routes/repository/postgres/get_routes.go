@@ -35,7 +35,7 @@ func (r *RoutesRepository) GetRoutes(
 		tripID,
 	)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch route rows: %w", err)
+		return nil, fmt.Errorf("query routes for trip %d: %w", tripID, err)
 	}
 	defer routeRows.Close()
 
@@ -50,12 +50,12 @@ func (r *RoutesRepository) GetRoutes(
 			&routeResponse.CreatedAt,
 			&routeResponse.UpdatedAt,
 		); err != nil {
-			return nil, fmt.Errorf("failed to fetch route: %w", err)
+			return nil, fmt.Errorf("scan route: %w", err)
 		}
 		routeResponses = append(routeResponses, &routeResponse)
 	}
 	if err := routeRows.Err(); err != nil {
-		return nil, fmt.Errorf("error while fetching routes rows: %w", err)
+		return nil, fmt.Errorf("iterate route rows: %w", err)
 	}
 
 	for routeRowsInd := range routeResponses {

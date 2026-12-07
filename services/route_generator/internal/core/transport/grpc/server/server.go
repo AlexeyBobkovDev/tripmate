@@ -24,7 +24,7 @@ type GRPCServer struct {
 func (s *GRPCServer) Run(ctx context.Context) error {
 	listener, err := net.Listen("tcp", s.config.Addr)
 	if err != nil {
-		return fmt.Errorf("failed to listen tcp port %s: %w", s.config.Addr, err)
+		return fmt.Errorf("listen on tcp address %s: %w", s.config.Addr, err)
 	}
 
 	server := s.Server
@@ -51,7 +51,7 @@ func (s *GRPCServer) Run(ctx context.Context) error {
 	case err := <-errCh:
 		wg.Wait()
 		s.logger.Error("gRPC server stopped unexpectedly", zap.Error(err))
-		return fmt.Errorf("gRPC server stopped unexpectedly: %w", err)
+		return fmt.Errorf("grpc server stopped unexpectedly: %w", err)
 	}
 
 	return nil

@@ -41,7 +41,7 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 
 	wg.Go(func() {
 		s.logger.Debug("start HTTP server", zap.String("addr", s.config.Addr))
-		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			s.logger.Debug("failed to start HTTP server", zap.Error(err))
 			errCh <- err
 		}
@@ -60,18 +60,18 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 			if errClose != nil {
 				combinedError := errors.Join(errShutdown, errClose)
 				s.logger.Error("force shutdown failed", zap.Error(combinedError))
-				return fmt.Errorf("force shutdown failed: %w", combinedError)
+				return fmt.Errorf("force shutdown http server: %w", combinedError)
 			}
 
 			s.logger.Error("graceful shutdown failed", zap.Error(errShutdown))
-			return fmt.Errorf("graceful shutdown failed: %w", errShutdown)
+			return fmt.Errorf("graceful shutdown http server: %w", errShutdown)
 		}
 		wg.Wait()
 		s.logger.Debug("server stopped correctly")
 	case err := <-errCh:
 		wg.Wait()
-		s.logger.Error("HTTP server stopped unexpectedly", zap.Error(err))
-		return fmt.Errorf("HTTP server stopped unexpectedly: %w", err)
+		s.logger.Error("http server stopped unexpectedly", zap.Error(err))
+		return fmt.Errorf("http server stopped unexpectedly: %w", err)
 	}
 
 	return nil

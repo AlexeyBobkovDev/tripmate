@@ -7,7 +7,10 @@ import (
 )
 
 var (
-	ErrNoRows             = core_errors.NewError(errors.New("no rows"), core_errors.CategoryDatabase)
-	ErrViolatedForeignKey = core_errors.NewError(errors.New("violates foreign key"), core_errors.CategoryDatabase)
-	ErrUnknown            = core_errors.NewError(errors.New("unknown"), core_errors.CategoryDatabase)
+	errNoRows             = errors.New("database: no rows found")
+	ErrNoRows             = core_errors.NewError(errNoRows, core_errors.CategoryDatabase)
+	errViolatedForeignKey = errors.New("database: foreign key violation")
+	ErrViolatedForeignKey = core_errors.NewError(errViolatedForeignKey, core_errors.CategoryDatabase)
+	errUnknown            = errors.New("database: unknown error")
+	ErrUnknown            = core_errors.NewError(errUnknown, core_errors.CategoryDatabase)
 )

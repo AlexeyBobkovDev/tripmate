@@ -12,7 +12,7 @@ func (s *UsersService) DeleteUser(
 	userID int,
 ) error {
 	if userID <= 0 {
-		return fmt.Errorf("userID must be greater than 0: %w", core_errors.ErrBadRequest)
+		return fmt.Errorf("invalid user id: must be greater than 0, got %d: %w", userID, core_errors.ErrBadRequest)
 	}
 	return s.usersRepository.DeleteUser(ctx, userID)
 }

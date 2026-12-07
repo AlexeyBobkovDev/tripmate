@@ -2,10 +2,13 @@ package routes_postgres_repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 )
+
+var errStopIDMappingMissing = errors.New("stop id mapping is missing")
 
 const createRouteQuery = `
 INSERT INTO app.routes (
@@ -236,11 +239,21 @@ func (r *RoutesRepository) CreateRoute(
 			var durationSeconds int64
 			legFromStopID, ok := mapStopIDInTripToStopIDInDB[leg.FromStopID]
 			if !ok {
-				return nil, fmt.Errorf("get leg FromStop id")
+				return nil, fmt.Errorf(
+					"create route leg %d: from stop position %d: %w",
+					leg_ind,
+					leg.FromStopID,
+					errStopIDMappingMissing,
+				)
 			}
 			legToStopID, ok := mapStopIDInTripToStopIDInDB[leg.ToStopID]
 			if !ok {
-				return nil, fmt.Errorf("get leg ToStop id")
+				return nil, fmt.Errorf(
+					"create route leg %d: to stop position %d: %w",
+					leg_ind,
+					leg.ToStopID,
+					errStopIDMappingMissing,
+				)
 			}
 
 			if err := tx.QueryRow(

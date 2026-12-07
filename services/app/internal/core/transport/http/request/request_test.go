@@ -151,14 +151,12 @@ func TestValidate(t *testing.T) {
 	})
 }
 
-func TestValidate_DiscardsSpecificError(t *testing.T) {
-	// BUG: when the payload's own Validate() returns a specific domain error,
-	// DecodeAndValidate replaces it with ErrInvalidArgument; the specific
-	// cause is not wrapped, so callers cannot use errors.Is on it and API
-	// clients cannot tell why the request failed.
+func TestValidate_PreservesSpecificError(t *testing.T) {
+	// The payload's own Validate() error must stay in the chain so callers can
+	// use errors.Is on it and API clients can tell why the request failed.
 	err := Validate(&testDTO{Name: "forbidden", Age: 30, Inner: innerDTO{City: "Moscow"}})
 
 	require.ErrorIs(t, err, core_errors.ErrInvalidArgument)
-	require.NotErrorIs(t, err, core_errors.ErrInvalidTripName,
-		"the specific domain error should be propagated to the caller but is discarded")
+	require.ErrorIs(t, err, core_errors.ErrInvalidTripName,
+		"the specific domain error must be propagated to the caller")
 }

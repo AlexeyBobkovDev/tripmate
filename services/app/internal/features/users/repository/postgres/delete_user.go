@@ -43,7 +43,7 @@ func (s *UsersRepository) DeleteUser(
 		return fmt.Errorf("update user deleted_at field: %w", err)
 	}
 	if cmdTag.RowsAffected() == 0 {
-		return fmt.Errorf("the user %d does not exist: %w", userID, core_errors.ErrNotFound)
+		return fmt.Errorf("delete user %d: %w", userID, core_errors.ErrNotFound)
 	}
 
 	_, err = tx.Exec(ctx, deleteTripsQuery, userID)

@@ -154,7 +154,7 @@ func TestFindCandidates_PlacesQueryError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, queryErr)
-	assert.ErrorContains(t, err, "get places")
+	assert.ErrorContains(t, err, "query candidate places")
 	assert.Nil(t, places)
 }
 
@@ -175,7 +175,7 @@ func TestFindCandidates_PlacesScanError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, scanErr)
-	assert.ErrorContains(t, err, "scan places")
+	assert.ErrorContains(t, err, "scan candidate place")
 	assert.Nil(t, places)
 }
 
@@ -196,7 +196,7 @@ func TestFindCandidates_PlacesRowsError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, rowsErr)
-	assert.ErrorContains(t, err, "failed to scan rows")
+	assert.ErrorContains(t, err, "iterate candidate places")
 	assert.Nil(t, places)
 }
 
@@ -255,7 +255,7 @@ func TestFindCandidates_OpeningHoursQueryError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, queryErr)
-	assert.ErrorContains(t, err, "failed to scan openingHours")
+	assert.ErrorContains(t, err, "get opening hours for place")
 	assert.Nil(t, places)
 }
 
@@ -277,7 +277,7 @@ func TestFindCandidates_OpeningHoursScanError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, scanErr)
-	assert.ErrorContains(t, err, "failed to scan openingHours")
+	assert.ErrorContains(t, err, "scan opening hours")
 	assert.Nil(t, places)
 }
 
@@ -299,7 +299,7 @@ func TestFindCandidates_OpeningHoursRowsError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, rowsErr)
-	assert.ErrorContains(t, err, "failed to scan openingHours")
+	assert.ErrorContains(t, err, "iterate opening hours")
 	assert.Nil(t, places)
 }
 
@@ -324,7 +324,7 @@ func TestFindCandidates_ExceptionsQueryError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, queryErr)
-	assert.ErrorContains(t, err, "failed to scan openingHoursException")
+	assert.ErrorContains(t, err, "get opening hours exceptions for place")
 	assert.Nil(t, places)
 }
 
@@ -353,7 +353,7 @@ func TestFindCandidates_ExceptionsScanError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, scanErr)
-	assert.ErrorContains(t, err, "failed to scan openingHoursException")
+	assert.ErrorContains(t, err, "scan opening hours exception")
 	assert.Nil(t, places)
 }
 
@@ -382,7 +382,7 @@ func TestFindCandidates_ExceptionsRowsError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, rowsErr)
-	assert.ErrorContains(t, err, "failed to scan openingHoursException")
+	assert.ErrorContains(t, err, "iterate opening hours exceptions")
 	assert.Nil(t, places)
 }
 

@@ -92,7 +92,7 @@ func (r *TripsRepository) PatchTrip(
 
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create PatchTrip transaction: %w", err)
+		return nil, fmt.Errorf("begin patch trip transaction: %w", err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 

@@ -295,7 +295,7 @@ func getRouteLegs(
 			&routeLegResponse.Distance,
 			&durationSeconds,
 		); err != nil {
-			return nil, fmt.Errorf("failed to create route leg: %w", err)
+			return nil, fmt.Errorf("scan route leg: %w", err)
 		}
 		routeLegResponse.Duration = durationFromSeconds(durationSeconds)
 

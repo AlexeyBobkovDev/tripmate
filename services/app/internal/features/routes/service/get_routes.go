@@ -13,7 +13,7 @@ func (s *RoutesService) GetRoutes(
 	tripID int,
 ) ([]*domain.Route, error) {
 	if tripID <= 0 {
-		return nil, fmt.Errorf("ownerID must be greater than 0: %w", core_errors.ErrBadRequest)
+		return nil, fmt.Errorf("invalid trip id: must be greater than 0, got %d: %w", tripID, core_errors.ErrBadRequest)
 	}
 	return s.routesRepository.GetRoutes(ctx, tripID)
 }

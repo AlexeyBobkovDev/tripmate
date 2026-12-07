@@ -23,7 +23,7 @@ func TestNewPool_ConfigurationErrors(t *testing.T) {
 
 		require.Error(t, err)
 		require.Nil(t, pool)
-		require.ErrorContains(t, err, "opt must not be nil")
+		require.ErrorContains(t, err, "option must not be nil")
 	})
 
 	t.Run("invalid config type panics", func(t *testing.T) {
@@ -37,7 +37,7 @@ func TestNewPool_ConfigurationErrors(t *testing.T) {
 
 		require.Error(t, err)
 		require.Nil(t, pool)
-		require.ErrorContains(t, err, "failed to parse postgres config")
+		require.ErrorContains(t, err, "parse postgres config")
 	})
 
 	t.Run("unreachable database returns a connection error", func(t *testing.T) {
@@ -51,7 +51,7 @@ func TestNewPool_ConfigurationErrors(t *testing.T) {
 
 		require.Error(t, err)
 		require.Nil(t, pool)
-		require.ErrorContains(t, err, "failed to connect to created postgres pool")
+		require.ErrorContains(t, err, "connect to postgres pool")
 	})
 }
 
@@ -118,5 +118,5 @@ func TestNewPool_ConfigStructBuildsDSN(t *testing.T) {
 
 	require.Error(t, err)
 	require.Nil(t, pool)
-	require.ErrorContains(t, err, "failed to connect to created postgres pool")
+	require.ErrorContains(t, err, "connect to postgres pool")
 }

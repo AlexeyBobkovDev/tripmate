@@ -99,7 +99,7 @@ func getTrip(
 	if err != nil {
 		if errors.Is(err, core_postgres_pool_errors.ErrNoRows) {
 			return nil, fmt.Errorf(
-				"get tripID %d: %w",
+				"get trip %d: %w",
 				tripID,
 				core_errors.NewError(
 					errors.Join(err, core_errors.ErrNotFound),
@@ -107,7 +107,7 @@ func getTrip(
 				),
 			)
 		}
-		return nil, fmt.Errorf("get trip: %w", err)
+		return nil, fmt.Errorf("get trip %d for owner %d: %w", tripID, ownerID, err)
 	}
 
 	tripResponse.DailySchedule = domain.DailySchedule{

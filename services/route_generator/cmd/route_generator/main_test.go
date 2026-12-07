@@ -29,7 +29,7 @@ func TestRun(t *testing.T) {
 		err := run()
 
 		require.Error(t, err)
-		require.ErrorContains(t, err, "failed to initialize the application")
+		require.ErrorContains(t, err, "initialize the application")
 	})
 }
 

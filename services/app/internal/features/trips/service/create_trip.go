@@ -14,7 +14,7 @@ func (s *TripsService) CreateTrip(
 	trip *domain.TripCreate,
 ) (*domain.Trip, error) {
 	if ownerID <= 0 {
-		return nil, fmt.Errorf("ownerID must be greater than 0: %w", core_errors.ErrBadRequest)
+		return nil, fmt.Errorf("invalid owner id: must be greater than 0, got %d: %w", ownerID, core_errors.ErrBadRequest)
 	}
 	if err := trip.Validate(); err != nil {
 		return nil, err
@@ -22,7 +22,7 @@ func (s *TripsService) CreateTrip(
 
 	tripResponse, err := s.tripsRepository.CreateTrip(ctx, ownerID, trip)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create trip: %w", err)
+		return nil, fmt.Errorf("create trip for owner %d: %w", ownerID, err)
 	}
 	return tripResponse, nil
 }

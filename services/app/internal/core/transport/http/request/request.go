@@ -17,18 +17,13 @@ type validatable interface {
 var requestValidator = validator.New(validator.WithRequiredStructEnabled())
 
 func Validate(obj any) error {
-	errInvalidArgument := fmt.Errorf(
-		"request validation: %v: %w",
-		obj,
-		core_errors.ErrInvalidArgument,
-	)
 	if err := requestValidator.Struct(obj); err != nil {
-		return errInvalidArgument
+		return fmt.Errorf("%w: validate request: %w", core_errors.ErrInvalidArgument, err)
 	}
 
 	if v, ok := obj.(validatable); ok {
 		if err := v.Validate(); err != nil {
-			return errInvalidArgument
+			return fmt.Errorf("%w: validate request: %w", core_errors.ErrInvalidArgument, err)
 		}
 	}
 
@@ -37,11 +32,7 @@ func Validate(obj any) error {
 
 func DecodeAndValidate(req *http.Request, dest any) error {
 	if err := json.NewDecoder(req.Body).Decode(dest); err != nil {
-		return fmt.Errorf(
-			"decode json: %v: %w",
-			req,
-			core_errors.ErrInvalidArgument,
-		)
+		return fmt.Errorf("%w: decode request body: %w", core_errors.ErrInvalidArgument, err)
 	}
 
 	return Validate(dest)

@@ -29,7 +29,7 @@ func run() error {
 
 	app, err := core_app.NewApplication(ctx)
 	if err != nil {
-		return fmt.Errorf("failed to initialize the application: %v", err)
+		return fmt.Errorf("initialize the application: %w", err)
 	}
 	defer func() {
 		if closeErr := app.Close(); closeErr != nil {

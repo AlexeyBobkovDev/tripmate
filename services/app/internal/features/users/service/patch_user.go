@@ -15,11 +15,11 @@ func (s *UsersService) PatchUser(
 	userPatch *domain.UserPatch,
 ) (*domain.User, error) {
 	if userID <= 0 {
-		return nil, fmt.Errorf("userID must be greater than zero: %w", core_errors.ErrBadRequest)
+		return nil, fmt.Errorf("invalid user id: must be greater than 0, got %d: %w", userID, core_errors.ErrBadRequest)
 	}
 	user, err := s.usersRepository.GetUser(ctx, userID)
 	if err != nil {
-		return nil, fmt.Errorf("get user: %w", err)
+		return nil, fmt.Errorf("get user %d: %w", userID, err)
 	}
 	if user.Version != userPatch.Version {
 		return nil, fmt.Errorf(

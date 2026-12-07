@@ -69,7 +69,7 @@ func (r *GenerateRouteRepository) FindCandidates(
 		criteria.Interests,
 	)
 	if err != nil {
-		return nil, fmt.Errorf("get places: %w", err)
+		return nil, fmt.Errorf("query candidate places: %w", err)
 	}
 	defer rows.Close()
 
@@ -92,24 +92,24 @@ func (r *GenerateRouteRepository) FindCandidates(
 			&routePlace.Status,
 			&routePlace.OpeningHoursStatus,
 		); err != nil {
-			return nil, fmt.Errorf("scan places: %w", err)
+			return nil, fmt.Errorf("scan candidate place: %w", err)
 		}
 		places = append(places, routePlace)
 	}
 	if err := rows.Err(); err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return nil, fmt.Errorf("failed to scan rows: %w", err)
+		return nil, fmt.Errorf("iterate candidate places: %w", err)
 	}
 
 	for ind, place := range places {
 		openingHours, err := getOpeningHours(ctx, r.pool, place.ID)
 		if err != nil {
-			return nil, fmt.Errorf("failed to scan openingHours: %w", err)
+			return nil, fmt.Errorf("get opening hours for place %d: %w", place.ID, err)
 		}
 		places[ind].Schedule = openingHours
 
 		openingHoursException, err := getOpeningHoursExceptions(ctx, r.pool, place.ID, criteria.Date)
 		if err != nil {
-			return nil, fmt.Errorf("failed to scan openingHoursException: %w", err)
+			return nil, fmt.Errorf("get opening hours exceptions for place %d: %w", place.ID, err)
 		}
 		places[ind].Exceptions = openingHoursException
 
@@ -130,7 +130,7 @@ func getOpeningHours(
 		placeID,
 	)
 	if err != nil {
-		return []generate_route_dto.Schedule{}, fmt.Errorf("fetch opening hours: %w", err)
+		return []generate_route_dto.Schedule{}, fmt.Errorf("query opening hours for place %d: %w", placeID, err)
 	}
 	defer rows.Close()
 
@@ -147,7 +147,7 @@ func getOpeningHours(
 		openingHours = append(openingHours, schedule)
 	}
 	if err := rows.Err(); err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return nil, fmt.Errorf("failed to scan openingHours: %w", err)
+		return nil, fmt.Errorf("iterate opening hours: %w", err)
 	}
 
 	return openingHours, nil
@@ -167,7 +167,7 @@ func getOpeningHoursExceptions(
 		date,
 	)
 	if err != nil {
-		return []generate_route_dto.Exception{}, fmt.Errorf("fetch opening hours: %w", err)
+		return []generate_route_dto.Exception{}, fmt.Errorf("query opening hours exceptions for place %d: %w", placeID, err)
 	}
 	defer rows.Close()
 
@@ -179,12 +179,12 @@ func getOpeningHoursExceptions(
 			&exception.ClosesAt,
 			&exception.IsClosed,
 		); err != nil {
-			return []generate_route_dto.Exception{}, fmt.Errorf("scan opening hours: %w", err)
+			return []generate_route_dto.Exception{}, fmt.Errorf("scan opening hours exception: %w", err)
 		}
 		openingHoursException = append(openingHoursException, exception)
 	}
 	if err := rows.Err(); err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return nil, fmt.Errorf("failed to scan openingHoursException: %w", err)
+		return nil, fmt.Errorf("iterate opening hours exceptions: %w", err)
 	}
 
 	return openingHoursException, nil

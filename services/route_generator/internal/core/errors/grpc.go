@@ -3,8 +3,12 @@ package core_errors
 import "errors"
 
 var (
-	ErrInvalidArgument = NewError(errors.New("invalid argument"), CategoryBadRequest)
-	ErrNotFound        = NewError(errors.New("not found"), CategoryNotFound)
-	ErrConflict        = NewError(errors.New("conflict"), CategoryConflict)
-	ErrBadRequest      = NewError(errors.New("bad request"), CategoryBadRequest)
+	errInvalidArgument = errors.New("invalid argument: request is malformed or missing required fields")
+	ErrInvalidArgument = NewError(errInvalidArgument, CategoryBadRequest)
+	errNotFound        = errors.New("not found: requested resource does not exist")
+	ErrNotFound        = NewError(errNotFound, CategoryNotFound)
+	errConflict        = errors.New("conflict: resource already exists or was modified concurrently")
+	ErrConflict        = NewError(errConflict, CategoryConflict)
+	errBadRequest      = errors.New("bad request: request parameters are invalid")
+	ErrBadRequest      = NewError(errBadRequest, CategoryBadRequest)
 )

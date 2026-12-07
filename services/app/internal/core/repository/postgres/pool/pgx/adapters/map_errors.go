@@ -27,21 +27,21 @@ func MapErrors(err error) error {
 		case pgerrcode.ForeignKeyViolation:
 			return fmt.Errorf(
 				"%w: %w",
-				err,
 				core_postgres_pool_errors.ErrViolatedForeignKey,
+				err,
 			)
 		case pgerrcode.UniqueViolation:
 			return fmt.Errorf(
 				"%w: %w",
-				err,
 				core_errors.ErrConflict,
+				err,
 			)
 		}
 	}
 
 	return fmt.Errorf(
 		"%w: %w",
-		err,
 		core_postgres_pool_errors.ErrUnknown,
+		err,
 	)
 }

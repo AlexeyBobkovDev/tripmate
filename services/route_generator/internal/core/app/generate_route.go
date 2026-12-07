@@ -17,6 +17,8 @@ import (
 	transport_grpc_generate_route "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/transport/grpc"
 )
 
+var errCloseLogger = errors.New("failed to close logger")
+
 type Application struct {
 	Logger *core_logger.Logger
 	Pool   core_postgres_pool.Pool
@@ -54,7 +56,7 @@ func NewApplication(ctx context.Context) (*Application, error) {
 		if closeLoggerErr := logger.Close(); closeLoggerErr != nil {
 			return nil, errors.Join(
 				closeLoggerErr,
-				fmt.Errorf("failed to close logger"),
+				errCloseLogger,
 				fmt.Errorf("initialize PostgreSQL pool: %w", err),
 			)
 		}

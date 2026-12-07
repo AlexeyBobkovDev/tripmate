@@ -63,11 +63,11 @@ func FromContext(ctx context.Context) *Logger {
 func NewLogger(config Config) (*Logger, error) {
 	zapLvl := zap.NewAtomicLevel()
 	if err := zapLvl.UnmarshalText([]byte(config.Level)); err != nil {
-		return nil, fmt.Errorf("unmarshal level: %w", err)
+		return nil, fmt.Errorf("parse log level %q: %w", config.Level, err)
 	}
 
 	if err := os.MkdirAll(config.Folder, 0o755); err != nil {
-		return nil, fmt.Errorf("create folder: %w", err)
+		return nil, fmt.Errorf("create log folder %q: %w", config.Folder, err)
 	}
 
 	timeStamp := time.Now().UTC().Format("2006-01-02T15-04-05.000000")
@@ -81,7 +81,7 @@ func NewLogger(config Config) (*Logger, error) {
 		0o644,
 	)
 	if err != nil {
-		return nil, fmt.Errorf("create file: %w", err)
+		return nil, fmt.Errorf("create log file %q: %w", logFilePath, err)
 	}
 
 	cfg := zap.NewDevelopmentEncoderConfig()
