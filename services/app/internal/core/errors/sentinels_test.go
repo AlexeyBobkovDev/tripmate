@@ -10,8 +10,8 @@ import (
 
 func TestCommonSentinelCategories(t *testing.T) {
 	tests := []struct {
-		name     string
 		err      error
+		name     string
 		category Category
 	}{
 		{name: "invalid argument", err: ErrInvalidArgument, category: CategoryBadRequest},
