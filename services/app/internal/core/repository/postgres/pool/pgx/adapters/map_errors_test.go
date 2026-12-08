@@ -1,6 +1,7 @@
 package core_pgx_pool_adapters
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"testing"
@@ -8,9 +9,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 	core_postgres_pool_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/errors"
+	pool_mocks "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/mocks"
 )
 
 func TestMapErrors(t *testing.T) {
@@ -86,19 +89,17 @@ func TestMapErrors_PgErrorCauseIsDiscarded(t *testing.T) {
 	mapped := MapErrors(fmt.Errorf("exec: %w", pgErr))
 
 	var recovered *pgconn.PgError
-	require.False(t, errors.As(mapped, &recovered),
-		"the original PgError should stay unwrapped in the chain but is dropped")
+	require.NotErrorAs(t, mapped, &recovered, "the original PgError should stay unwrapped in the chain but is dropped")
 }
-
-type fakeRow struct {
-	err error
-}
-
-func (r fakeRow) Scan(dest ...any) error { return r.err }
 
 func TestPgxRowScan(t *testing.T) {
 	t.Run("maps no rows", func(t *testing.T) {
-		row := PgxRow{Row: fakeRow{err: pgx.ErrNoRows}}
+		ctrl := gomock.NewController(t)
+
+		mockRow := pool_mocks.NewMockRow(ctrl)
+		mockRow.EXPECT().Scan(gomock.Any()).Return(pgx.ErrNoRows)
+
+		row := PgxRow{Row: mockRow}
 
 		err := row.Scan(new(string))
 
@@ -106,7 +107,12 @@ func TestPgxRowScan(t *testing.T) {
 	})
 
 	t.Run("maps unique violation to conflict", func(t *testing.T) {
-		row := PgxRow{Row: fakeRow{err: &pgconn.PgError{Code: "23505"}}}
+		ctrl := gomock.NewController(t)
+
+		mockRow := pool_mocks.NewMockRow(ctrl)
+		mockRow.EXPECT().Scan(gomock.Any()).Return(&pgconn.PgError{Code: "23505"})
+
+		row := PgxRow{Row: mockRow}
 
 		err := row.Scan(new(string))
 
@@ -114,7 +120,12 @@ func TestPgxRowScan(t *testing.T) {
 	})
 
 	t.Run("success passes through", func(t *testing.T) {
-		row := PgxRow{Row: fakeRow{}}
+		ctrl := gomock.NewController(t)
+
+		mockRow := pool_mocks.NewMockRow(ctrl)
+		mockRow.EXPECT().Scan(gomock.Any()).Return(nil)
+
+		row := PgxRow{Row: mockRow}
 
 		require.NoError(t, row.Scan(new(string)))
 	})
@@ -137,6 +148,12 @@ func TestPgxRows(t *testing.T) {
 		require.ErrorIs(t, rows.Scan(new(string)), core_postgres_pool_errors.ErrNoRows)
 	})
 
+	t.Run("Scan passes success through", func(t *testing.T) {
+		rows := PgxRows{Rows: fakeRows{}}
+
+		require.NoError(t, rows.Scan(new(string)))
+	})
+
 	t.Run("Err maps errors", func(t *testing.T) {
 		rows := PgxRows{Rows: fakeRows{err: &pgconn.PgError{Code: "23505"}}}
 
@@ -150,12 +167,43 @@ func TestPgxRows(t *testing.T) {
 	})
 }
 
+type fakeTx struct {
+	pgx.Tx
+
+	commitErr   error
+	rollbackErr error
+	execErr     error
+	queryRows   pgx.Rows
+	queryErr    error
+	queryRow    pgx.Row
+
+	execTag pgconn.CommandTag
+}
+
+func (tx *fakeTx) Commit(ctx context.Context) error   { return tx.commitErr }
+func (tx *fakeTx) Rollback(ctx context.Context) error { return tx.rollbackErr }
+func (tx *fakeTx) Exec(ctx context.Context, sql string, arguments ...any) (pgconn.CommandTag, error) {
+	return tx.execTag, tx.execErr
+}
+
+func (tx *fakeTx) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error) {
+	return tx.queryRows, tx.queryErr
+}
+
+func (tx *fakeTx) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
+	return tx.queryRow
+}
+
 func TestPgxTxExec(t *testing.T) {
 	t.Run("commit error is mapped", func(t *testing.T) {
-		// a *PgxTx over a nil interface would panic, so exercise the
-		// mapping through MapErrors via a fake tx instead
-		err := MapErrors(fmt.Errorf("commit: %w", pgx.ErrTxClosed))
+		tx := &PgxTx{Tx: &fakeTx{commitErr: pgx.ErrTxClosed}}
+		err := tx.Commit(context.Background())
 
 		require.ErrorIs(t, err, core_postgres_pool_errors.ErrUnknown)
+	})
+
+	t.Run("commit passes success through", func(t *testing.T) {
+		tx := &PgxTx{Tx: &fakeTx{}}
+		require.NoError(t, tx.Commit(context.Background()))
 	})
 }
