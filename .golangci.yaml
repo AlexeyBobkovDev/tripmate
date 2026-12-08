@@ -1,0 +1,210 @@
+version: "2"
+
+# ============================================================
+# RUN
+# ============================================================
+
+run:
+  timeout: 5m
+  tests: true
+  allow-parallel-runners: true
+
+# ============================================================
+# LINTERS
+# ============================================================
+
+linters:
+  default: none
+
+  enable:
+    # -------------------------
+    # Official Go analyzers
+    # -------------------------
+    - govet
+    - staticcheck
+    - ineffassign
+    - unused
+    - errcheck
+    - copyloopvar
+    - intrange
+    - modernize
+
+    # -------------------------
+    # Error handling
+    # -------------------------
+    - errorlint
+    - errname
+    - nilerr
+    - err113
+
+    # -------------------------
+    # HTTP / SQL / Resources
+    # -------------------------
+    - bodyclose
+    - rowserrcheck
+    - sqlclosecheck
+    - noctx
+
+    # -------------------------
+    # Context / Concurrency
+    # -------------------------
+    - contextcheck
+    - durationcheck
+    - fatcontext
+
+    # -------------------------
+    # Code quality
+    # -------------------------
+    - gocritic
+    - revive
+    - gocyclo
+    - cyclop
+    - goconst
+    - dupl
+    - unconvert
+    - unparam
+    - wastedassign
+    - makezero
+    - nestif
+    - dogsled
+    - nakedret
+    - predeclared
+    - whitespace
+
+    # -------------------------
+    # Security
+    # -------------------------
+    - gosec
+    - bidichk
+
+    # -------------------------
+    # Documentation / Style
+    # -------------------------
+    - godot
+    - misspell
+    - godox
+    - nolintlint
+
+    # -------------------------
+    # Testing
+    # -------------------------
+    - testifylint
+    - thelper
+    - usetesting
+
+    # -------------------------
+    # Logging
+    # -------------------------
+    - loggercheck
+
+  settings:
+
+    govet:
+      enable:
+        - shadow
+        - fieldalignment
+
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+
+    gocyclo:
+      min-complexity: 15
+
+    cyclop:
+      max-complexity: 15
+      package-average: 0
+
+    goconst:
+      min-len: 3
+      min-occurrences: 3
+
+    nestif:
+      min-complexity: 5
+
+    dupl:
+      threshold: 100
+
+    revive:
+      severity: warning
+
+    nolintlint:
+      allow-unused: false
+      require-explanation: true
+      require-specific: true
+
+    godot:
+      scope: declarations
+      period: true
+
+    misspell:
+      locale: US
+
+    testifylint:
+      enable-all: true
+
+    gosec:
+      severity: medium
+      confidence: medium
+
+  exclusions:
+    # Generated protobuf files and similar generated code.
+    generated: lax
+
+    # Avoid overly noisy checks in tests.
+    rules:
+      - path: '(.+)_test\.go'
+        linters:
+          - dupl
+          - goconst
+          - gocyclo
+          - cyclop
+          - gosec
+          - err113
+          - errcheck
+          - godox
+
+# ============================================================
+# FORMATTERS
+# ============================================================
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+
+  settings:
+    gofumpt:
+      extra:
+        group-params: true
+        balance-calls: true
+
+    goimports:
+      local-prefixes:
+        - github.com/AlexeyBobkovDev/tripmate
+
+  exclusions:
+    generated: lax
+
+# ============================================================
+# ISSUES
+# ============================================================
+
+issues:
+  max-same-issues: 50
+
+  fix: false
+
+
+# ============================================================
+# OUTPUT
+# ============================================================
+
+output:
+  formats:
+    text:
+      colors: true
+      print-linter-name: true
+      print-issued-lines: true
+
+
