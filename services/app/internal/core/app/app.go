@@ -37,7 +37,6 @@ type Application struct {
 	server *core_server.HTTPServer
 }
 
-// ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 func (app *Application) Run(ctx context.Context) error {
 	app.Logger.Debug("initializing new time zone")
 
