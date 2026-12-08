@@ -11,7 +11,6 @@ import (
 	sync "sync"
 	unsafe "unsafe"
 
-	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -80,11 +79,11 @@ var File_tripmate_route_generator_common_v1_daily_schedule_proto protoreflect.Fi
 
 const file_tripmate_route_generator_common_v1_daily_schedule_proto_rawDesc = "" +
 	"\n" +
-	"7tripmate/route_generator/common/v1/daily_schedule.proto\x12\"tripmate.route_generator.common.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x95\x01\n" +
-	"\rDailySchedule\x12C\n" +
+	"7tripmate/route_generator/common/v1/daily_schedule.proto\x12\"tripmate.route_generator.common.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x81\x01\n" +
+	"\rDailySchedule\x129\n" +
 	"\n" +
-	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01R\tstartTime\x12?\n" +
-	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01R\aendTimeBsZqgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1;route_generator_common_v1b\x06proto3"
+	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\aendTimeBsZqgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1;route_generator_common_v1b\x06proto3"
 
 var (
 	file_tripmate_route_generator_common_v1_daily_schedule_proto_rawDescOnce sync.Once

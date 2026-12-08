@@ -105,12 +105,12 @@ var File_tripmate_route_generator_common_v1_meal_requirement_proto protoreflect.
 
 const file_tripmate_route_generator_common_v1_meal_requirement_proto_rawDesc = "" +
 	"\n" +
-	"9tripmate/route_generator/common/v1/meal_requirement.proto\x12\"tripmate.route_generator.common.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.tripmate/route_generator/common/v1/enums.proto\x1a.tripmate/route_generator/common/v1/money.proto\"\xdd\x02\n" +
+	"9tripmate/route_generator/common/v1/meal_requirement.proto\x12\"tripmate.route_generator.common.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.tripmate/route_generator/common/v1/enums.proto\x1a.tripmate/route_generator/common/v1/money.proto\"\xc9\x02\n" +
 	"\x0fMealRequirement\x12@\n" +
-	"\x04type\x18\x01 \x01(\x0e2,.tripmate.route_generator.common.v1.MealTypeR\x04type\x12C\n" +
+	"\x04type\x18\x01 \x01(\x0e2,.tripmate.route_generator.common.v1.MealTypeR\x04type\x129\n" +
 	"\n" +
-	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01R\tstartTime\x12?\n" +
-	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01R\aendTime\x12?\n" +
+	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12?\n" +
 	"\bduration\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\bduration\x12A\n" +
 	"\x06budget\x18\x05 \x01(\v2).tripmate.route_generator.common.v1.MoneyR\x06budgetBsZqgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1;route_generator_common_v1b\x06proto3"
 
