@@ -42,10 +42,6 @@ while IFS= read -r file; do
 	service_names["$service"]=1
 done < <(git diff --cached --name-only)
 
-if (( ${#service_names[@]} != 1 )); then
-	die "You have to split your commits into small chunks!"
-fi
-
 for service_name in "${!service_names[@]}"; do
 	SERVICE_NAME="$service_name"
 done
