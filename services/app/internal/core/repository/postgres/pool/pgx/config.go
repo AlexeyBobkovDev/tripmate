@@ -12,9 +12,9 @@ type Config struct {
 	User      string        `envconfig:"USER" required:"true"`
 	Password  string        `envconfig:"PASSWORD" required:"true"`
 	Host      string        `envconfig:"APP_POSTGRES_HOST" required:"true"`
-	Port      int           `envconfig:"APP_POSTGRES_PORT" default:"5432"`
 	DB        string        `envconfig:"DB" required:"true"`
 	SSLMode   string        `envconfig:"SSLMODE" required:"true"`
+	Port      int           `envconfig:"APP_POSTGRES_PORT" default:"5432"`
 	OpTimeout time.Duration `envconfig:"OPTIMEOUT" required:"true"`
 }
 
@@ -30,7 +30,6 @@ func (cfg Config) BuildDSN() string {
 		q := u.Query()
 		q.Set("sslmode", cfg.SSLMode)
 		u.RawQuery = q.Encode()
-
 	}
 	return u.String()
 }
