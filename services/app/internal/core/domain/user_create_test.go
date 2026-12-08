@@ -13,9 +13,9 @@ import (
 
 func TestUserCreate_Validate(t *testing.T) {
 	tests := []struct {
-		name    string
-		create  UserCreate
 		wantErr error
+		create  UserCreate
+		name    string
 	}{
 		{
 			name: "valid user create",
@@ -262,7 +262,7 @@ func TestUserCreate_Validate(t *testing.T) {
 			err := tt.create.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -273,9 +273,9 @@ func TestUserCreate_Validate(t *testing.T) {
 
 func TestValidatePassword(t *testing.T) {
 	tests := []struct {
+		wantErr  error
 		name     string
 		password string
-		wantErr  error
 	}{
 		{
 			name:     "valid password",
@@ -344,7 +344,7 @@ func TestValidatePassword(t *testing.T) {
 			err := ValidatePassword(tt.password)
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -372,7 +372,7 @@ func TestNewUserCreate(t *testing.T) {
 	assert.Equal(t, "Test user", create.Description)
 	assert.Equal(t, "john@example.com", create.Email)
 	assert.Equal(t, "+79001234567", create.PhoneNumber)
-	assert.Equal(t, "", create.PasswordHash)
+	assert.Empty(t, create.PasswordHash)
 
 	// Verify validation passes
 	require.NoError(t, create.Validate())

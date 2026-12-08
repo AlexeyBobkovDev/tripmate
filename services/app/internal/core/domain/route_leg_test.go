@@ -12,9 +12,9 @@ import (
 
 func TestRouteLeg_Validate(t *testing.T) {
 	tests := []struct {
+		wantErr error
 		name    string
 		leg     RouteLeg
-		wantErr error
 	}{
 		{
 			name: "valid leg - walking",
@@ -176,7 +176,7 @@ func TestRouteLeg_Validate(t *testing.T) {
 			err := tt.leg.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -233,7 +233,7 @@ func TestRouteLeg_TravelModes(t *testing.T) {
 			err := validateRouteTravelMode(tt.travelMode)
 
 			if tt.shouldError {
-				assert.ErrorIs(t, err, core_errors.ErrUnsupportedRouteTravelMode)
+				require.ErrorIs(t, err, core_errors.ErrUnsupportedRouteTravelMode)
 			} else {
 				require.NoError(t, err)
 			}

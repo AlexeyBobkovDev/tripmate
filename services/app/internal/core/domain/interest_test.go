@@ -11,9 +11,9 @@ import (
 
 func TestInterest_Validation(t *testing.T) {
 	tests := []struct {
+		wantErr  error
 		name     string
 		interest Interest
-		wantErr  error
 	}{
 		{
 			name:     "valid interest - history",
@@ -78,7 +78,7 @@ func TestInterest_Validation(t *testing.T) {
 					t.Errorf("Expected error %v but got nil", tt.wantErr)
 				} else {
 					t.Logf("Got error: %v", err)
-					assert.ErrorIs(t, err, tt.wantErr)
+					require.ErrorIs(t, err, tt.wantErr)
 				}
 				return
 			}
@@ -96,8 +96,8 @@ func TestInterest_Constants(t *testing.T) {
 }
 
 func TestInterest_Equality(t *testing.T) {
-	assert.True(t, InterestHistory == Interest("history"), "Same interest should be equal")
-	assert.False(t, InterestHistory == Interest("nature"), "Different interests should not be equal")
+	assert.Equal(t, InterestHistory, Interest("history"), "Same interest should be equal")
+	assert.NotEqual(t, InterestHistory, Interest("nature"), "Different interests should not be equal")
 }
 
 func TestInterest_Hashability(t *testing.T) {

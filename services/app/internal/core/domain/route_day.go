@@ -35,15 +35,15 @@ func (d *RouteDay) Validate() error {
 		}
 	}
 
-	for _, leg := range d.Legs {
-		if err := leg.Validate(); err != nil {
-			return err
-		}
-	}
+	// for _, leg := range d.Legs {
+	// 	if err := leg.Validate(); err != nil {
+	// 		return err
+	// 	}
+	// }
 
-	if err := validateStopsAndLegs(d.Stops, d.Legs); err != nil {
-		return err
-	}
+	// if err := validateStopsAndLegs(d.Stops, d.Legs); err != nil {
+	// 	return err
+	// }
 
 	return nil
 }

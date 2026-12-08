@@ -4,7 +4,6 @@ import (
 	"math"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -12,9 +11,9 @@ import (
 
 func TestMoney_Validate(t *testing.T) {
 	tests := []struct {
-		name    string
-		money   Money
 		wantErr error
+		money   Money
+		name    string
 	}{
 		{
 			name: "valid minimum positive amount",
@@ -124,7 +123,7 @@ func TestMoney_Validate(t *testing.T) {
 			err := tt.money.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 

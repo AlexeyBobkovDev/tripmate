@@ -3,7 +3,6 @@ package domain
 import (
 	"testing"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -11,9 +10,9 @@ import (
 
 func TestDailySchedule_Validate(t *testing.T) {
 	tests := []struct {
-		name     string
-		schedule DailySchedule
 		wantErr  error
+		schedule DailySchedule
+		name     string
 	}{
 		{
 			name: "valid daily schedule",
@@ -90,7 +89,7 @@ func TestDailySchedule_Validate(t *testing.T) {
 			err := tt.schedule.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 

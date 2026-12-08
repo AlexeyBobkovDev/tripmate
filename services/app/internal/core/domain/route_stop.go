@@ -5,10 +5,8 @@ import (
 )
 
 type RouteStop struct {
-	ID      int `json:"id"           example:"1"`
-	PlaceID int `json:"place_id"     example:"1"`
-
-	Position int `json:"position"         example:"1"`
+	ArrivalTime   time.Time `json:"arrival_time"          example:"2026-10-28T12:00:00Z"`
+	DepartureTime time.Time `json:"departure_time"        example:"2026-10-28T14:00:00Z"`
 
 	Name                 string     `json:"name"            example:"Name"`
 	Description          string     `json:"description"     example:"Description"`
@@ -19,12 +17,16 @@ type RouteStop struct {
 	Phone                *string    `json:"phone"`
 	VisitDurationMinutes int        `json:"visit_duration_minutes"   example:"60"`
 
-	OpeningHours []OpeningHours `json:"opening_hours"`
+	OpeningHoursStatus OpeningHoursStatus `json:"opening_hours_status"      example:"unrestricted"`
+
+	WorkingHours []WorkingHours `json:"working_hours"`
 
 	Coordinates Coordinates `json:"coordinates"`
 
-	ArrivalTime   time.Time `json:"arrival_time"          example:"2026-10-28T12:00:00Z"`
-	DepartureTime time.Time `json:"departure_time"        example:"2026-10-28T14:00:00Z"`
+	ID      int `json:"id"           example:"1"`
+	PlaceID int `json:"place_id"     example:"1"`
+
+	Position int `json:"position"         example:"1"`
 }
 
 func (s *RouteStop) Validate() error {
@@ -65,7 +67,7 @@ func (s *RouteStop) Validate() error {
 	if err := validateRouteStopVisitDurationMinutes(s.VisitDurationMinutes); err != nil {
 		return err
 	}
-	if err := validateRouteStopOpeningHours(s.OpeningHours); err != nil {
+	if err := validateRouteStopWorkingHours(s.WorkingHours); err != nil {
 		return err
 	}
 	if err := s.Coordinates.Validate(); err != nil {

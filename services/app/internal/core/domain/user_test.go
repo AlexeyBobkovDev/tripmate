@@ -15,9 +15,9 @@ func TestUser_Validate(t *testing.T) {
 	now := time.Now()
 
 	tests := []struct {
-		name    string
 		user    User
 		wantErr error
+		name    string
 	}{
 		{
 			name: "valid user",
@@ -281,7 +281,7 @@ func TestUser_Validate(t *testing.T) {
 			err := tt.user.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -307,9 +307,9 @@ func TestUser_ApplyPatch(t *testing.T) {
 	}
 
 	tests := []struct {
-		name    string
-		patch   *UserPatch
 		wantErr error
+		patch   *UserPatch
+		name    string
 	}{
 		{
 			name: "valid patch",
@@ -389,7 +389,7 @@ func TestUser_ApplyPatch(t *testing.T) {
 			err := current.ApplyPatch(tt.patch)
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -507,8 +507,7 @@ func TestUser_ApplyPatch_InvalidPatchReturnsErrorWithoutMutation(t *testing.T) {
 
 	err := user.ApplyPatch(patch)
 	require.Error(t, err)
-	assert.NotNil(t, err)
 	assert.Equal(t, "John", user.Name)
 	assert.Equal(t, "Doe", user.Surname)
-	assert.Equal(t, "", user.Email)
+	assert.Empty(t, user.Email)
 }

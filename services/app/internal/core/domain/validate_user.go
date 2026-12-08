@@ -113,7 +113,6 @@ func validateUserPassword(password string) error {
 			}
 		case unicode.IsPunct(symbol):
 			specSymbol++
-
 		}
 	}
 

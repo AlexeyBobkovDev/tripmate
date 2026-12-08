@@ -77,11 +77,11 @@ func TestTimeWindow_Validate_FailsViaMinutesSinceMidnight(t *testing.T) {
 
 func TestMealRequirement_Validate_DurationJustAboveWindow(t *testing.T) {
 	tests := []struct {
+		wantErr  error
 		name     string
 		start    LocalTime
 		end      LocalTime
 		duration time.Duration
-		wantErr  error
 	}{
 		{name: "one minute over a 60 minute window", start: "09:00", end: "10:00", duration: 61 * time.Minute, wantErr: core_errors.ErrInvalidMealTimeEndTime},
 		{name: "one second over a 60 minute window", start: "09:00", end: "10:00", duration: time.Hour + time.Second, wantErr: core_errors.ErrInvalidMealTimeEndTime},

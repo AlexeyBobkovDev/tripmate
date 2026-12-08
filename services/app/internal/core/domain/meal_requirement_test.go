@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -12,9 +11,9 @@ import (
 
 func TestMealRequirement_Validate(t *testing.T) {
 	tests := []struct {
-		name        string
-		requirement MealRequirement
 		wantErr     error
+		requirement MealRequirement
+		name        string
 	}{
 		{
 			name: "valid breakfast requirement",
@@ -179,7 +178,7 @@ func TestMealRequirement_Validate(t *testing.T) {
 			err := tt.requirement.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -190,9 +189,9 @@ func TestMealRequirement_Validate(t *testing.T) {
 
 func TestTimeWindow_Validate(t *testing.T) {
 	tests := []struct {
-		name    string
-		window  TimeWindow
 		wantErr error
+		window  TimeWindow
+		name    string
 	}{
 		{
 			name: "valid time window",
@@ -269,7 +268,7 @@ func TestTimeWindow_Validate(t *testing.T) {
 			err := tt.window.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 

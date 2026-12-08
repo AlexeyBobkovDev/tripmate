@@ -8,26 +8,28 @@ import (
 )
 
 type Trip struct {
-	ID      int
-	OwnerID int
-	Version int
+	MealRequirements []MealRequirement
+	DailySchedule    DailySchedule
+
+	StartDate time.Time
+	EndDate   time.Time
+
+	CreatedAt time.Time
+	UpdatedAt time.Time
+
+	Budget Money
 
 	Name             string
 	PlanningArea     string
 	StartCoordinates Coordinates
 
-	StartDate time.Time
-	EndDate   time.Time
-
-	DailySchedule    DailySchedule
-	MealRequirements []MealRequirement
-
-	Budget    Money
 	Interests []Interest
 	TimeZone  string
 
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID      int
+	OwnerID int
+	Version int
+
 	DeletedAt *time.Time
 }
 

@@ -3,7 +3,6 @@ package domain
 import "time"
 
 type UserPatch struct {
-	Version     int
 	Name        Nullable[string]
 	Surname     Nullable[string]
 	Username    Nullable[string]
@@ -11,6 +10,8 @@ type UserPatch struct {
 	Description Nullable[string]
 	Email       Nullable[string]
 	PhoneNumber Nullable[string]
+
+	Version int
 }
 
 func (u *UserPatch) Validate() error {

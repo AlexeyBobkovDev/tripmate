@@ -11,9 +11,9 @@ import (
 
 func TestValidateRouteTravelMode(t *testing.T) {
 	tests := []struct {
+		want       error
 		name       string
 		travelMode TravelMode
-		want       error
 	}{
 		{name: "walking", travelMode: TravelModeWalking},
 		{name: "cycling", travelMode: TravelModeCycling},
@@ -37,9 +37,9 @@ func TestValidateRouteTravelMode(t *testing.T) {
 
 func TestValidateRouteDistance(t *testing.T) {
 	tests := []struct {
+		want     error
 		name     string
 		distance int
-		want     error
 	}{
 		{name: "positive distance", distance: 1},
 		{name: "typical leg distance", distance: 1234},
@@ -62,9 +62,9 @@ func TestValidateRouteDistance(t *testing.T) {
 
 func TestValidateRouteDuration(t *testing.T) {
 	tests := []struct {
+		want     error
 		name     string
 		duration time.Duration
-		want     error
 	}{
 		{name: "positive duration", duration: time.Minute},
 		{name: "typical leg duration", duration: 45 * time.Minute},
@@ -86,9 +86,9 @@ func TestValidateRouteDuration(t *testing.T) {
 
 func TestValidateRouteStatus(t *testing.T) {
 	tests := []struct {
+		want       error
 		name       string
 		tripStatus RouteStatus
-		want       error
 	}{
 		{name: "generated", tripStatus: RouteStatusGenerated},
 		{name: "edited", tripStatus: RouteStatusEdited},
@@ -148,9 +148,9 @@ func TestValidateRouteDays(t *testing.T) {
 	}
 
 	tests := []struct {
+		want error
 		name string
 		days []RouteDay
-		want error
 	}{
 		{name: "no days", days: nil, want: core_errors.ErrInvalidRouteDaysAmount},
 		{name: "empty days", days: []RouteDay{}, want: core_errors.ErrInvalidRouteDaysAmount},
@@ -175,9 +175,9 @@ func TestValidateRouteDays(t *testing.T) {
 
 func TestValidateRouteStopPosition(t *testing.T) {
 	tests := []struct {
+		want     error
 		name     string
 		position int
-		want     error
 	}{
 		{name: "first position", position: 1},
 		{name: "typical position", position: 3},
@@ -199,9 +199,9 @@ func TestValidateRouteStopPosition(t *testing.T) {
 
 func TestValidateRouteStopName(t *testing.T) {
 	tests := []struct {
+		want     error
 		name     string
 		stopName string
-		want     error
 	}{
 		{name: "valid name", stopName: "Eiffel Tower"},
 		{name: "unicode name", stopName: "Московский Кремль"},
@@ -224,9 +224,9 @@ func TestValidateRouteStopName(t *testing.T) {
 
 func TestValidateRouteStopDescription(t *testing.T) {
 	tests := []struct {
+		want        error
 		name        string
 		description string
-		want        error
 	}{
 		{name: "empty description is invalid", description: "", want: core_errors.ErrInvalidRouteStopDescription},
 		{name: "short description", description: "Historic monument"},
@@ -247,9 +247,9 @@ func TestValidateRouteStopDescription(t *testing.T) {
 
 func TestValidateArrivalTime(t *testing.T) {
 	tests := []struct {
-		name        string
 		arrivalTime time.Time
 		want        error
+		name        string
 	}{
 		{name: "future arrival time", arrivalTime: time.Now().Add(time.Hour)},
 		{name: "zero arrival time", arrivalTime: time.Time{}, want: core_errors.ErrInvalidRouteArrivalTime},
@@ -269,9 +269,9 @@ func TestValidateArrivalTime(t *testing.T) {
 
 func TestValidateDepartureTime(t *testing.T) {
 	tests := []struct {
-		name          string
 		departureTime time.Time
 		want          error
+		name          string
 	}{
 		{name: "future departure time", departureTime: time.Now().Add(2 * time.Hour)},
 		{name: "zero departure time", departureTime: time.Time{}, want: core_errors.ErrInvalidRouteDepartureTime},
@@ -290,18 +290,23 @@ func TestValidateDepartureTime(t *testing.T) {
 }
 
 func TestValidateRouteStopTimesOrder(t *testing.T) {
+	base := time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)
+
 	tests := []struct {
-		name          string
 		arrivalTime   time.Time
-		visitDuration int
 		departureTime time.Time
 		want          error
+		name          string
+		visitDuration int
 	}{
-		{name: "valid stop", arrivalTime: time.Now().Add(time.Hour), visitDuration: 30, departureTime: time.Now().Add(2 * time.Hour)},
-		{name: "visit duration fits into departure time", arrivalTime: time.Now().Add(time.Hour), visitDuration: 30, departureTime: time.Now().Add(90 * time.Minute)},
-		{name: "visit duration after departure", arrivalTime: time.Now().Add(time.Hour), visitDuration: 2 * 60, departureTime: time.Now().Add(90 * time.Minute), want: core_errors.ErrInvalidRouteStopDatesOrder},
-		{name: "arrival after departure", arrivalTime: time.Now().Add(2 * time.Hour), visitDuration: 30, departureTime: time.Now().Add(time.Hour), want: core_errors.ErrInvalidRouteStopDatesOrder},
-		{name: "negative visit duration", arrivalTime: time.Now().Add(time.Hour), visitDuration: -1, departureTime: time.Now().Add(2 * time.Hour), want: core_errors.ErrInvalidRouteStopDatesOrder},
+		{name: "valid stop", arrivalTime: base, visitDuration: 30, departureTime: base.Add(2 * time.Hour)},
+		{name: "visit duration fits into departure time", arrivalTime: base, visitDuration: 30, departureTime: base.Add(90 * time.Minute)},
+		{name: "visit exactly fills the window", arrivalTime: base, visitDuration: 60, departureTime: base.Add(time.Hour)},
+		{name: "visit exceeds the window by one minute", arrivalTime: base, visitDuration: 61, departureTime: base.Add(time.Hour), want: core_errors.ErrInvalidRouteStopDatesOrder},
+		{name: "zero visit duration with equal times", arrivalTime: base, visitDuration: 0, departureTime: base},
+		{name: "visit duration after departure", arrivalTime: base, visitDuration: 2 * 60, departureTime: base.Add(90 * time.Minute), want: core_errors.ErrInvalidRouteStopDatesOrder},
+		{name: "arrival after departure", arrivalTime: base.Add(2 * time.Hour), visitDuration: 30, departureTime: base.Add(time.Hour), want: core_errors.ErrInvalidRouteStopDatesOrder},
+		{name: "negative visit duration", arrivalTime: base, visitDuration: -1, departureTime: base.Add(2 * time.Hour), want: core_errors.ErrInvalidRouteStopDatesOrder},
 	}
 
 	for _, tt := range tests {
@@ -318,9 +323,9 @@ func TestValidateRouteStopTimesOrder(t *testing.T) {
 
 func TestValidateRouteDayDate(t *testing.T) {
 	tests := []struct {
-		name string
 		date time.Time
 		want error
+		name string
 	}{
 		{name: "future date", date: time.Now().Add(24 * time.Hour)},
 		{name: "zero date", date: time.Time{}, want: core_errors.ErrInvalidRouteDayDate},
@@ -341,9 +346,9 @@ func TestValidateRouteDayDate(t *testing.T) {
 
 func TestValidateRouteDayDayNumber(t *testing.T) {
 	tests := []struct {
+		want      error
 		name      string
 		dayNumber int
-		want      error
 	}{
 		{name: "first day", dayNumber: 1},
 		{name: "typical day number", dayNumber: 3},
@@ -395,10 +400,10 @@ func TestValidateStopsAndLegs(t *testing.T) {
 	}
 
 	tests := []struct {
+		want  error
 		name  string
 		stops []RouteStop
 		legs  []RouteLeg
-		want  error
 	}{
 		{name: "no stops and no legs", stops: nil, legs: nil},
 		{name: "single stop without legs", stops: []RouteStop{newStop(1)}},
@@ -408,6 +413,7 @@ func TestValidateStopsAndLegs(t *testing.T) {
 		{name: "leg with same from and to stop", stops: []RouteStop{newStop(1)}, legs: []RouteLeg{newLeg(1, 1, 1)}, want: core_errors.ErrInvalidRouteLegStopReference},
 		{name: "leg with unknown from stop", stops: []RouteStop{newStop(1)}, legs: []RouteLeg{newLeg(1, 2, 1)}, want: core_errors.ErrInvalidRouteLegStopReference},
 		{name: "leg with unknown to stop", stops: []RouteStop{newStop(1)}, legs: []RouteLeg{newLeg(1, 1, 2)}, want: core_errors.ErrInvalidRouteLegStopReference},
+		{name: "leg without any stops", stops: nil, legs: []RouteLeg{newLeg(1, 1, 2)}, want: core_errors.ErrInvalidRouteLegStopReference},
 		{name: "duplicate stop ids take precedence over invalid leg", stops: []RouteStop{newStop(1), newStop(1)}, legs: []RouteLeg{newLeg(1, 1, 2)}, want: core_errors.ErrDuplicateRouteStopID},
 	}
 

@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -14,23 +13,24 @@ func TestRouteStop_Validate(t *testing.T) {
 	websiteURL := "https://stop.example.com"
 
 	tests := []struct {
-		name    string
 		stop    RouteStop
 		wantErr error
+		name    string
 	}{
 		{
 			name: "valid stop",
 			stop: RouteStop{
-				ID:            1,
-				PlaceID:       1,
-				Position:      1,
-				Name:          "Stop 1",
-				Description:   "Description",
-				Address:       "Some stop address",
-				Coordinates:   Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				WebsiteURL:    &websiteURL,
-				ArrivalTime:   time.Date(2026, time.October, 28, 12, 0, 0, 0, time.UTC),
-				DepartureTime: time.Date(2026, time.October, 28, 14, 0, 0, 0, time.UTC),
+				ID:                   1,
+				PlaceID:              1,
+				Position:             1,
+				Name:                 "Stop 1",
+				Description:          "Description",
+				Address:              "Some stop address",
+				Coordinates:          Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+				WebsiteURL:           &websiteURL,
+				VisitDurationMinutes: 60,
+				ArrivalTime:          time.Date(2026, time.October, 28, 12, 0, 0, 0, time.UTC),
+				DepartureTime:        time.Date(2026, time.October, 28, 14, 0, 0, 0, time.UTC),
 			},
 		},
 		{
@@ -230,7 +230,7 @@ func TestRouteStop_Validate(t *testing.T) {
 			err := tt.stop.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -272,7 +272,7 @@ func TestRouteStop_Positions(t *testing.T) {
 			err := validateRouteStopPosition(tt.position)
 
 			if tt.shouldError {
-				assert.ErrorIs(t, err, core_errors.ErrInvalidRouteStopPosition)
+				require.ErrorIs(t, err, core_errors.ErrInvalidRouteStopPosition)
 			} else {
 				require.NoError(t, err)
 			}
@@ -318,13 +318,13 @@ func TestRouteStop_NamesAndDescriptions(t *testing.T) {
 			descErr := validateRouteStopDescription(tt.description)
 
 			if tt.wantNameErr {
-				assert.Error(t, nameErr)
+				require.Error(t, nameErr)
 			} else {
 				require.NoError(t, nameErr)
 			}
 
 			if tt.wantDescErr {
-				assert.Error(t, descErr)
+				require.Error(t, descErr)
 			} else {
 				require.NoError(t, descErr)
 			}

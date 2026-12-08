@@ -8,18 +8,18 @@ import (
 )
 
 type User struct {
-	ID          int
-	Version     int
+	BirthDate   time.Time
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 	Name        string
 	Surname     string
 	Username    string
-	BirthDate   time.Time
 	Description string
 	Email       string
 	PhoneNumber string
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
 	DeletedAt   *time.Time
+	ID          int
+	Version     int
 }
 
 func (u *User) Validate() error {

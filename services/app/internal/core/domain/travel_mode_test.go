@@ -4,15 +4,16 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
 func TestTravelMode_Validation(t *testing.T) {
 	tests := []struct {
+		wantErr  error
 		testName string
 		mode     TravelMode
-		wantErr  error
 	}{
 		{
 			testName: "valid mode - walking",
@@ -82,11 +83,11 @@ func TestTravelMode_Validation(t *testing.T) {
 			err := validateRouteTravelMode(tt.mode)
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 		})
 	}
 }

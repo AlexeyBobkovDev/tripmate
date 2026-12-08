@@ -16,9 +16,9 @@ func TestTripCreate_Validate(t *testing.T) {
 	laterDate := now.Add(48 * time.Hour)
 
 	tests := []struct {
-		name    string
 		create  TripCreate
 		wantErr error
+		name    string
 	}{
 		{
 			name: "valid trip create",
@@ -355,7 +355,7 @@ func TestTripCreate_Validate(t *testing.T) {
 			err := tt.create.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 

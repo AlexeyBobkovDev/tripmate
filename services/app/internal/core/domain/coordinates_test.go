@@ -4,7 +4,6 @@ import (
 	"math"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -12,9 +11,9 @@ import (
 
 func TestCoordinates_Validate(t *testing.T) {
 	tests := []struct {
+		wantErr  error
 		name     string
 		location Coordinates
-		wantErr  error
 	}{
 		{
 			name: "valid location",
@@ -207,7 +206,7 @@ func TestCoordinates_Validate(t *testing.T) {
 			err := tt.location.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 

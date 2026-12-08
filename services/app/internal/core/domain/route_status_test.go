@@ -11,9 +11,9 @@ import (
 
 func TestRouteStatus_Validate(t *testing.T) {
 	tests := []struct {
+		wantErr error
 		name    string
 		status  RouteStatus
-		wantErr error
 	}{
 		{
 			name:   "valid status - generated",
@@ -65,7 +65,7 @@ func TestRouteStatus_Validate(t *testing.T) {
 			err := validateRouteStatus(tt.status)
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 

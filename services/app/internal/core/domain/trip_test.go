@@ -40,9 +40,9 @@ func TestTrip_Validate(t *testing.T) {
 	}
 
 	tests := []struct {
-		name    string
 		trip    Trip
 		wantErr error
+		name    string
 	}{
 		{
 			name: "valid trip",
@@ -561,7 +561,7 @@ func TestTrip_Validate(t *testing.T) {
 			err := tt.trip.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -602,9 +602,9 @@ func TestTrip_ApplyPatch(t *testing.T) {
 	trip := createValidTrip()
 
 	tests := []struct {
-		name    string
-		patch   *TripPatch
 		wantErr error
+		patch   *TripPatch
+		name    string
 	}{
 		{
 			name: "valid patch",
@@ -835,7 +835,7 @@ func TestTrip_ApplyPatch(t *testing.T) {
 			err := current.ApplyPatch(tt.patch)
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -872,8 +872,8 @@ func TestNewTrip(t *testing.T) {
 	assert.Equal(t, 2, trip.Version)
 	assert.Equal(t, "Trip to Moscow", trip.Name)
 	assert.Equal(t, "Moscow", trip.PlanningArea)
-	assert.Equal(t, 55.7539, trip.StartCoordinates.Latitude)
-	assert.Equal(t, 37.6208, trip.StartCoordinates.Longitude)
+	assert.InDelta(t, 55.7539, trip.StartCoordinates.Latitude, 1e-6)
+	assert.InDelta(t, 37.6208, trip.StartCoordinates.Longitude, 1e-6)
 	assert.Equal(t, 2035, trip.StartDate.Year())
 	assert.Equal(t, 2035, trip.EndDate.Year())
 	assert.Equal(t, "09:00", string(trip.DailySchedule.StartTime))

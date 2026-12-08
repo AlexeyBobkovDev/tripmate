@@ -15,10 +15,10 @@ const (
 )
 
 type MealRequirement struct {
-	Type     MealType      `json:"meal_type"                               example:"breakfast"`
 	Window   TimeWindow    `json:"window"`
-	Duration time.Duration `json:"duration_minutes"  swaggertype:"integer" example:"60"`
 	Budget   Money         `json:"budget"`
+	Type     MealType      `json:"meal_type"                               example:"breakfast"`
+	Duration time.Duration `json:"duration_minutes"  swaggertype:"integer" example:"60"`
 }
 
 func (ml *MealRequirement) Validate() error {

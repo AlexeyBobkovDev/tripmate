@@ -16,9 +16,9 @@ func TestTripPatch_Validate(t *testing.T) {
 	laterDate := now.Add(48 * time.Hour)
 
 	tests := []struct {
-		name    string
 		patch   TripPatch
 		wantErr error
+		name    string
 	}{
 		{
 			name: "valid patch - all fields set",
@@ -281,7 +281,7 @@ func TestTripPatch_Validate(t *testing.T) {
 			err := tt.patch.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -424,4 +424,75 @@ func TestTrip_ApplyPatch_UnsetFieldsKeepValues(t *testing.T) {
 	assert.Equal(t, Money{AmountMinorUnits: 1500000, Currency: "RUB"}, trip.Budget)
 	assert.Equal(t, []Interest{InterestHistory}, trip.Interests)
 	assert.Equal(t, "Europe/Moscow", trip.TimeZone)
+}
+
+func TestTrip_ApplyPatch_RejectsMultiDayDates(t *testing.T) {
+	createdAt := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+	startDate := time.Date(2035, time.October, 1, 0, 0, 0, 0, time.UTC)
+	trip := &Trip{
+		ID:               7,
+		OwnerID:          3,
+		Version:          2,
+		Name:             "Trip to Moscow",
+		PlanningArea:     "Moscow",
+		StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+		StartDate:        startDate,
+		EndDate:          startDate,
+		DailySchedule:    DailySchedule{StartTime: "09:00", EndTime: "18:00"},
+		MealRequirements: []MealRequirement{},
+		Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
+		Interests:        []Interest{InterestHistory},
+		TimeZone:         "Europe/Moscow",
+		CreatedAt:        createdAt,
+		UpdatedAt:        createdAt,
+	}
+	before := *trip
+
+	// TripMate only supports one-day trips. Moving the start date forward while
+	// leaving the end date untouched turns the trip into a multi-day trip.
+	newStartDate := startDate.AddDate(0, 0, 1)
+	patch := &TripPatch{
+		OwnerID:   3,
+		Version:   2,
+		StartDate: Nullable[time.Time]{Value: &newStartDate, Set: true},
+	}
+
+	err := trip.ApplyPatch(patch)
+
+	require.ErrorIs(t, err, core_errors.ErrInvalidTripEndDate)
+	assert.Equal(t, before, *trip, "a rejected multi-day patch must not modify the trip")
+}
+
+func TestTrip_ApplyPatch_AcceptsSingleDayDateChange(t *testing.T) {
+	createdAt := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+	startDate := time.Date(2035, time.October, 1, 0, 0, 0, 0, time.UTC)
+	trip := &Trip{
+		ID:               7,
+		OwnerID:          3,
+		Version:          2,
+		Name:             "Trip to Moscow",
+		PlanningArea:     "Moscow",
+		StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+		StartDate:        startDate,
+		EndDate:          startDate,
+		DailySchedule:    DailySchedule{StartTime: "09:00", EndTime: "18:00"},
+		MealRequirements: []MealRequirement{},
+		Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
+		Interests:        []Interest{InterestHistory},
+		TimeZone:         "Europe/Moscow",
+		CreatedAt:        createdAt,
+		UpdatedAt:        createdAt,
+	}
+
+	newDate := startDate.AddDate(0, 0, 7)
+	patch := &TripPatch{
+		OwnerID:   3,
+		Version:   2,
+		StartDate: Nullable[time.Time]{Value: &newDate, Set: true},
+		EndDate:   Nullable[time.Time]{Value: &newDate, Set: true},
+	}
+
+	require.NoError(t, trip.ApplyPatch(patch))
+	assert.True(t, trip.StartDate.Equal(newDate))
+	assert.True(t, trip.EndDate.Equal(newDate))
 }

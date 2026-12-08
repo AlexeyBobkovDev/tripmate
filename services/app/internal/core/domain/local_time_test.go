@@ -11,9 +11,9 @@ import (
 
 func TestLocalTime_Validate(t *testing.T) {
 	tests := []struct {
+		wantErr error
 		name    string
 		time    LocalTime
-		wantErr error
 	}{
 		{
 			name: "valid time - 09:00",
@@ -126,7 +126,7 @@ func TestLocalTime_Validate(t *testing.T) {
 			err := tt.time.Validate()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
@@ -137,10 +137,10 @@ func TestLocalTime_Validate(t *testing.T) {
 
 func TestLocalTime_MinutesSinceMidnight(t *testing.T) {
 	tests := []struct {
+		wantErr error
 		name    string
 		time    LocalTime
 		want    int
-		wantErr error
 	}{
 		{
 			name: "midnight",
@@ -192,7 +192,7 @@ func TestLocalTime_MinutesSinceMidnight(t *testing.T) {
 			got, err := tt.time.MinutesSinceMidnight()
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				assert.Equal(t, 0, got)
 				return
 			}

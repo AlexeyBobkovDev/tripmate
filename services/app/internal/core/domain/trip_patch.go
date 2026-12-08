@@ -7,9 +7,6 @@ import (
 )
 
 type TripPatch struct {
-	OwnerID int
-	Version int
-
 	Name             Nullable[string]
 	PlanningArea     Nullable[string]
 	StartCoordinates Nullable[Coordinates]
@@ -23,6 +20,9 @@ type TripPatch struct {
 	Budget    Nullable[Money]
 	Interests Nullable[[]Interest]
 	TimeZone  Nullable[string]
+
+	OwnerID int
+	Version int
 }
 
 func (t *TripPatch) Validate() error {

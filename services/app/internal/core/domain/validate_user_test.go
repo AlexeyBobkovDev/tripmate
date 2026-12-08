@@ -14,9 +14,9 @@ import (
 
 func TestValidateUserName(t *testing.T) {
 	tests := []struct {
+		want  error
 		name  string
 		input string
-		want  error
 	}{
 		{name: "ASCII letters", input: "Alexey"},
 		{name: "Unicode letters", input: "Алексей"},
@@ -47,9 +47,9 @@ func TestValidateUserName(t *testing.T) {
 
 func TestValidateUserSurname(t *testing.T) {
 	tests := []struct {
+		want  error
 		name  string
 		input string
-		want  error
 	}{
 		{name: "ASCII letters", input: "Bobkov"},
 		{name: "Unicode letters", input: "Бобков"},
@@ -78,9 +78,9 @@ func TestValidateUserSurname(t *testing.T) {
 
 func TestValidateUserUsername(t *testing.T) {
 	tests := []struct {
+		want  error
 		name  string
 		input string
-		want  error
 	}{
 		{name: "simple", input: "alexey"},
 		{name: "underscore and digits", input: "alex_123"},
@@ -111,9 +111,9 @@ func TestValidateUserUsername(t *testing.T) {
 func TestValidateUserBirthDate(t *testing.T) {
 	now := time.Now()
 	tests := []struct {
-		name string
 		date time.Time
 		want error
+		name string
 	}{
 		{name: "exactly 14 years old", date: now.AddDate(-14, 0, 0)},
 		{name: "adult", date: now.AddDate(-25, 0, 0)},
@@ -138,9 +138,9 @@ func TestValidateUserBirthDate(t *testing.T) {
 
 func TestValidateUserDescription(t *testing.T) {
 	tests := []struct {
+		want error
 		name string
 		text string
-		want error
 	}{
 		{name: "empty allowed", text: ""},
 		{name: "one rune", text: "a"},
@@ -151,7 +151,7 @@ func TestValidateUserDescription(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, utf8.RuneCountInString(tt.text), len([]rune(tt.text)))
+			assert.Len(t, []rune(tt.text), utf8.RuneCountInString(tt.text))
 			err := validateUserDescription(tt.text)
 			if tt.want != nil {
 				require.ErrorIs(t, err, tt.want)
@@ -164,9 +164,9 @@ func TestValidateUserDescription(t *testing.T) {
 
 func TestValidateUserEmail(t *testing.T) {
 	tests := []struct {
+		want  error
 		name  string
 		input string
-		want  error
 	}{
 		{name: "simple email", input: "alex@example.com"},
 		{name: "subdomain", input: "alex@mail.example.co.uk"},
@@ -195,9 +195,9 @@ func TestValidateUserEmail(t *testing.T) {
 
 func TestValidatePhoneNumber(t *testing.T) {
 	tests := []struct {
+		want  error
 		name  string
 		input string
-		want  error
 	}{
 		{name: "valid E164 US number", input: "+14155552671"},
 		{name: "valid E164 UK number", input: "+442079460018"},
@@ -225,9 +225,9 @@ func TestValidatePhoneNumber(t *testing.T) {
 
 func TestValidateUserPassword(t *testing.T) {
 	tests := []struct {
+		want     error
 		name     string
 		password string
-		want     error
 	}{
 		{name: "valid password", password: "Abcd123!"},
 		{name: "long valid password", password: "TripMate-StrongPassword-123!"},
@@ -259,17 +259,19 @@ func TestValidateUserDatesOrder(t *testing.T) {
 	now := time.Now()
 	birth := now.AddDate(-20, 0, 0)
 	tests := []struct {
-		name                    string
-		birth, created, updated time.Time
-		deleted                 *time.Time
-		want                    error
+		birth   time.Time
+		created time.Time
+		updated time.Time
+		want    error
+		deleted *time.Time
+		name    string
 	}{
 		{name: "valid", birth: birth, created: now, updated: now},
 		{name: "birth before creation", birth: birth, created: now, updated: now.Add(time.Hour)},
 		{name: "birth equals creation", birth: now, created: now, updated: now, want: core_errors.ErrInvalidCreatedAt},
 		{name: "birth after creation", birth: now.Add(time.Hour), created: now, updated: now, want: core_errors.ErrInvalidCreatedAt},
 		{name: "created after updated", birth: birth, created: now, updated: now.Add(-time.Second), want: core_errors.ErrInvalidUpdatedAt},
-		{name: "updated after deletion", birth: birth, created: now, updated: now.Add(time.Hour), deleted: timePtr(now.Add(time.Minute)), want: core_errors.ErrInvalidDeletedAt},
+		{name: "updated after deletion", birth: birth, created: now, updated: now.Add(time.Hour), deleted: new(now.Add(time.Minute)), want: core_errors.ErrInvalidDeletedAt},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

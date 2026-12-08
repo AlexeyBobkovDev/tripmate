@@ -7,21 +7,20 @@ import (
 )
 
 type TripCreate struct {
-	OwnerID int
+	MealRequirements []MealRequirement
+	DailySchedule    DailySchedule
+	StartDate        time.Time
+	EndDate          time.Time
+
+	Budget Money
 
 	Name             string
 	PlanningArea     string
 	StartCoordinates Coordinates
 
-	StartDate time.Time
-	EndDate   time.Time
-
-	DailySchedule    DailySchedule
-	MealRequirements []MealRequirement
-
-	Budget    Money
 	Interests []Interest
 	TimeZone  string
+	OwnerID   int
 }
 
 func (t *TripCreate) Validate() error {
