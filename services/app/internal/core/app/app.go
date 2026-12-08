@@ -16,6 +16,7 @@ import (
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	core_postgres_pool "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool"
 	core_pgx_pool "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/pgx"
+	grpc_interceptors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/grpc"
 	core_middleware "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/middleware"
 	core_server "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/server"
 	routes_postgres_repository "github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/routes/repository/postgres"
@@ -83,6 +84,7 @@ func NewApplication(ctx context.Context, isProd bool) (*Application, error) {
 	routeGeneratorConfig := core_config.NewRouteGeneratorConfigMust()
 	conn, err := grpc.NewClient(
 		routeGeneratorConfig.RouteGeneratorServerToConnect,
+		grpc.WithUnaryInterceptor(grpc_interceptors.Validation()),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
 	if err != nil {
