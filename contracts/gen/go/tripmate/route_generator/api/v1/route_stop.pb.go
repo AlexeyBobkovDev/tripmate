@@ -39,11 +39,12 @@ type RouteStop struct {
 	WebsiteUrl           *string                `protobuf:"bytes,8,opt,name=website_url,json=websiteUrl,proto3,oneof" json:"website_url,omitempty"`
 	Phone                *string                `protobuf:"bytes,9,opt,name=phone,proto3,oneof" json:"phone,omitempty"`
 	VisitDurationMinutes int32                  `protobuf:"varint,10,opt,name=visit_duration_minutes,json=visitDurationMinutes,proto3" json:"visit_duration_minutes,omitempty"`
-	OpeningHours         []*v1.OpeningHours     `protobuf:"bytes,11,rep,name=opening_hours,json=openingHours,proto3" json:"opening_hours,omitempty"`
+	WorkingHours         []*v1.WorkingHours     `protobuf:"bytes,11,rep,name=working_hours,json=workingHours,proto3" json:"working_hours,omitempty"`
 	Coordinates          *v1.Coordinates        `protobuf:"bytes,12,opt,name=coordinates,proto3" json:"coordinates,omitempty"`
 	ArrivalTime          *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=arrival_time,json=arrivalTime,proto3" json:"arrival_time,omitempty"`
 	DepartureTime        *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=departure_time,json=departureTime,proto3" json:"departure_time,omitempty"`
 	VisitDuration        *durationpb.Duration   `protobuf:"bytes,15,opt,name=visit_duration,json=visitDuration,proto3" json:"visit_duration,omitempty"`
+	OpeningHoursStatus   OpeningHoursStatus     `protobuf:"varint,16,opt,name=opening_hours_status,json=openingHoursStatus,proto3,enum=tripmate.route_generator.api.v1.OpeningHoursStatus" json:"opening_hours_status,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -148,9 +149,9 @@ func (x *RouteStop) GetVisitDurationMinutes() int32 {
 	return 0
 }
 
-func (x *RouteStop) GetOpeningHours() []*v1.OpeningHours {
+func (x *RouteStop) GetWorkingHours() []*v1.WorkingHours {
 	if x != nil {
-		return x.OpeningHours
+		return x.WorkingHours
 	}
 	return nil
 }
@@ -183,11 +184,18 @@ func (x *RouteStop) GetVisitDuration() *durationpb.Duration {
 	return nil
 }
 
+func (x *RouteStop) GetOpeningHoursStatus() OpeningHoursStatus {
+	if x != nil {
+		return x.OpeningHoursStatus
+	}
+	return OpeningHoursStatus_OPENING_HOURS_STATUS_UNSPECIFIED
+}
+
 var File_tripmate_route_generator_api_v1_route_stop_proto protoreflect.FileDescriptor
 
 const file_tripmate_route_generator_api_v1_route_stop_proto_rawDesc = "" +
 	"\n" +
-	"0tripmate/route_generator/api/v1/route_stop.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a+tripmate/route_generator/api/v1/enums.proto\x1a4tripmate/route_generator/common/v1/coordinates.proto\x1a6tripmate/route_generator/common/v1/opening_hours.proto\"\xb9\a\n" +
+	"0tripmate/route_generator/api/v1/route_stop.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a+tripmate/route_generator/api/v1/enums.proto\x1a4tripmate/route_generator/common/v1/coordinates.proto\x1a6tripmate/route_generator/common/v1/working_hours.proto\"\x96\b\n" +
 	"\tRouteStop\x12\"\n" +
 	"\bplace_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aplaceId\x12#\n" +
 	"\bposition\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\bposition\x12\x1b\n" +
@@ -203,12 +211,13 @@ const file_tripmate_route_generator_api_v1_route_stop_proto_rawDesc = "" +
 	"\x05phone\x18\t \x01(\tB\x19\xbaH\x16r\x14\x10\x012\x10^\\+[0-9]{10,15}$H\x01R\x05phone\x88\x01\x01\x12@\n" +
 	"\x16visit_duration_minutes\x18\n" +
 	" \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x10\xa0\v \x00R\x14visitDurationMinutes\x12_\n" +
-	"\ropening_hours\x18\v \x03(\v20.tripmate.route_generator.common.v1.OpeningHoursB\b\xbaH\x05\x92\x01\x02\b\x01R\fopeningHours\x12Q\n" +
+	"\xbaH\a\x1a\x05\x10\xa0\v \x00R\x14visitDurationMinutes\x12U\n" +
+	"\rworking_hours\x18\v \x03(\v20.tripmate.route_generator.common.v1.WorkingHoursR\fworkingHours\x12Q\n" +
 	"\vcoordinates\x18\f \x01(\v2/.tripmate.route_generator.common.v1.CoordinatesR\vcoordinates\x12=\n" +
 	"\farrival_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\varrivalTime\x12A\n" +
 	"\x0edeparture_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\rdepartureTime\x12J\n" +
-	"\x0evisit_duration\x18\x0f \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\rvisitDurationB\x0e\n" +
+	"\x0evisit_duration\x18\x0f \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\rvisitDuration\x12e\n" +
+	"\x14opening_hours_status\x18\x10 \x01(\x0e23.tripmate.route_generator.api.v1.OpeningHoursStatusR\x12openingHoursStatusB\x0e\n" +
 	"\f_website_urlB\b\n" +
 	"\x06_phoneBmZkgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1;route_generator_api_v1b\x06proto3"
 
@@ -230,26 +239,28 @@ var (
 		(*RouteStop)(nil),             // 0: tripmate.route_generator.api.v1.RouteStop
 		Category(0),                   // 1: tripmate.route_generator.api.v1.Category
 		Interest(0),                   // 2: tripmate.route_generator.api.v1.Interest
-		(*v1.OpeningHours)(nil),       // 3: tripmate.route_generator.common.v1.OpeningHours
+		(*v1.WorkingHours)(nil),       // 3: tripmate.route_generator.common.v1.WorkingHours
 		(*v1.Coordinates)(nil),        // 4: tripmate.route_generator.common.v1.Coordinates
 		(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
 		(*durationpb.Duration)(nil),   // 6: google.protobuf.Duration
+		OpeningHoursStatus(0),         // 7: tripmate.route_generator.api.v1.OpeningHoursStatus
 	}
 )
 
 var file_tripmate_route_generator_api_v1_route_stop_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.api.v1.RouteStop.categories:type_name -> tripmate.route_generator.api.v1.Category
 	2, // 1: tripmate.route_generator.api.v1.RouteStop.interests:type_name -> tripmate.route_generator.api.v1.Interest
-	3, // 2: tripmate.route_generator.api.v1.RouteStop.opening_hours:type_name -> tripmate.route_generator.common.v1.OpeningHours
+	3, // 2: tripmate.route_generator.api.v1.RouteStop.working_hours:type_name -> tripmate.route_generator.common.v1.WorkingHours
 	4, // 3: tripmate.route_generator.api.v1.RouteStop.coordinates:type_name -> tripmate.route_generator.common.v1.Coordinates
 	5, // 4: tripmate.route_generator.api.v1.RouteStop.arrival_time:type_name -> google.protobuf.Timestamp
 	5, // 5: tripmate.route_generator.api.v1.RouteStop.departure_time:type_name -> google.protobuf.Timestamp
 	6, // 6: tripmate.route_generator.api.v1.RouteStop.visit_duration:type_name -> google.protobuf.Duration
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	7, // 7: tripmate.route_generator.api.v1.RouteStop.opening_hours_status:type_name -> tripmate.route_generator.api.v1.OpeningHoursStatus
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_tripmate_route_generator_api_v1_route_stop_proto_init() }

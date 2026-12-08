@@ -296,6 +296,58 @@ func (Category) EnumDescriptor() ([]byte, []int) {
 	return file_tripmate_route_generator_api_v1_enums_proto_rawDescGZIP(), []int{3}
 }
 
+type OpeningHoursStatus int32
+
+const (
+	OpeningHoursStatus_OPENING_HOURS_STATUS_UNSPECIFIED  OpeningHoursStatus = 0
+	OpeningHoursStatus_OPENING_HOURS_STATUS_KNOWN        OpeningHoursStatus = 1
+	OpeningHoursStatus_OPENING_HOURS_STATUS_UNRESTRICTED OpeningHoursStatus = 2
+	OpeningHoursStatus_OPENING_HOURS_STATUS_UNKNOWN      OpeningHoursStatus = 3
+)
+
+// Enum value maps for OpeningHoursStatus.
+var (
+	OpeningHoursStatus_name = map[int32]string{
+		0: "OPENING_HOURS_STATUS_UNSPECIFIED",
+		1: "OPENING_HOURS_STATUS_KNOWN",
+		2: "OPENING_HOURS_STATUS_UNRESTRICTED",
+		3: "OPENING_HOURS_STATUS_UNKNOWN",
+	}
+	OpeningHoursStatus_value = map[string]int32{
+		"OPENING_HOURS_STATUS_UNSPECIFIED":  0,
+		"OPENING_HOURS_STATUS_KNOWN":        1,
+		"OPENING_HOURS_STATUS_UNRESTRICTED": 2,
+		"OPENING_HOURS_STATUS_UNKNOWN":      3,
+	}
+)
+
+func (x OpeningHoursStatus) Enum() *OpeningHoursStatus {
+	p := new(OpeningHoursStatus)
+	*p = x
+	return p
+}
+
+func (x OpeningHoursStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OpeningHoursStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_tripmate_route_generator_api_v1_enums_proto_enumTypes[4].Descriptor()
+}
+
+func (OpeningHoursStatus) Type() protoreflect.EnumType {
+	return &file_tripmate_route_generator_api_v1_enums_proto_enumTypes[4]
+}
+
+func (x OpeningHoursStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OpeningHoursStatus.Descriptor instead.
+func (OpeningHoursStatus) EnumDescriptor() ([]byte, []int) {
+	return file_tripmate_route_generator_api_v1_enums_proto_rawDescGZIP(), []int{4}
+}
+
 var File_tripmate_route_generator_api_v1_enums_proto protoreflect.FileDescriptor
 
 const file_tripmate_route_generator_api_v1_enums_proto_rawDesc = "" +
@@ -344,7 +396,12 @@ const file_tripmate_route_generator_api_v1_enums_proto_rawDesc = "" +
 	"\fCATEGORY_ZOO\x10\x15\x12\x15\n" +
 	"\x11CATEGORY_AQUARIUM\x10\x16\x12\x13\n" +
 	"\x0fCATEGORY_SPORTS\x10\x17\x12\x18\n" +
-	"\x14CATEGORY_EVENT_VENUE\x10\x18BmZkgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1;route_generator_api_v1b\x06proto3"
+	"\x14CATEGORY_EVENT_VENUE\x10\x18*\xa3\x01\n" +
+	"\x12OpeningHoursStatus\x12$\n" +
+	" OPENING_HOURS_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aOPENING_HOURS_STATUS_KNOWN\x10\x01\x12%\n" +
+	"!OPENING_HOURS_STATUS_UNRESTRICTED\x10\x02\x12 \n" +
+	"\x1cOPENING_HOURS_STATUS_UNKNOWN\x10\x03BmZkgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1;route_generator_api_v1b\x06proto3"
 
 var (
 	file_tripmate_route_generator_api_v1_enums_proto_rawDescOnce sync.Once
@@ -359,12 +416,13 @@ func file_tripmate_route_generator_api_v1_enums_proto_rawDescGZIP() []byte {
 }
 
 var (
-	file_tripmate_route_generator_api_v1_enums_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+	file_tripmate_route_generator_api_v1_enums_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
 	file_tripmate_route_generator_api_v1_enums_proto_goTypes   = []any{
-		RouteStatus(0), // 0: tripmate.route_generator.api.v1.RouteStatus
-		TravelMode(0),  // 1: tripmate.route_generator.api.v1.TravelMode
-		Interest(0),    // 2: tripmate.route_generator.api.v1.Interest
-		Category(0),    // 3: tripmate.route_generator.api.v1.Category
+		RouteStatus(0),        // 0: tripmate.route_generator.api.v1.RouteStatus
+		TravelMode(0),         // 1: tripmate.route_generator.api.v1.TravelMode
+		Interest(0),           // 2: tripmate.route_generator.api.v1.Interest
+		Category(0),           // 3: tripmate.route_generator.api.v1.Category
+		OpeningHoursStatus(0), // 4: tripmate.route_generator.api.v1.OpeningHoursStatus
 	}
 )
 
@@ -386,7 +444,7 @@ func file_tripmate_route_generator_api_v1_enums_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tripmate_route_generator_api_v1_enums_proto_rawDesc), len(file_tripmate_route_generator_api_v1_enums_proto_rawDesc)),
-			NumEnums:      4,
+			NumEnums:      5,
 			NumMessages:   0,
 			NumExtensions: 0,
 			NumServices:   0,
