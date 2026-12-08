@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	core_crypto_argon2id "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/crypto/argon2id"
 )
@@ -20,7 +20,7 @@ func TestHash(t *testing.T) {
 
 	passwordHash, err := hasher.Hash(password)
 	if err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 	if passwordHash == "" {
 		t.Fatal("expected a non-empty password hash")
@@ -38,7 +38,7 @@ func TestHash_EmptyPassword(t *testing.T) {
 
 	// Note: argon2id library doesn't reject empty passwords
 	_, err := hasher.Hash("")
-	assert.NoError(t, err)
+	require.NoError(t, err)
 }
 
 func TestHash_VeryLongPassword(t *testing.T) {
@@ -53,7 +53,7 @@ func TestHash_VeryLongPassword(t *testing.T) {
 	longPassword := strings.Repeat("a", 10000)
 	passwordHash, err := hasher.Hash(longPassword)
 	if err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 	if passwordHash == "" {
 		t.Fatal("expected a non-empty password hash for long password")
@@ -72,7 +72,7 @@ func TestHash_SpecialCharacters(t *testing.T) {
 	specialPassword := "P@ssw0rd!@#$%^&*()_+-={}[]|:;'<>,.?/"
 	passwordHash, err := hasher.Hash(specialPassword)
 	if err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 	if passwordHash == "" {
 		t.Fatal("expected a non-empty password hash for special characters")
@@ -90,12 +90,12 @@ func TestHash_SamePasswordDifferentHash(t *testing.T) {
 
 	hash1, err := hasher.Hash(password)
 	if err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 
 	hash2, err := hasher.Hash(password)
 	if err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 
 	if hash1 == hash2 {
@@ -115,7 +115,7 @@ func TestHash_UnicodePassword(t *testing.T) {
 	unicodePassword := "密码123пароль"
 	passwordHash, err := hasher.Hash(unicodePassword)
 	if err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 	if passwordHash == "" {
 		t.Fatal("expected a non-empty password hash for unicode password")

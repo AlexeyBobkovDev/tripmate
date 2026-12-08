@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	core_crypto_argon2id "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/crypto/argon2id"
 )
@@ -20,13 +21,13 @@ func TestVerify(t *testing.T) {
 
 	passwordHash, err := hasher.Hash(password)
 	if err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 
 	t.Run("correct password", func(t *testing.T) {
 		verified, err := hasher.Verify(password, passwordHash)
 		if err != nil {
-			t.Fatal(err)
+			require.NoError(t, err)
 		}
 		if !verified {
 			t.Fatal("expected password verification to succeed")
@@ -36,7 +37,7 @@ func TestVerify(t *testing.T) {
 	t.Run("incorrect password", func(t *testing.T) {
 		verified, err := hasher.Verify("WrongPassword", passwordHash)
 		if err != nil {
-			t.Fatal(err)
+			require.NoError(t, err)
 		}
 		if verified {
 			t.Fatal("expected password verification to fail")
@@ -54,7 +55,7 @@ func TestVerify(t *testing.T) {
 		// Note: argon2id library doesn't reject empty passwords
 		valid, err := hasher.Verify("", passwordHash)
 		assert.False(t, valid)
-		assert.NoError(t, err)
+		require.NoError(t, err)
 	})
 
 	t.Run("empty hash", func(t *testing.T) {
@@ -68,7 +69,7 @@ func TestVerify(t *testing.T) {
 		upperPassword := strings.ToUpper(password)
 		verified, err := hasher.Verify(upperPassword, passwordHash)
 		if err != nil {
-			t.Fatal(err)
+			require.NoError(t, err)
 		}
 		if verified {
 			t.Fatal("expected password verification to fail for case difference")
@@ -79,7 +80,7 @@ func TestVerify(t *testing.T) {
 		similarPassword := strings.Replace(password, "!", "?", 1)
 		verified, err := hasher.Verify(similarPassword, passwordHash)
 		if err != nil {
-			t.Fatal(err)
+			require.NoError(t, err)
 		}
 		if verified {
 			t.Fatal("expected password verification to fail for similar password")
@@ -90,7 +91,7 @@ func TestVerify(t *testing.T) {
 		longPassword := strings.Repeat("a", 1000)
 		verified, err := hasher.Verify(longPassword, passwordHash)
 		if err != nil {
-			t.Fatal(err)
+			require.NoError(t, err)
 		}
 		if verified {
 			t.Fatal("expected password verification to fail for very long password")
@@ -101,7 +102,7 @@ func TestVerify(t *testing.T) {
 		unicodePassword := "密码123пароль"
 		verified, err := hasher.Verify(unicodePassword, passwordHash)
 		if err != nil {
-			t.Fatal(err)
+			require.NoError(t, err)
 		}
 		if verified {
 			t.Fatal("expected password verification to fail for unicode password")
