@@ -1,6 +1,9 @@
 package core_middleware
 
-import "net/http"
+import (
+	"net/http"
+	"slices"
+)
 
 type Middleware func(http.Handler) http.Handler
 
@@ -8,8 +11,7 @@ func ChainMiddleware(handler http.Handler, middlewares ...Middleware) http.Handl
 	if len(middlewares) == 0 {
 		return handler
 	}
-
-	for i := len(middlewares) - 1; i >= 0; i-- {
+	for i := range slices.Backward(middlewares) {
 		handler = middlewares[i](handler)
 	}
 
