@@ -70,6 +70,7 @@ func NewApplication(ctx context.Context) (*Application, error) {
 		core_interceptor.RequestIDInterceptor(),
 		core_interceptor.TraceInterceptor(),
 		core_interceptor.RecoveryInterceptor(),
+		core_interceptor.Validation(),
 	)
 
 	// Register health
