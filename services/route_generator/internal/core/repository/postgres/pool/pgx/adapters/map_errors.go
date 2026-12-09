@@ -21,8 +21,7 @@ func MapErrors(err error) error {
 		return core_postgres_pool_errors.ErrNoRows
 	}
 
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) {
+	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok {
 		switch pgErr.Code {
 		case pgerrcode.ForeignKeyViolation:
 			return fmt.Errorf(
