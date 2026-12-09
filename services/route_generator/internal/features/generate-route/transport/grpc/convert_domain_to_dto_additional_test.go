@@ -84,8 +84,8 @@ func TestConvertStopFromDomainToDTO_AllFields(t *testing.T) {
 	assert.Equal(t, timestamppb.New(date.AddDate(0, 0, 1)), closed.GetDate())
 	assert.Nil(t, closed.OpensAt)
 	assert.Nil(t, closed.ClosesAt)
-	assert.Equal(t, 56.1, converted.GetCoordinates().GetLatitude())
-	assert.Equal(t, 44.2, converted.GetCoordinates().GetLongitude())
+	assert.InDelta(t, 56.1, converted.GetCoordinates().GetLatitude(), 1e-6)
+	assert.InDelta(t, 44.2, converted.GetCoordinates().GetLongitude(), 1e-6)
 }
 
 func TestConvertStopFromDomainToDTO_AllOpeningHoursStatuses(t *testing.T) {

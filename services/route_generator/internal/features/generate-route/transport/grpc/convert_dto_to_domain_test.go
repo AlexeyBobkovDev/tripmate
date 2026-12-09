@@ -122,8 +122,8 @@ func TestConvertTripDTOToDomain(t *testing.T) {
 	assert.Equal(t, "Trip to Moscow", trip.Name)
 	assert.Equal(t, "Moscow", trip.PlanningArea)
 	require.NotNil(t, trip.StartCoordinates)
-	assert.Equal(t, 55.7539, trip.StartCoordinates.Latitude)
-	assert.Equal(t, 37.6208, trip.StartCoordinates.Longitude)
+	assert.InDelta(t, 55.7539, trip.StartCoordinates.Latitude, 1e-6)
+	assert.InDelta(t, 37.6208, trip.StartCoordinates.Longitude, 1e-6)
 	require.NotNil(t, trip.StartDate)
 	assert.Equal(t, 2030, trip.StartDate.Year())
 	require.NotNil(t, trip.EndDate)
@@ -148,8 +148,8 @@ func TestConvertStartCoordinatesDTOToDomain(t *testing.T) {
 	})
 
 	require.NotNil(t, coordinates)
-	assert.Equal(t, 55.7539, coordinates.Latitude)
-	assert.Equal(t, 37.6208, coordinates.Longitude)
+	assert.InDelta(t, 55.7539, coordinates.Latitude, 1e-6)
+	assert.InDelta(t, 37.6208, coordinates.Longitude, 1e-6)
 }
 
 func TestConvertBudgetDTOToDomain(t *testing.T) {

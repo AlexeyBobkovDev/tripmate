@@ -420,12 +420,12 @@ func TestGenerateItinerary_InvalidCoordinates(t *testing.T) {
 			if math.IsNaN(tt.latitude) {
 				assert.True(t, math.IsNaN(stop.Coordinates.Latitude))
 			} else {
-				assert.Equal(t, tt.latitude, stop.Coordinates.Latitude)
+				assert.InDelta(t, tt.latitude, stop.Coordinates.Latitude, 1e-6)
 			}
 			if math.IsNaN(tt.longitude) {
 				assert.True(t, math.IsNaN(stop.Coordinates.Longitude))
 			} else {
-				assert.Equal(t, tt.longitude, stop.Coordinates.Longitude)
+				assert.InDelta(t, tt.longitude, stop.Coordinates.Longitude, 1e-6)
 			}
 		})
 	}

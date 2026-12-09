@@ -30,7 +30,6 @@ func (cfg Config) BuildDSN() string {
 		q := u.Query()
 		q.Set("sslmode", cfg.SSLMode)
 		u.RawQuery = q.Encode()
-
 	}
 	return u.String()
 }

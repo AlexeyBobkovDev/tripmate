@@ -49,7 +49,6 @@ func organizePlacesWorkingHours(
 		default:
 			return nil, core_errors.ErrUnsupportedOpeningHoursStatus
 		}
-
 	}
 
 	return organizedPlaces, nil

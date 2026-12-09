@@ -112,7 +112,6 @@ func (r *GenerateRouteRepository) FindCandidates(
 			return nil, fmt.Errorf("get opening hours exceptions for place %d: %w", place.ID, err)
 		}
 		places[ind].Exceptions = openingHoursException
-
 	}
 
 	return places, nil

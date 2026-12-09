@@ -28,7 +28,6 @@ func RecoveryInterceptor() grpc.UnaryServerInterceptor {
 				)
 				resp = nil
 				err = status.Error(codes.Internal, "internal server error")
-
 			}
 		}()
 
