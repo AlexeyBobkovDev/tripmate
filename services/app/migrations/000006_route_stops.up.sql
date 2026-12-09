@@ -1,3 +1,43 @@
+CREATE TYPE app.opening_hours_status AS ENUM (
+    'known',
+    'unrestricted',
+    'unknown'
+);
+
+CREATE TYPE app.place_category AS ENUM(
+    'museum',
+    'art_gallery',
+    'theater',
+    'cinema',
+    'monument',
+    'historical_site',
+    'religious_site',
+    'park',
+    'garden',
+    'square',
+    'street',
+    'architecture',
+    'observation_deck',
+    'entertainment',
+    'restaurant',
+    'cafe',
+    'bar',
+    'shopping',
+    'market',
+    'nature',
+    'zoo',
+    'aquarium',
+    'sports',
+    'event_venue'
+);
+
+CREATE TYPE app.place_interest AS ENUM(
+    'history',
+    'nature',
+    'food',
+    'architecture'
+);
+
 CREATE TABLE IF NOT EXISTS app.route_stops
 (
     id             BIGSERIAL PRIMARY KEY,
@@ -8,12 +48,14 @@ CREATE TABLE IF NOT EXISTS app.route_stops
 
     name           VARCHAR(100)     NOT NULL,
     description    TEXT             NOT NULL,
-    categories             TEXT[]                     NOT NULL,
-    interests              TEXT[]                     NOT NULL,
+    categories             app.place_category[]                     NOT NULL,
+    interests              app.place_interest[]                     NOT NULL,
     address                TEXT                       NOT NULL,
     website_url            TEXT,
     phone                  VARCHAR(32),
     visit_duration_minutes SMALLINT                   NOT NULL,
+
+    opening_hours_status app.opening_hours_status NOT NULL,
 
     latitude       DOUBLE PRECISION NOT NULL,
     longitude      DOUBLE PRECISION NOT NULL,
