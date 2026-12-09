@@ -1,4 +1,6 @@
-package transport_grpc_generate_route
+// The test lives in an external test package: the generated mocks import this
+// package, so an in-package test importing mocks would form an import cycle.
+package transport_grpc_generate_route_test
 
 import (
 	"context"
@@ -7,6 +9,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -14,20 +18,10 @@ import (
 	route_generator_api_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1"
 	route_generator_common_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1"
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
+	core_interceptor "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/transport/grpc/interceptors"
+	transport_grpc_generate_route "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/transport/grpc"
+	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/transport/grpc/mocks"
 )
-
-type fakeGenerateRouteService struct {
-	generateRouteFunc func(ctx context.Context, trip *domain.Trip) (*domain.Route, error)
-	called            bool
-}
-
-func (f *fakeGenerateRouteService) GenerateRoute(
-	ctx context.Context,
-	trip *domain.Trip,
-) (*domain.Route, error) {
-	f.called = true
-	return f.generateRouteFunc(ctx, trip)
-}
 
 func newTripRequest() *route_generator_api_v1.GenerateRouteRequest {
 	startDate := time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)
@@ -42,15 +36,22 @@ func newTripRequest() *route_generator_api_v1.GenerateRouteRequest {
 			StartTime: timestamppb.New(startDate),
 			EndTime:   timestamppb.New(endDate),
 		},
-		Budget:   &route_generator_common_v1.Money{AmountMinorUnits: 1500000, Currency: "RUB"},
+		Budget: &route_generator_common_v1.Money{AmountMinorUnits: 1500000, Currency: "RUB"},
+		Interests: []route_generator_api_v1.Interest{
+			route_generator_api_v1.Interest_INTEREST_HISTORY,
+		},
 		TimeZone: "Europe/Moscow",
 	}
 }
 
 func TestGenerateRouteGRPCTransport_GenerateRoute(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
-		fakeService := &fakeGenerateRouteService{
-			generateRouteFunc: func(ctx context.Context, trip *domain.Trip) (*domain.Route, error) {
+		ctrl := gomock.NewController(t)
+
+		mockService := mocks.NewMockGenerateRouteService(ctrl)
+		mockService.EXPECT().
+			GenerateRoute(gomock.Any(), gomock.Any()).
+			DoAndReturn(func(ctx context.Context, trip *domain.Trip) (*domain.Route, error) {
 				require.NotNil(t, trip)
 				require.NotZero(t, trip.StartDate)
 				return &domain.Route{
@@ -84,9 +85,8 @@ func TestGenerateRouteGRPCTransport_GenerateRoute(t *testing.T) {
 						},
 					},
 				}, nil
-			},
-		}
-		transport := NewGenerateRouteServer(fakeService)
+			})
+		transport := transport_grpc_generate_route.NewGenerateRouteServer(mockService)
 
 		response, err := transport.GenerateRoute(context.Background(), newTripRequest())
 		require.NoError(t, err)
@@ -99,12 +99,13 @@ func TestGenerateRouteGRPCTransport_GenerateRoute(t *testing.T) {
 	})
 
 	t.Run("service invalid argument error is propagated", func(t *testing.T) {
-		fakeService := &fakeGenerateRouteService{
-			generateRouteFunc: func(ctx context.Context, trip *domain.Trip) (*domain.Route, error) {
-				return nil, status.Error(codes.InvalidArgument, "invalid trip data")
-			},
-		}
-		transport := NewGenerateRouteServer(fakeService)
+		ctrl := gomock.NewController(t)
+
+		mockService := mocks.NewMockGenerateRouteService(ctrl)
+		mockService.EXPECT().
+			GenerateRoute(gomock.Any(), gomock.Any()).
+			Return(nil, status.Error(codes.InvalidArgument, "invalid trip data"))
+		transport := transport_grpc_generate_route.NewGenerateRouteServer(mockService)
 
 		response, err := transport.GenerateRoute(context.Background(), newTripRequest())
 		require.Error(t, err)
@@ -113,16 +114,142 @@ func TestGenerateRouteGRPCTransport_GenerateRoute(t *testing.T) {
 	})
 
 	t.Run("service internal error is propagated", func(t *testing.T) {
-		fakeService := &fakeGenerateRouteService{
-			generateRouteFunc: func(ctx context.Context, trip *domain.Trip) (*domain.Route, error) {
-				return nil, status.Error(codes.Internal, "failed to generate route")
-			},
-		}
-		transport := NewGenerateRouteServer(fakeService)
+		ctrl := gomock.NewController(t)
+
+		mockService := mocks.NewMockGenerateRouteService(ctrl)
+		mockService.EXPECT().
+			GenerateRoute(gomock.Any(), gomock.Any()).
+			Return(nil, status.Error(codes.Internal, "failed to generate route"))
+		transport := transport_grpc_generate_route.NewGenerateRouteServer(mockService)
 
 		response, err := transport.GenerateRoute(context.Background(), newTripRequest())
 		require.Error(t, err)
 		require.Nil(t, response)
 		require.Equal(t, codes.Internal, status.Code(err))
+	})
+}
+
+// runWithValidation exercises the request exactly as the production server does:
+// the validation interceptor runs before the transport handler. Calling the bare
+// handler (as the previous version of this test did) never validates anything and
+// therefore could not prove that malformed requests are rejected.
+func runWithValidation(
+	transport *transport_grpc_generate_route.GenerateRouteGRPCTransport,
+	request *route_generator_api_v1.GenerateRouteRequest,
+) (any, error) {
+	interceptor := core_interceptor.Validation()
+	info := &grpc.UnaryServerInfo{
+		FullMethod: "/tripmate.route_generator.api.v1.RouteGeneratorService/GenerateRoute",
+	}
+	handler := func(ctx context.Context, req any) (any, error) {
+		generateRouteRequest, ok := req.(*route_generator_api_v1.GenerateRouteRequest)
+		if !ok {
+			return nil, status.Error(codes.Internal, "unexpected request type")
+		}
+		return transport.GenerateRoute(ctx, generateRouteRequest)
+	}
+
+	return interceptor(context.Background(), request, info, handler)
+}
+
+func TestGenerateRouteGRPCTransport_RejectsMissingMessageFields(t *testing.T) {
+	t.Run("buf.validate rules are enforced before the service is called", func(t *testing.T) {
+		tests := []struct {
+			name   string
+			mutate func(*route_generator_api_v1.GenerateRouteRequest)
+		}{
+			{
+				name:   "empty trip name",
+				mutate: func(request *route_generator_api_v1.GenerateRouteRequest) { request.Name = "" },
+			},
+			{
+				name:   "empty planning area",
+				mutate: func(request *route_generator_api_v1.GenerateRouteRequest) { request.PlanningArea = "" },
+			},
+			{
+				name:   "no interests",
+				mutate: func(request *route_generator_api_v1.GenerateRouteRequest) { request.Interests = nil },
+			},
+			{
+				name:   "unsupported time zone",
+				mutate: func(request *route_generator_api_v1.GenerateRouteRequest) { request.TimeZone = "Mars/Olympus" },
+			},
+		}
+
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				ctrl := gomock.NewController(t)
+
+				// Times(0) fails the test via ctrl.Finish if the transport
+				// calls the service for an invalid request.
+				mockService := mocks.NewMockGenerateRouteService(ctrl)
+				mockService.EXPECT().
+					GenerateRoute(gomock.Any(), gomock.Any()).
+					Times(0)
+				transport := transport_grpc_generate_route.NewGenerateRouteServer(mockService)
+
+				request := newTripRequest()
+				tt.mutate(request)
+
+				response, err := runWithValidation(transport, request)
+
+				require.Nil(t, response)
+				require.Error(t, err)
+				require.Equal(t, codes.InvalidArgument, status.Code(err))
+			})
+		}
+	})
+
+	// BUG(T7): start_coordinates, daily_schedule and budget have no buf.validate
+	// rules, so validation lets them through and convertTripDTOToDomain
+	// dereferences nil. A malformed request must yield InvalidArgument, not a
+	// panic (or an Internal error from the recovery interceptor).
+	t.Run("missing nested messages are rejected instead of panicking", func(t *testing.T) {
+		tests := []struct {
+			name   string
+			mutate func(*route_generator_api_v1.GenerateRouteRequest)
+		}{
+			{
+				name:   "missing start coordinates",
+				mutate: func(request *route_generator_api_v1.GenerateRouteRequest) { request.StartCoordinates = nil },
+			},
+			{
+				name:   "missing daily schedule",
+				mutate: func(request *route_generator_api_v1.GenerateRouteRequest) { request.DailySchedule = nil },
+			},
+			{
+				name:   "missing budget",
+				mutate: func(request *route_generator_api_v1.GenerateRouteRequest) { request.Budget = nil },
+			},
+		}
+
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				ctrl := gomock.NewController(t)
+
+				// Times(0) fails the test via ctrl.Finish if the transport
+				// calls the service for an invalid request.
+				mockService := mocks.NewMockGenerateRouteService(ctrl)
+				mockService.EXPECT().
+					GenerateRoute(gomock.Any(), gomock.Any()).
+					Times(0)
+				transport := transport_grpc_generate_route.NewGenerateRouteServer(mockService)
+
+				request := newTripRequest()
+				tt.mutate(request)
+
+				var (
+					response any
+					err      error
+				)
+				require.NotPanics(t, func() {
+					response, err = runWithValidation(transport, request)
+				}, "malformed requests must not panic the server")
+
+				require.Nil(t, response)
+				require.Error(t, err)
+				require.Equal(t, codes.InvalidArgument, status.Code(err))
+			})
+		}
 	})
 }
