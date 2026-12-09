@@ -1,0 +1,122 @@
+package generate_route_service
+
+import (
+	"time"
+
+	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
+	generate_route_dto "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/dto"
+)
+
+func organizePlacesWorkingHours(
+	trip *domain.Trip,
+	places []generate_route_dto.PlaceRecord,
+) ([]domain.Place, error) {
+	organizedPlaces := make([]domain.Place, len(places))
+
+	for placeInd, place := range places {
+		organizedPlaces[placeInd] = domain.Place{
+			ID:                   place.ID,
+			CityName:             place.CityName,
+			Name:                 place.Name,
+			Description:          place.Description,
+			PlaceType:            place.PlaceType,
+			Categories:           place.Categories,
+			Interests:            place.Interests,
+			Latitude:             place.Latitude,
+			Longitude:            place.Longitude,
+			Address:              place.Address,
+			WebsiteURL:           place.WebsiteURL,
+			Phone:                place.Phone,
+			VisitDurationMinutes: place.VisitDurationMinutes,
+			OpeningHoursStatus:   place.OpeningHoursStatus,
+			Status:               place.Status,
+		}
+		switch place.OpeningHoursStatus {
+		case "unrestricted":
+			organizedPlaces[placeInd].WorkingHours = []domain.WorkingHours{}
+		case "known":
+			workingHours, err := organizeWorkingHours(
+				trip.StartDate,
+				trip.EndDate,
+				place.Schedule,
+				place.Exceptions,
+			)
+			if err != nil {
+				return nil, err
+			}
+			organizedPlaces[placeInd].WorkingHours = workingHours
+		default:
+			return nil, core_errors.ErrUnsupportedOpeningHoursStatus
+		}
+
+	}
+
+	return organizedPlaces, nil
+}
+
+func organizeWorkingHours(
+	startDate time.Time,
+	endDate time.Time,
+	schedule []generate_route_dto.Schedule,
+	exceptions []generate_route_dto.Exception,
+) ([]domain.WorkingHours, error) {
+	location := startDate.Location()
+
+	exceptionsOpeningHoursByDay := map[int][]domain.OpeningHours{}
+	for _, exception := range exceptions {
+		exceptionDate := exception.ExceptionDate
+		key := dateToKey(exceptionDate)
+		exceptionsOpeningHoursByDay[key] = append(exceptionsOpeningHoursByDay[key], exception.OpeningHours)
+	}
+
+	openingHoursByDay := map[int][]domain.OpeningHours{}
+	for _, openingHour := range schedule {
+		openingHoursByDay[openingHour.WeekDayNumber-1] = append(openingHoursByDay[openingHour.WeekDayNumber-1], openingHour.OpeningHours)
+	}
+
+	openingHoursMap := map[int][]domain.OpeningHours{}
+	for date := startDate; !date.After(endDate); date = date.AddDate(0, 0, 1) {
+		key := dateToKey(date)
+		openingHoursMap[key] = []domain.OpeningHours{}
+	}
+
+	for date := range openingHoursMap {
+		if exception, ok := exceptionsOpeningHoursByDay[date]; ok {
+			openingHoursMap[date] = exception
+			continue
+		}
+
+		if openingHour, ok := openingHoursByDay[date%10]; ok {
+			openingHoursMap[date] = openingHour
+			continue
+		}
+		return nil, core_errors.ErrInvalidWorkingHoursData
+	}
+
+	workingHours := make([]domain.WorkingHours, 0, len(openingHoursMap))
+	for date, openingHours := range openingHoursMap {
+		for _, openingHour := range openingHours {
+			workingHours = append(workingHours, domain.WorkingHours{
+				Date:         keyToDate(date, location),
+				OpeningHours: openingHour,
+			})
+		}
+	}
+
+	return workingHours, nil
+}
+
+func dateToKey(timestamp time.Time) int {
+	y, m, d := timestamp.Date()
+	weekDay := timestamp.Weekday()
+	return y*100000 + int(m)*1000 + d*10 + (int(weekDay)+6)%7
+}
+
+func keyToDate(key int, location *time.Location) time.Time {
+	y, m, d := key/100000%10000, key/1000%100, key/10%100
+	if location == nil {
+		location = time.UTC
+	}
+	return time.Date(y, time.Month(m), d, 0, 0, 0, 0, location)
+}
