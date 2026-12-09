@@ -35,7 +35,7 @@ func (s *TripsService) PatchTrip(
 			core_errors.ErrConflict,
 		)
 	}
-	if err := trip.ApplyPatch(tripPatch); err != nil {
+	if err = trip.ApplyPatch(tripPatch); err != nil {
 		return nil, fmt.Errorf("apply trip patch: %w", errors.Join(err, core_errors.ErrBadRequest))
 	}
 

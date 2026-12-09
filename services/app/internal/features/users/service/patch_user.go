@@ -30,7 +30,7 @@ func (s *UsersService) PatchUser(
 			core_errors.ErrConflict,
 		)
 	}
-	if err := user.ApplyPatch(userPatch); err != nil {
+	if err = user.ApplyPatch(userPatch); err != nil {
 		return nil, fmt.Errorf("apply user patch: %w", errors.Join(err, core_errors.ErrBadRequest))
 	}
 

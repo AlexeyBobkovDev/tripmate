@@ -83,7 +83,7 @@ func (h *TripsHTTPHandler) CreateTrip(rw http.ResponseWriter, r *http.Request) {
 	}
 
 	var request CreateTripRequest
-	if err := core_http_request.DecodeAndValidate(r, &request); err != nil {
+	if err = core_http_request.DecodeAndValidate(r, &request); err != nil {
 		responseHandler.ErrorResponse(
 			err,
 			"failed decode request",

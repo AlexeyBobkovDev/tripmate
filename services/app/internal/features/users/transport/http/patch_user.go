@@ -82,7 +82,7 @@ func (h *UsersHTTPHandler) PatchUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var request PatchUserRequest
-	if err := core_http_request.DecodeAndValidate(r, &request); err != nil {
+	if err = core_http_request.DecodeAndValidate(r, &request); err != nil {
 		responseHandler.ErrorResponse(
 			errors.Join(err, core_errors.ErrBadRequest),
 			"decode user patch",

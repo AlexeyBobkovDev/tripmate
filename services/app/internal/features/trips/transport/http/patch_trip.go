@@ -120,7 +120,7 @@ func (h *TripsHTTPHandler) PatchTrip(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var request PatchTripRequest
-	if err := core_http_request.DecodeAndValidate(r, &request); err != nil {
+	if err = core_http_request.DecodeAndValidate(r, &request); err != nil {
 		responseHandler.ErrorResponse(
 			errors.Join(err, core_errors.ErrBadRequest),
 			"decode trip patch",
