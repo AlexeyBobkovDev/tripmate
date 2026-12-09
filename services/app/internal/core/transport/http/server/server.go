@@ -38,15 +38,14 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 
 	errCh := make(chan error, 1)
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+
+	wg.Go(func() {
 		s.logger.Debug("start HTTP server", zap.String("addr", s.config.Addr))
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			s.logger.Debug("failed to start HTTP server", zap.Error(err))
 			errCh <- err
 		}
-	}()
+	})
 
 	select {
 	case <-ctx.Done():
