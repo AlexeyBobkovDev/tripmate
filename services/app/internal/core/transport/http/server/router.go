@@ -26,11 +26,11 @@ type APIRouter struct {
 }
 
 func NewAPIRouter(
-	APIVersion APIVersion,
+	ApiVersion APIVersion,
 ) *APIRouter {
 	return &APIRouter{
 		mux:        http.NewServeMux(),
-		APIVersion: APIVersion,
+		APIVersion: ApiVersion,
 	}
 }
 
