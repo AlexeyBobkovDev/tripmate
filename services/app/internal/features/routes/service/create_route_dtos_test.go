@@ -53,8 +53,8 @@ func TestTripDomainToDTO(t *testing.T) {
 	assert.Equal(t, trip.PlanningArea, dto.PlanningArea)
 
 	require.NotNil(t, dto.StartCoordinates)
-	assert.Equal(t, trip.StartCoordinates.Latitude, dto.StartCoordinates.Latitude)
-	assert.Equal(t, trip.StartCoordinates.Longitude, dto.StartCoordinates.Longitude)
+	assert.InDelta(t, trip.StartCoordinates.Latitude, dto.StartCoordinates.Latitude, 1e-6)
+	assert.InDelta(t, trip.StartCoordinates.Longitude, dto.StartCoordinates.Longitude, 1e-6)
 
 	require.NotNil(t, dto.StartDate)
 	assert.True(t, dto.StartDate.AsTime().Equal(trip.StartDate))
@@ -168,8 +168,8 @@ func TestCoordinatesDomainToDTO(t *testing.T) {
 	dto := coordinatesDomainToDTO(domain.Coordinates{Latitude: 55.7539, Longitude: 37.6208})
 
 	require.NotNil(t, dto)
-	assert.Equal(t, 55.7539, dto.Latitude)
-	assert.Equal(t, 37.6208, dto.Longitude)
+	assert.InDelta(t, 55.7539, dto.Latitude, 1e-6)
+	assert.InDelta(t, 37.6208, dto.Longitude, 1e-6)
 }
 
 func TestInterestsDomainToDTO(t *testing.T) {
@@ -273,8 +273,8 @@ func TestLegsDomainFromDTO(t *testing.T) {
 func TestTravelModeDTOToDomain(t *testing.T) {
 	tests := []struct {
 		name       string
-		travelMode route_generator_api_v1.TravelMode
 		expected   domain.TravelMode
+		travelMode route_generator_api_v1.TravelMode
 	}{
 		{name: "walking", travelMode: route_generator_api_v1.TravelMode_TRAVEL_MODE_WALKING, expected: domain.TravelModeWalking},
 		{name: "cycling", travelMode: route_generator_api_v1.TravelMode_TRAVEL_MODE_CYCLING, expected: domain.TravelModeCycling},
@@ -317,8 +317,8 @@ func TestStopsDomainFromDTO(t *testing.T) {
 	assert.Equal(t, "Stop name", stop.Name)
 	assert.Equal(t, 120, stop.VisitDurationMinutes)
 	require.NotNil(t, stop.Coordinates)
-	assert.Equal(t, 55.7539, stop.Coordinates.Latitude)
-	assert.Equal(t, 37.6208, stop.Coordinates.Longitude)
+	assert.InDelta(t, 55.7539, stop.Coordinates.Latitude, 1e-6)
+	assert.InDelta(t, 37.6208, stop.Coordinates.Longitude, 1e-6)
 	require.NotNil(t, stop.ArrivalTime)
 	assert.True(t, stop.ArrivalTime.Equal(time.Date(2026, 10, 28, 12, 0, 0, 0, time.UTC)))
 	require.NotNil(t, stop.DepartureTime)
