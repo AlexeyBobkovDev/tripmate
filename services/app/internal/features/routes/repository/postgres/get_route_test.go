@@ -47,7 +47,7 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 						WebsiteURL:           nil,
 						Phone:                nil,
 						VisitDurationMinutes: 60,
-						OpeningHours:         nil,
+						WorkingHours:         nil,
 						Coordinates:          domain.Coordinates{Latitude: 55.7539, Longitude: 37.6208},
 						ArrivalTime:          time.Date(2026, time.November, 14, 9, 0, 0, 0, time.UTC),
 						DepartureTime:        time.Date(2026, time.November, 14, 10, 0, 0, 0, time.UTC),
@@ -65,10 +65,7 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 		QueryRow(gomock.Any(), getRouteQuery, tripID, routeID).
 		Return(mockRow)
 	mockRow.EXPECT().
-		Scan(
-			gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(),
-			gomock.Any(), gomock.Any(), gomock.Any(),
-		).
+		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
 			*destinations[0].(*int) = expectedRoute.ID
 			*destinations[1].(*int) = expectedRoute.TripID
@@ -85,7 +82,7 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 		Return(mockRouteDayRows, nil)
 	mockRouteDayRows.EXPECT().Next().Return(true)
 	mockRouteDayRows.EXPECT().
-		Scan(gomock.Any(), gomock.Any(), gomock.Any()).
+		Scan(anyArgs(3)...).
 		DoAndReturn(func(destinations ...any) error {
 			*destinations[0].(*int) = expectedRoute.Days[0].ID
 			*destinations[1].(*time.Time) = expectedRoute.Days[0].Date
@@ -101,11 +98,7 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 		Return(mockRouteStopRows, nil)
 	mockRouteStopRows.EXPECT().Next().Return(true)
 	mockRouteStopRows.EXPECT().
-		Scan(
-			gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(),
-			gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(),
-			gomock.Any(), gomock.Any(), gomock.Any(),
-		).
+		Scan(anyArgs(16)...).
 		DoAndReturn(func(destinations ...any) error {
 			stop := expectedRoute.Days[0].Stops[0]
 			*destinations[0].(*int) = stop.ID
@@ -119,10 +112,11 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 			*destinations[8].(**string) = stop.WebsiteURL
 			*destinations[9].(**string) = stop.Phone
 			*destinations[10].(*int) = stop.VisitDurationMinutes
-			*destinations[11].(*float64) = stop.Coordinates.Latitude
-			*destinations[12].(*float64) = stop.Coordinates.Longitude
-			*destinations[13].(*time.Time) = stop.ArrivalTime
-			*destinations[14].(*time.Time) = stop.DepartureTime
+			*destinations[11].(*domain.OpeningHoursStatus) = stop.OpeningHoursStatus
+			*destinations[12].(*float64) = stop.Coordinates.Latitude
+			*destinations[13].(*float64) = stop.Coordinates.Longitude
+			*destinations[14].(*time.Time) = stop.ArrivalTime
+			*destinations[15].(*time.Time) = stop.DepartureTime
 			return nil
 		})
 
@@ -151,7 +145,7 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 	assert.Equal(t, expectedRoute, route)
 	require.Len(t, route.Days, 1)
 	require.Len(t, route.Days[0].Stops, 1)
-	require.Len(t, route.Days[0].Legs, 0)
+	require.Empty(t, route.Days[0].Legs)
 }
 
 func TestRoutesRepository_GetRoute_RouteLegScanError(t *testing.T) {
@@ -171,17 +165,14 @@ func TestRoutesRepository_GetRoute_RouteLegScanError(t *testing.T) {
 		QueryRow(gomock.Any(), getRouteQuery, tripID, routeID).
 		Return(mockRow)
 	mockRow.EXPECT().
-		Scan(
-			gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(),
-			gomock.Any(), gomock.Any(), gomock.Any(),
-		).
+		Scan(anyArgs(7)...).
 		Return(nil)
 
 	mockPool.EXPECT().
 		Query(gomock.Any(), getRouteDayQuery, gomock.Any()).
 		Return(mockRouteDayRows, nil)
 	mockRouteDayRows.EXPECT().Next().Return(true)
-	mockRouteDayRows.EXPECT().Scan(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil)
+	mockRouteDayRows.EXPECT().Scan(anyArgs(3)...).Return(nil)
 	mockRouteDayRows.EXPECT().Next().Return(false)
 	mockRouteDayRows.EXPECT().Err().Return(nil)
 	mockRouteDayRows.EXPECT().Close()
@@ -198,9 +189,7 @@ func TestRoutesRepository_GetRoute_RouteLegScanError(t *testing.T) {
 		Return(mockRouteLegRows, nil)
 	mockRouteLegRows.EXPECT().Next().Return(true)
 	mockRouteLegRows.EXPECT().
-		Scan(
-			gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(),
-		).
+		Scan(anyArgs(6)...).
 		Return(legScanError)
 	mockRouteLegRows.EXPECT().Close()
 

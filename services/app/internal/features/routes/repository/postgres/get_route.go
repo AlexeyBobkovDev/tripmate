@@ -45,6 +45,7 @@ SELECT id,
 	website_url,
 	phone,
 	visit_duration_minutes,
+	opening_hours_status,
 	latitude,
 	longitude,
 	arrival_time,
@@ -68,7 +69,8 @@ ORDER BY from_stop_id;
 
 const getOpeningHoursQuery = `
 SELECT opens_at,
-	closes_at
+	closes_at,
+	is_closed
 FROM app.opening_hours
 WHERE route_stop_id=$1;
 `
@@ -205,6 +207,7 @@ func getRouteStops(
 			&routeStopResponse.WebsiteURL,
 			&routeStopResponse.Phone,
 			&routeStopResponse.VisitDurationMinutes,
+			&routeStopResponse.OpeningHoursStatus,
 			&routeStopResponse.Coordinates.Latitude,
 			&routeStopResponse.Coordinates.Longitude,
 			&routeStopResponse.ArrivalTime,
@@ -213,11 +216,11 @@ func getRouteStops(
 			return nil, fmt.Errorf("failed to fetch route stop: %w", err)
 		}
 
-		openingHours, err := getOpeningHours(ctx, pool, routeStopResponse.ID)
+		openingHours, err := getWorkingHours(ctx, pool, routeStopResponse.ID)
 		if err != nil {
 			return nil, err
 		}
-		routeStopResponse.OpeningHours = openingHours
+		routeStopResponse.WorkingHours = openingHours
 
 		routeStopsResponses = append(routeStopsResponses, routeStopResponse)
 	}
@@ -228,11 +231,11 @@ func getRouteStops(
 	return routeStopsResponses, nil
 }
 
-func getOpeningHours(
+func getWorkingHours(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
 	stopID int,
-) ([]domain.OpeningHours, error) {
+) ([]domain.WorkingHours, error) {
 	openingHoursRows, err := pool.Query(
 		ctx,
 		getOpeningHoursQuery,
@@ -243,13 +246,14 @@ func getOpeningHours(
 	}
 	defer openingHoursRows.Close()
 
-	var openingHoursResponses []domain.OpeningHours
+	var openingHoursResponses []domain.WorkingHours
 
 	for openingHoursRows.Next() {
-		var openingHoursResponse domain.OpeningHours
+		var openingHoursResponse domain.WorkingHours
 		if err := openingHoursRows.Scan(
 			&openingHoursResponse.OpensAt,
 			&openingHoursResponse.ClosesAt,
+			&openingHoursResponse.IsClosed,
 		); err != nil {
 			return nil, fmt.Errorf("failed to scan opening hours: %w", err)
 		}

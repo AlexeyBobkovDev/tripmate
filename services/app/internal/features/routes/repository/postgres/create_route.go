@@ -50,12 +50,13 @@ INSERT INTO app.route_stops (
 	website_url,
 	phone,
 	visit_duration_minutes,
+	opening_hours_status,
 	latitude,
 	longitude,
 	arrival_time,
 	departure_time
 )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
 RETURNING
 	id,
 	place_id,
@@ -68,6 +69,7 @@ RETURNING
 	website_url,
 	phone,
 	visit_duration_minutes,
+	opening_hours_status,
 	latitude,
 	longitude,
 	arrival_time,
@@ -97,11 +99,13 @@ const createOpeningHoursQuery = `
 INSERT INTO app.opening_hours (
 	route_stop_id,
 	opens_at,
-	closes_at
+	closes_at,
+	is_closed
 )
-VALUES($1, $2, $3)
+VALUES($1, $2, $3, $4)
 RETURNING opens_at,
-	closes_at;
+	closes_at,
+	is_closed;
 `
 
 func (r *RoutesRepository) CreateRoute(
@@ -109,7 +113,7 @@ func (r *RoutesRepository) CreateRoute(
 	ownerID int,
 	trip *domain.Trip,
 	generatedRoute *domain.RouteCreate,
-) (*domain.Route, error) {
+) (route *domain.Route, err error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
@@ -117,7 +121,7 @@ func (r *RoutesRepository) CreateRoute(
 	if err != nil {
 		return nil, fmt.Errorf("create transaction: %w", err)
 	}
-	defer func() { _ = tx.Commit(ctx) }()
+	defer func() { err = tx.Commit(ctx) }()
 
 	var routeResponse domain.Route
 
@@ -176,6 +180,7 @@ func (r *RoutesRepository) CreateRoute(
 				stop.WebsiteURL,
 				stop.Phone,
 				stop.VisitDurationMinutes,
+				stop.OpeningHoursStatus,
 				stop.Coordinates.Latitude,
 				stop.Coordinates.Longitude,
 				stop.ArrivalTime,
@@ -192,6 +197,7 @@ func (r *RoutesRepository) CreateRoute(
 				&routeResponse.Days[day_ind].Stops[stop_ind].WebsiteURL,
 				&routeResponse.Days[day_ind].Stops[stop_ind].Phone,
 				&routeResponse.Days[day_ind].Stops[stop_ind].VisitDurationMinutes,
+				&routeResponse.Days[day_ind].Stops[stop_ind].OpeningHoursStatus,
 				&routeResponse.Days[day_ind].Stops[stop_ind].Coordinates.Latitude,
 				&routeResponse.Days[day_ind].Stops[stop_ind].Coordinates.Longitude,
 				&routeResponse.Days[day_ind].Stops[stop_ind].ArrivalTime,
@@ -202,8 +208,8 @@ func (r *RoutesRepository) CreateRoute(
 			}
 			mapStopIDInTripToStopIDInDB[generatedRoute.Days[day_ind].Stops[stop_ind].Position] = routeResponse.Days[day_ind].Stops[stop_ind].ID
 
-			for _, openingHour := range stop.OpeningHours {
-				var scannedOpeningHour domain.OpeningHours
+			for _, openingHour := range stop.WorkingHours {
+				var scannedOpeningHour domain.WorkingHours
 
 				if err := tx.QueryRow(
 					ctx,
@@ -211,14 +217,16 @@ func (r *RoutesRepository) CreateRoute(
 					routeResponse.Days[day_ind].Stops[stop_ind].ID,
 					openingHour.OpensAt,
 					openingHour.ClosesAt,
+					openingHour.IsClosed,
 				).Scan(
 					&scannedOpeningHour.OpensAt,
 					&scannedOpeningHour.ClosesAt,
+					&scannedOpeningHour.IsClosed,
 				); err != nil {
 					_ = tx.Rollback(ctx)
 					return nil, fmt.Errorf("failed to insert opening hours: %w", err)
 				}
-				routeResponse.Days[day_ind].Stops[stop_ind].OpeningHours = append(routeResponse.Days[day_ind].Stops[stop_ind].OpeningHours, openingHour)
+				routeResponse.Days[day_ind].Stops[stop_ind].WorkingHours = append(routeResponse.Days[day_ind].Stops[stop_ind].WorkingHours, openingHour)
 			}
 		}
 
@@ -226,12 +234,21 @@ func (r *RoutesRepository) CreateRoute(
 			routeResponse.Days[day_ind].Legs = append(routeResponse.Days[day_ind].Legs, domain.RouteLeg{})
 
 			var durationSeconds int64
+			legFromStopID, ok := mapStopIDInTripToStopIDInDB[leg.FromStopID]
+			if !ok {
+				return nil, fmt.Errorf("get leg FromStop id")
+			}
+			legToStopID, ok := mapStopIDInTripToStopIDInDB[leg.ToStopID]
+			if !ok {
+				return nil, fmt.Errorf("get leg ToStop id")
+			}
+
 			if err := tx.QueryRow(
 				ctx,
 				createRouteLegQuery,
 				routeResponse.Days[day_ind].ID,
-				mapStopIDInTripToStopIDInDB[leg.FromStopID],
-				mapStopIDInTripToStopIDInDB[leg.ToStopID],
+				legFromStopID,
+				legToStopID,
 				leg.TravelMode,
 				leg.Distance,
 				durationToSeconds(leg.Duration),

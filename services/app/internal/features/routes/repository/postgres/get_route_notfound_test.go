@@ -23,10 +23,7 @@ func TestRoutesRepository_GetRoute_ReturnsNotFoundOnNoRows(t *testing.T) {
 
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockRow.EXPECT().
-		Scan(
-			gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(),
-			gomock.Any(), gomock.Any(), gomock.Any(),
-		).
+		Scan(anyArgs(7)...).
 		Return(core_postgres_pool_errors.ErrNoRows)
 	mockPool.EXPECT().QueryRow(gomock.Any(), getRouteQuery, tripID, routeID).Return(mockRow)
 
@@ -48,10 +45,7 @@ func TestRoutesRepository_GetRoute_WrapsOtherScanErrors(t *testing.T) {
 
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockRow.EXPECT().
-		Scan(
-			gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(),
-			gomock.Any(), gomock.Any(), gomock.Any(),
-		).
+		Scan(anyArgs(7)...).
 		Return(errors.New("connection reset"))
 	mockPool.EXPECT().QueryRow(gomock.Any(), getRouteQuery, 1, 1).Return(mockRow)
 
