@@ -1,0 +1,197 @@
+package core_interceptor
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/google/uuid"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
+
+	core_logger "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/logger"
+)
+
+func newTestLogger(t *testing.T) *core_logger.Logger {
+	t.Helper()
+
+	logger, err := core_logger.NewLogger(core_logger.Config{Level: "DEBUG", Folder: t.TempDir()})
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		require.NoError(t, logger.Close())
+	})
+
+	return logger
+}
+
+func unaryInfo(method string) *grpc.UnaryServerInfo {
+	return &grpc.UnaryServerInfo{FullMethod: method}
+}
+
+func TestLoggerInterceptor(t *testing.T) {
+	logger := newTestLogger(t)
+	interceptor := LoggerInterceptor(logger)
+	request := "request"
+
+	var received any
+	handler := func(ctx context.Context, req any) (any, error) {
+		received = req
+		require.Same(t, logger, core_logger.FromContext(ctx))
+		return "response", nil
+	}
+
+	response, err := interceptor(context.Background(), request, unaryInfo("/test"), handler)
+
+	require.NoError(t, err)
+	require.Equal(t, "response", response)
+	require.Equal(t, request, received)
+}
+
+func TestRequestIDInterceptor(t *testing.T) {
+	interceptor := RequestIDInterceptor()
+	requestIDs := make([]string, 0, 2)
+
+	handler := func(ctx context.Context, req any) (any, error) {
+		md, ok := metadata.FromIncomingContext(ctx)
+		require.True(t, ok)
+
+		values := md.Get("X-Request-ID")
+		require.Len(t, values, 1)
+		_, err := uuid.Parse(values[0])
+		require.NoError(t, err)
+
+		requestIDs = append(requestIDs, values[0])
+		return req, nil
+	}
+
+	for range 2 {
+		_, err := interceptor(context.Background(), "request", unaryInfo("/test"), handler)
+		require.NoError(t, err)
+	}
+
+	require.Len(t, requestIDs, 2)
+	require.NotEqual(t, requestIDs[0], requestIDs[1], "each request must receive a unique request ID")
+}
+
+func TestTraceInterceptor(t *testing.T) {
+	logger := newTestLogger(t)
+	interceptor := TraceInterceptor()
+
+	withRequestID := func(ctx context.Context, requestID string) context.Context {
+		return metadata.NewIncomingContext(ctx, metadata.Pairs("X-Request-ID", requestID))
+	}
+
+	t.Run("passes the response through and calls the handler", func(t *testing.T) {
+		ctx := core_logger.ToContext(context.Background(), logger)
+		ctx = withRequestID(ctx, "request-id")
+
+		called := false
+		handler := func(ctx context.Context, req any) (any, error) {
+			called = true
+			return "response", nil
+		}
+
+		response, err := interceptor(ctx, "request", unaryInfo("/test"), handler)
+
+		require.NoError(t, err)
+		require.Equal(t, "response", response)
+		require.True(t, called)
+	})
+
+	t.Run("propagates the handler error", func(t *testing.T) {
+		ctx := core_logger.ToContext(context.Background(), logger)
+		ctx = withRequestID(ctx, "request-id")
+		handlerErr := errors.New("handler failed")
+
+		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+			return nil, handlerErr
+		})
+
+		require.ErrorIs(t, err, handlerErr)
+		require.Nil(t, response)
+	})
+
+	t.Run("fails without incoming metadata", func(t *testing.T) {
+		ctx := core_logger.ToContext(context.Background(), logger)
+
+		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+			t.Fatal("handler must not be called")
+			return nil, nil
+		})
+
+		require.Nil(t, response)
+		require.Equal(t, codes.Internal, status.Code(err))
+		require.ErrorContains(t, err, "failed to retrieve metadata from context")
+	})
+
+	t.Run("fails without a request ID", func(t *testing.T) {
+		ctx := core_logger.ToContext(context.Background(), logger)
+		ctx = metadata.NewIncomingContext(ctx, metadata.Pairs("Other", "value"))
+
+		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+			t.Fatal("handler must not be called")
+			return nil, nil
+		})
+
+		require.Nil(t, response)
+		require.Equal(t, codes.Internal, status.Code(err))
+		require.ErrorContains(t, err, "failed to retrieve X-Request-ID from metadata")
+	})
+
+	t.Run("fails with multiple request IDs", func(t *testing.T) {
+		ctx := core_logger.ToContext(context.Background(), logger)
+		ctx = metadata.NewIncomingContext(ctx, metadata.Pairs("X-Request-ID", "one", "X-Request-ID", "two"))
+
+		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+			t.Fatal("handler must not be called")
+			return nil, nil
+		})
+
+		require.Nil(t, response)
+		require.Equal(t, codes.Internal, status.Code(err))
+		require.ErrorContains(t, err, "multiple X-Request-ID keys")
+	})
+}
+
+func TestRecoveryInterceptor(t *testing.T) {
+	logger := newTestLogger(t)
+	interceptor := RecoveryInterceptor()
+
+	t.Run("passes a successful response through", func(t *testing.T) {
+		ctx := core_logger.ToContext(context.Background(), logger)
+
+		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+			return "response", nil
+		})
+
+		require.NoError(t, err)
+		require.Equal(t, "response", response)
+	})
+
+	t.Run("converts a panic into an internal error", func(t *testing.T) {
+		ctx := core_logger.ToContext(context.Background(), logger)
+
+		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+			panic("boom")
+		})
+
+		require.Nil(t, response)
+		require.Equal(t, codes.Internal, status.Code(err))
+		require.Equal(t, "internal server error", status.Convert(err).Message())
+	})
+
+	t.Run("does not swallow handler errors", func(t *testing.T) {
+		ctx := core_logger.ToContext(context.Background(), logger)
+		handlerErr := status.Error(codes.InvalidArgument, "bad request")
+
+		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+			return nil, handlerErr
+		})
+
+		require.Nil(t, response)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+	})
+}
