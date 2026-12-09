@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 
 	route_generator_api_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1"
@@ -15,8 +16,8 @@ import (
 func TestConvertDtoToDomain_StatusDomainFromDTO(t *testing.T) {
 	tests := []struct {
 		name     string
-		input    route_generator_api_v1.RouteStatus
 		expected domain.RouteStatus
+		input    route_generator_api_v1.RouteStatus
 	}{
 		{
 			name:     "Generated status",
@@ -46,8 +47,8 @@ func TestConvertDtoToDomain_StatusDomainFromDTO(t *testing.T) {
 func TestConvertDtoToDomain_TravelModeDTOToDomain(t *testing.T) {
 	tests := []struct {
 		name     string
-		input    route_generator_api_v1.TravelMode
 		expected domain.TravelMode
+		input    route_generator_api_v1.TravelMode
 	}{
 		{
 			name:     "Walking mode",
@@ -182,43 +183,91 @@ func TestConvertDtoToDomain_CategoriesDomainFromDTO(t *testing.T) {
 }
 
 func TestConvertDtoToDomain_OpeningHoursDomainFromDTO(t *testing.T) {
+	date := time.Date(2030, time.May, 10, 0, 0, 0, 0, time.UTC)
 	tests := []struct {
 		name     string
-		input    []*route_generator_common_v1.OpeningHours
-		expected []domain.OpeningHours
+		input    []*route_generator_common_v1.WorkingHours
+		expected []domain.WorkingHours
 	}{
 		{
 			name:     "Empty opening hours",
-			input:    []*route_generator_common_v1.OpeningHours{},
-			expected: []domain.OpeningHours{},
+			input:    []*route_generator_common_v1.WorkingHours{},
+			expected: []domain.WorkingHours{},
 		},
 		{
-			name:     "Single opening hour",
-			input:    []*route_generator_common_v1.OpeningHours{{OpensAt: 9, ClosesAt: 18}},
-			expected: []domain.OpeningHours{{OpensAt: 9, ClosesAt: 18}},
+			name: "Single opening hour",
+			input: []*route_generator_common_v1.WorkingHours{{
+				Date:     timestamppb.New(date),
+				OpensAt:  new(int32(9)),
+				ClosesAt: new(int32(18)),
+			}},
+			expected: []domain.WorkingHours{{
+				Date:     date,
+				OpensAt:  new(9),
+				ClosesAt: new(18),
+			}},
 		},
 		{
-			name:     "Multiple opening hours",
-			input:    []*route_generator_common_v1.OpeningHours{{OpensAt: 9, ClosesAt: 18}, {OpensAt: 19, ClosesAt: 22}},
-			expected: []domain.OpeningHours{{OpensAt: 9, ClosesAt: 18}, {OpensAt: 19, ClosesAt: 22}},
+			name: "Multiple opening hours",
+			input: []*route_generator_common_v1.WorkingHours{
+				{Date: timestamppb.New(date), OpensAt: new(int32(9)), ClosesAt: new(int32(18))},
+				{Date: timestamppb.New(date.AddDate(0, 0, 1)), OpensAt: new(int32(19)), ClosesAt: new(int32(22))},
+			},
+			expected: []domain.WorkingHours{
+				{Date: date, OpensAt: new(9), ClosesAt: new(18)},
+				{Date: date.AddDate(0, 0, 1), OpensAt: new(19), ClosesAt: new(22)},
+			},
+		},
+		{
+			name: "non-closed entry without opens/closes is dropped",
+			input: []*route_generator_common_v1.WorkingHours{{
+				Date: timestamppb.New(date),
+			}},
+			// A non-closed entry without times cannot be persisted and carries
+			// no information, so it must not become a zero-value entry.
+			expected: []domain.WorkingHours{},
+		},
+		{
+			name: "closed entry without times is preserved",
+			input: []*route_generator_common_v1.WorkingHours{{
+				Date:     timestamppb.New(date),
+				IsClosed: true,
+			}},
+			// A closed day legitimately has no times; dropping IsClosed loses
+			// the information that the place is closed on that date.
+			expected: []domain.WorkingHours{{
+				Date:     date,
+				IsClosed: true,
+			}},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := openingHoursDomainFromDTO(tt.input)
-			assert.Equal(t, tt.expected, result)
+			result := workingHoursDomainFromDTO(tt.input)
+			assert.ElementsMatch(t, tt.expected, result)
 		})
 	}
+}
+
+// A malformed repeated field must not crash the converter. A nil entry carries
+// no data, so it is skipped instead of panicking.
+func TestWorkingHoursDomainFromDTO_NilEntryDoesNotPanic(t *testing.T) {
+	var result []domain.WorkingHours
+
+	require.NotPanics(t, func() {
+		result = workingHoursDomainFromDTO([]*route_generator_common_v1.WorkingHours{nil})
+	})
+	assert.Empty(t, result)
 }
 
 func TestConvertDtoToDomain_RouteDomainFromDTO(t *testing.T) {
 	date := time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
 
 	tests := []struct {
-		name     string
 		input    *route_generator_api_v1.GenerateRouteResponse
 		expected *domain.RouteCreate
+		name     string
 	}{
 		{
 			name: "Empty route",
@@ -282,7 +331,7 @@ func TestConvertDtoToDomain_RouteDomainFromDTO(t *testing.T) {
 								WebsiteURL:           nil,
 								Phone:                nil,
 								VisitDurationMinutes: 60,
-								OpeningHours:         []domain.OpeningHours{},
+								WorkingHours:         []domain.WorkingHours{},
 								Coordinates: domain.Coordinates{
 									Latitude:  55.7539,
 									Longitude: 37.6208,
@@ -304,4 +353,24 @@ func TestConvertDtoToDomain_RouteDomainFromDTO(t *testing.T) {
 			assert.Equal(t, tt.expected, result)
 		})
 	}
+}
+
+// Coordinates is required by the proto contract, but a malformed request must
+// still not crash the converter: missing coordinates become the zero value and
+// are left to validation.
+func TestConvertDtoToDomain_StopWithoutCoordinatesDoesNotPanic(t *testing.T) {
+	var stops []domain.RouteStop
+
+	require.NotPanics(t, func() {
+		stops = stopsDomainFromDTO([]*route_generator_api_v1.RouteStop{
+			{
+				PlaceId:     1,
+				Position:    1,
+				Name:        "Stop without coordinates",
+				Coordinates: nil,
+			},
+		})
+	})
+	require.Len(t, stops, 1)
+	assert.Equal(t, domain.Coordinates{}, stops[0].Coordinates)
 }
