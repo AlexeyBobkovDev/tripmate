@@ -28,7 +28,7 @@ type RouteDay struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Date          *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=date,proto3" json:"date,omitempty"`
-	DayNumber     int32                  `protobuf:"varint,3,opt,name=day_number,json=dayNumber,proto3" json:"day_number,omitempty"`
+	DayNumber     int64                  `protobuf:"varint,3,opt,name=day_number,json=dayNumber,proto3" json:"day_number,omitempty"`
 	Stops         []*RouteStop           `protobuf:"bytes,4,rep,name=stops,proto3" json:"stops,omitempty"`
 	Legs          []*RouteLeg            `protobuf:"bytes,5,rep,name=legs,proto3" json:"legs,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -79,7 +79,7 @@ func (x *RouteDay) GetDate() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *RouteDay) GetDayNumber() int32 {
+func (x *RouteDay) GetDayNumber() int64 {
 	if x != nil {
 		return x.DayNumber
 	}
@@ -109,7 +109,7 @@ const file_tripmate_route_generator_api_v1_route_day_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x128\n" +
 	"\x04date\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02@\x01R\x04date\x12&\n" +
 	"\n" +
-	"day_number\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\tdayNumber\x12J\n" +
+	"day_number\x18\x03 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\tdayNumber\x12J\n" +
 	"\x05stops\x18\x04 \x03(\v2*.tripmate.route_generator.api.v1.RouteStopB\b\xbaH\x05\x92\x01\x02\b\x01R\x05stops\x12G\n" +
 	"\x04legs\x18\x05 \x03(\v2).tripmate.route_generator.api.v1.RouteLegB\b\xbaH\x05\x92\x01\x02\b\x01R\x04legsBmZkgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1;route_generator_api_v1b\x06proto3"
 

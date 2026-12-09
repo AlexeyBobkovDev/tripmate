@@ -27,10 +27,10 @@ const (
 type RouteLeg struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	FromStopId    int32                  `protobuf:"varint,2,opt,name=from_stop_id,json=fromStopId,proto3" json:"from_stop_id,omitempty"`
-	ToStopId      int32                  `protobuf:"varint,3,opt,name=to_stop_id,json=toStopId,proto3" json:"to_stop_id,omitempty"`
+	FromStopId    int64                  `protobuf:"varint,2,opt,name=from_stop_id,json=fromStopId,proto3" json:"from_stop_id,omitempty"`
+	ToStopId      int64                  `protobuf:"varint,3,opt,name=to_stop_id,json=toStopId,proto3" json:"to_stop_id,omitempty"`
 	TravelMode    TravelMode             `protobuf:"varint,4,opt,name=travel_mode,json=travelMode,proto3,enum=tripmate.route_generator.api.v1.TravelMode" json:"travel_mode,omitempty"`
-	Distance      int32                  `protobuf:"varint,5,opt,name=distance,proto3" json:"distance,omitempty"`
+	Distance      int64                  `protobuf:"varint,5,opt,name=distance,proto3" json:"distance,omitempty"`
 	Duration      *durationpb.Duration   `protobuf:"bytes,6,opt,name=duration,proto3" json:"duration,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -73,14 +73,14 @@ func (x *RouteLeg) GetId() int64 {
 	return 0
 }
 
-func (x *RouteLeg) GetFromStopId() int32 {
+func (x *RouteLeg) GetFromStopId() int64 {
 	if x != nil {
 		return x.FromStopId
 	}
 	return 0
 }
 
-func (x *RouteLeg) GetToStopId() int32 {
+func (x *RouteLeg) GetToStopId() int64 {
 	if x != nil {
 		return x.ToStopId
 	}
@@ -94,7 +94,7 @@ func (x *RouteLeg) GetTravelMode() TravelMode {
 	return TravelMode_TRAVEL_MODE_UNSPECIFIED
 }
 
-func (x *RouteLeg) GetDistance() int32 {
+func (x *RouteLeg) GetDistance() int64 {
 	if x != nil {
 		return x.Distance
 	}
@@ -115,13 +115,13 @@ const file_tripmate_route_generator_api_v1_route_leg_proto_rawDesc = "" +
 	"/tripmate/route_generator/api/v1/route_leg.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a+tripmate/route_generator/api/v1/enums.proto\"\xb3\x02\n" +
 	"\bRouteLeg\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12)\n" +
-	"\ffrom_stop_id\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\n" +
+	"\ffrom_stop_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
 	"fromStopId\x12%\n" +
 	"\n" +
-	"to_stop_id\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\btoStopId\x12V\n" +
+	"to_stop_id\x18\x03 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\btoStopId\x12V\n" +
 	"\vtravel_mode\x18\x04 \x01(\x0e2+.tripmate.route_generator.api.v1.TravelModeB\b\xbaH\x05\x82\x01\x02\x10\x01R\n" +
 	"travelMode\x12#\n" +
-	"\bdistance\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\bdistance\x12?\n" +
+	"\bdistance\x18\x05 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bdistance\x12?\n" +
 	"\bduration\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\bdurationBmZkgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1;route_generator_api_v1b\x06proto3"
 
 var (

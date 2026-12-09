@@ -14,7 +14,7 @@ option go_package = "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripma
 message RouteStop {
   int64 place_id = 1 [(buf.validate.field).int64.gt = 0];
 
-  int32 position = 2 [(buf.validate.field).int32.gt = 0];
+  int64 position = 2 [(buf.validate.field).int64.gt = 0];
 
   string name = 3 [(buf.validate.field).string.min_len = 1];
   string description = 4 [(buf.validate.field).string.min_len = 1];
@@ -29,7 +29,7 @@ message RouteStop {
     min_len: 1
     pattern: "^\\+[0-9]{10,15}$"
   }];
-  int32 visit_duration_minutes = 10 [(buf.validate.field).int32 = {
+  int64 visit_duration_minutes = 10 [(buf.validate.field).int64 = {
     gt: 0
     lt: 1440
   }];

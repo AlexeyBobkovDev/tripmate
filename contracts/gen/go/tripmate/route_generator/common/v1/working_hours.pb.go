@@ -27,8 +27,8 @@ const (
 type WorkingHours struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Date          *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
-	OpensAt       *int32                 `protobuf:"varint,2,opt,name=opens_at,json=opensAt,proto3,oneof" json:"opens_at,omitempty"`
-	ClosesAt      *int32                 `protobuf:"varint,3,opt,name=closes_at,json=closesAt,proto3,oneof" json:"closes_at,omitempty"`
+	OpensAt       *int64                 `protobuf:"varint,2,opt,name=opens_at,json=opensAt,proto3,oneof" json:"opens_at,omitempty"`
+	ClosesAt      *int64                 `protobuf:"varint,3,opt,name=closes_at,json=closesAt,proto3,oneof" json:"closes_at,omitempty"`
 	IsClosed      bool                   `protobuf:"varint,4,opt,name=is_closed,json=isClosed,proto3" json:"is_closed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -71,14 +71,14 @@ func (x *WorkingHours) GetDate() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *WorkingHours) GetOpensAt() int32 {
+func (x *WorkingHours) GetOpensAt() int64 {
 	if x != nil && x.OpensAt != nil {
 		return *x.OpensAt
 	}
 	return 0
 }
 
-func (x *WorkingHours) GetClosesAt() int32 {
+func (x *WorkingHours) GetClosesAt() int64 {
 	if x != nil && x.ClosesAt != nil {
 		return *x.ClosesAt
 	}
@@ -99,10 +99,10 @@ const file_tripmate_route_generator_common_v1_working_hours_proto_rawDesc = "" +
 	"6tripmate/route_generator/common/v1/working_hours.proto\x12\"tripmate.route_generator.common.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd0\x01\n" +
 	"\fWorkingHours\x12.\n" +
 	"\x04date\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04date\x12*\n" +
-	"\bopens_at\x18\x02 \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x10\xe0N \x00H\x00R\aopensAt\x88\x01\x01\x12,\n" +
-	"\tcloses_at\x18\x03 \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x10\xe0N \x00H\x01R\bclosesAt\x88\x01\x01\x12\x1b\n" +
+	"\bopens_at\x18\x02 \x01(\x03B\n" +
+	"\xbaH\a\"\x05\x10\xe0N \x00H\x00R\aopensAt\x88\x01\x01\x12,\n" +
+	"\tcloses_at\x18\x03 \x01(\x03B\n" +
+	"\xbaH\a\"\x05\x10\xe0N \x00H\x01R\bclosesAt\x88\x01\x01\x12\x1b\n" +
 	"\tis_closed\x18\x04 \x01(\bR\bisClosedB\v\n" +
 	"\t_opens_atB\f\n" +
 	"\n" +

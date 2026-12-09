@@ -30,7 +30,7 @@ const (
 type RouteStop struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	PlaceId              int64                  `protobuf:"varint,1,opt,name=place_id,json=placeId,proto3" json:"place_id,omitempty"`
-	Position             int32                  `protobuf:"varint,2,opt,name=position,proto3" json:"position,omitempty"`
+	Position             int64                  `protobuf:"varint,2,opt,name=position,proto3" json:"position,omitempty"`
 	Name                 string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	Description          string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	Categories           []Category             `protobuf:"varint,5,rep,packed,name=categories,proto3,enum=tripmate.route_generator.api.v1.Category" json:"categories,omitempty"`
@@ -38,7 +38,7 @@ type RouteStop struct {
 	Address              string                 `protobuf:"bytes,7,opt,name=address,proto3" json:"address,omitempty"`
 	WebsiteUrl           *string                `protobuf:"bytes,8,opt,name=website_url,json=websiteUrl,proto3,oneof" json:"website_url,omitempty"`
 	Phone                *string                `protobuf:"bytes,9,opt,name=phone,proto3,oneof" json:"phone,omitempty"`
-	VisitDurationMinutes int32                  `protobuf:"varint,10,opt,name=visit_duration_minutes,json=visitDurationMinutes,proto3" json:"visit_duration_minutes,omitempty"`
+	VisitDurationMinutes int64                  `protobuf:"varint,10,opt,name=visit_duration_minutes,json=visitDurationMinutes,proto3" json:"visit_duration_minutes,omitempty"`
 	WorkingHours         []*v1.WorkingHours     `protobuf:"bytes,11,rep,name=working_hours,json=workingHours,proto3" json:"working_hours,omitempty"`
 	Coordinates          *v1.Coordinates        `protobuf:"bytes,12,opt,name=coordinates,proto3" json:"coordinates,omitempty"`
 	ArrivalTime          *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=arrival_time,json=arrivalTime,proto3" json:"arrival_time,omitempty"`
@@ -86,7 +86,7 @@ func (x *RouteStop) GetPlaceId() int64 {
 	return 0
 }
 
-func (x *RouteStop) GetPosition() int32 {
+func (x *RouteStop) GetPosition() int64 {
 	if x != nil {
 		return x.Position
 	}
@@ -142,7 +142,7 @@ func (x *RouteStop) GetPhone() string {
 	return ""
 }
 
-func (x *RouteStop) GetVisitDurationMinutes() int32 {
+func (x *RouteStop) GetVisitDurationMinutes() int64 {
 	if x != nil {
 		return x.VisitDurationMinutes
 	}
@@ -198,7 +198,7 @@ const file_tripmate_route_generator_api_v1_route_stop_proto_rawDesc = "" +
 	"0tripmate/route_generator/api/v1/route_stop.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a+tripmate/route_generator/api/v1/enums.proto\x1a4tripmate/route_generator/common/v1/coordinates.proto\x1a6tripmate/route_generator/common/v1/working_hours.proto\"\x96\b\n" +
 	"\tRouteStop\x12\"\n" +
 	"\bplace_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aplaceId\x12#\n" +
-	"\bposition\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\bposition\x12\x1b\n" +
+	"\bposition\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bposition\x12\x1b\n" +
 	"\x04name\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12)\n" +
 	"\vdescription\x18\x04 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vdescription\x12S\n" +
 	"\n" +
@@ -210,8 +210,8 @@ const file_tripmate_route_generator_api_v1_route_stop_proto_rawDesc = "" +
 	"websiteUrl\x88\x01\x01\x124\n" +
 	"\x05phone\x18\t \x01(\tB\x19\xbaH\x16r\x14\x10\x012\x10^\\+[0-9]{10,15}$H\x01R\x05phone\x88\x01\x01\x12@\n" +
 	"\x16visit_duration_minutes\x18\n" +
-	" \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x10\xa0\v \x00R\x14visitDurationMinutes\x12U\n" +
+	" \x01(\x03B\n" +
+	"\xbaH\a\"\x05\x10\xa0\v \x00R\x14visitDurationMinutes\x12U\n" +
 	"\rworking_hours\x18\v \x03(\v20.tripmate.route_generator.common.v1.WorkingHoursR\fworkingHours\x12Q\n" +
 	"\vcoordinates\x18\f \x01(\v2/.tripmate.route_generator.common.v1.CoordinatesR\vcoordinates\x12=\n" +
 	"\farrival_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\varrivalTime\x12A\n" +

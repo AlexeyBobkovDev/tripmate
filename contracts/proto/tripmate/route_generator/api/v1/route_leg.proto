@@ -11,10 +11,10 @@ option go_package = "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripma
 message RouteLeg {
   int64 id = 1 [(buf.validate.field).int64.gt = 0];
 
-  int32 from_stop_id = 2 [(buf.validate.field).int32.gt = 0];
-  int32 to_stop_id = 3 [(buf.validate.field).int32.gt = 0];
+  int64 from_stop_id = 2 [(buf.validate.field).int64.gt = 0];
+  int64 to_stop_id = 3 [(buf.validate.field).int64.gt = 0];
 
   TravelMode travel_mode = 4 [(buf.validate.field).enum.defined_only = true];
-  int32 distance = 5 [(buf.validate.field).int32.gt = 0];
+  int64 distance = 5 [(buf.validate.field).int64.gt = 0];
   google.protobuf.Duration duration = 6 [(buf.validate.field).duration.gt = {seconds: 0}];
 }

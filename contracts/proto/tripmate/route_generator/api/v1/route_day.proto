@@ -13,7 +13,7 @@ message RouteDay {
   int64 id = 1 [(buf.validate.field).int64.gt = 0];
 
   google.protobuf.Timestamp date = 2 [(buf.validate.field).timestamp.gt_now = true];
-  int32 day_number = 3 [(buf.validate.field).int32.gt = 0];
+  int64 day_number = 3 [(buf.validate.field).int64.gt = 0];
 
   repeated RouteStop stops = 4 [(buf.validate.field).repeated.min_items = 1];
   repeated RouteLeg legs = 5 [(buf.validate.field).repeated.min_items = 1];
