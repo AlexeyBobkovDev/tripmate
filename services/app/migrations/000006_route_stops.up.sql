@@ -2,9 +2,9 @@ CREATE TYPE app.opening_hours_status AS ENUM (
     'known',
     'unrestricted',
     'unknown'
-);
+    );
 
-CREATE TYPE app.place_category AS ENUM(
+CREATE TYPE app.place_category AS ENUM (
     'museum',
     'art_gallery',
     'theater',
@@ -29,39 +29,39 @@ CREATE TYPE app.place_category AS ENUM(
     'aquarium',
     'sports',
     'event_venue'
-);
+    );
 
-CREATE TYPE app.place_interest AS ENUM(
+CREATE TYPE app.place_interest AS ENUM (
     'history',
     'nature',
     'food',
     'architecture'
-);
+    );
 
 CREATE TABLE IF NOT EXISTS app.route_stops
 (
-    id             BIGSERIAL PRIMARY KEY,
-    route_day_id   BIGINT           NOT NULL REFERENCES app.route_days (id) ON DELETE CASCADE,
-    place_id       BIGINT           NOT NULL,
+    id                     BIGSERIAL PRIMARY KEY,
+    route_day_id           BIGINT                   NOT NULL REFERENCES app.route_days (id) ON DELETE CASCADE,
+    place_id               BIGINT                   NOT NULL,
 
-    position       SMALLINT         NOT NULL,
+    position               SMALLINT                 NOT NULL,
 
-    name           VARCHAR(100)     NOT NULL,
-    description    TEXT             NOT NULL,
-    categories             app.place_category[]                     NOT NULL,
-    interests              app.place_interest[]                     NOT NULL,
-    address                TEXT                       NOT NULL,
+    name                   VARCHAR(100)             NOT NULL,
+    description            TEXT                     NOT NULL,
+    categories             app.place_category[]     NOT NULL,
+    interests              app.place_interest[]     NOT NULL,
+    address                TEXT                     NOT NULL,
     website_url            TEXT,
     phone                  VARCHAR(32),
-    visit_duration_minutes SMALLINT                   NOT NULL,
+    visit_duration_minutes SMALLINT                 NOT NULL,
 
-    opening_hours_status app.opening_hours_status NOT NULL,
+    opening_hours_status   app.opening_hours_status NOT NULL,
 
-    latitude       DOUBLE PRECISION NOT NULL,
-    longitude      DOUBLE PRECISION NOT NULL,
+    latitude               DOUBLE PRECISION         NOT NULL,
+    longitude              DOUBLE PRECISION         NOT NULL,
 
-    arrival_time   TIMESTAMPTZ      NOT NULL,
-    departure_time TIMESTAMPTZ      NOT NULL,
+    arrival_time           TIMESTAMPTZ              NOT NULL,
+    departure_time         TIMESTAMPTZ              NOT NULL,
 
     CONSTRAINT route_stops_place_id_check CHECK (place_id > 0),
     CONSTRAINT route_stops_position_check CHECK (position > 0),
@@ -80,12 +80,12 @@ CREATE TABLE IF NOT EXISTS app.route_stops
         ),
     CONSTRAINT route_stops_visit_duration_minutes CHECK (visit_duration_minutes > 0),
 
-    CONSTRAINT route_stops_check_latitude CHECK(
+    CONSTRAINT route_stops_check_latitude CHECK (
         latitude > -90 OR latitude < 90
-    ),
-    CONSTRAINT route_stops_check_longitude CHECK(
+        ),
+    CONSTRAINT route_stops_check_longitude CHECK (
         longitude > -180 OR longitude < 180
-    )
+        )
 
     -- CONSTRAINT route_stops_departure_time_check CHECK (departure_time >= (arrival_time + visit_duration_minutes * INTERVAL '1 minute'))
 );
