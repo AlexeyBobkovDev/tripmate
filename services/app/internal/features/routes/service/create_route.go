@@ -29,8 +29,22 @@ func (s *RoutesService) CreateRoute(
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate route: %w", err)
 	}
+	if generatedRoute == nil {
+		return nil, fmt.Errorf("invalid generated route (nil)")
+	}
+	
+	days := len(generatedRoute.Days)
+	if days != 1 {
+		return nil, fmt.Errorf("invalid amount of days in the route (%d)", days)
+	}
 
-	routeResponse, err := s.routesRepository.CreateRoute(ctx, ownerID, trip, routeDomainFromDTO(generatedRoute))
+	convertedRoute := routeDomainFromDTO(generatedRoute)
+
+	// if err := convertedRoute.Validate(); err != nil {
+	// 	return nil, fmt.Errorf("validate generatedRoute: %w", err)
+	// }
+
+	routeResponse, err := s.routesRepository.CreateRoute(ctx, ownerID, trip, convertedRoute)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create route: %w", err)
 	}
