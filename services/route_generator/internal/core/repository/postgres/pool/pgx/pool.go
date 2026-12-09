@@ -98,7 +98,7 @@ func NewPool(ctx context.Context, cfg any, opts ...Option) (*Pool, error) {
 	poolCfg.MaxConnLifetime = time.Hour
 
 	poolCfg.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
-		dataTypes, err := conn.LoadTypes(
+		dataTypes, loadErr := conn.LoadTypes(
 			ctx,
 			[]string{
 				"route_generator.place_category",
@@ -107,8 +107,8 @@ func NewPool(ctx context.Context, cfg any, opts ...Option) (*Pool, error) {
 				"route_generator._place_interest",
 			},
 		)
-		if err != nil {
-			return fmt.Errorf("load PostgreSQL enum types: %w", err)
+		if loadErr != nil {
+			return fmt.Errorf("load PostgreSQL enum types: %w", loadErr)
 		}
 		conn.TypeMap().RegisterTypes(dataTypes)
 		return nil
