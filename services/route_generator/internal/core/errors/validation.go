@@ -53,6 +53,7 @@ var (
 	ErrDuplicateRouteStopID                 = NewError(errors.New("duplicate route stop id"), CategoryBadRequest)
 	ErrInvalidRouteStopVisitDurationMinutes = NewError(errors.New("invalid route stop visit duration minutes"), CategoryBadRequest)
 	ErrInvalidRouteStopOpeningHours         = NewError(errors.New("invalid route stop opening hours"), CategoryBadRequest)
+	ErrUnsupportedOpeningHoursStatus        = NewError(errors.New("unsupported opening hours status"), CategoryBadRequest)
 )
 
 var (
