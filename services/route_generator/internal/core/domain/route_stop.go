@@ -16,7 +16,9 @@ type RouteStop struct {
 	Phone                *string
 	VisitDurationMinutes int
 
-	OpeningHours []OpeningHours
+	OpeningHoursStatus OpeningHoursStatus
+
+	WorkingHours []WorkingHours
 
 	Coordinates Coordinates
 
@@ -59,7 +61,7 @@ func (s *RouteStop) Validate() error {
 	if err := validateRouteStopVisitDurationMinutes(s.VisitDurationMinutes); err != nil {
 		return err
 	}
-	if err := validateRouteStopOpeningHours(s.OpeningHours); err != nil {
+	if err := validateRouteStopWorkingHours(s.WorkingHours); err != nil {
 		return err
 	}
 	if err := s.Coordinates.Validate(); err != nil {

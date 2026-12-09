@@ -102,7 +102,7 @@ func TestTravelMode_Validation(t *testing.T) {
 			err := validateRouteTravelMode(tt.mode)
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 

@@ -407,6 +407,7 @@ func TestValidateStopsAndLegs(t *testing.T) {
 		{name: "leg with same from and to stop", stops: []RouteStop{newStop(1)}, legs: []RouteLeg{newLeg(1, 1, 1)}, want: core_errors.ErrInvalidRouteLegStopReference},
 		{name: "leg with unknown from stop", stops: []RouteStop{newStop(1)}, legs: []RouteLeg{newLeg(1, 2, 1)}, want: core_errors.ErrInvalidRouteLegStopReference},
 		{name: "leg with unknown to stop", stops: []RouteStop{newStop(1)}, legs: []RouteLeg{newLeg(1, 1, 2)}, want: core_errors.ErrInvalidRouteLegStopReference},
+		{name: "leg without any stops", stops: nil, legs: []RouteLeg{newLeg(1, 1, 2)}, want: core_errors.ErrInvalidRouteLegStopReference},
 		{name: "duplicate stop ids take precedence over invalid leg", stops: []RouteStop{newStop(1), newStop(1)}, legs: []RouteLeg{newLeg(1, 1, 2)}, want: core_errors.ErrDuplicateRouteStopID},
 	}
 

@@ -14,7 +14,7 @@ type Place struct {
 	WebsiteURL           *string
 	Phone                *string
 	VisitDurationMinutes int
+	OpeningHoursStatus   OpeningHoursStatus
 	Status               string
-	OpeningHours         []Schedule
-	Exceptions           []Exception
+	WorkingHours         []WorkingHours
 }

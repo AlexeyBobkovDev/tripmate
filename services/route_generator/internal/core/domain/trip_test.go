@@ -76,7 +76,7 @@ func TestTrip_Validate(t *testing.T) {
 			}
 			err := trip.Validate()
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 			require.NoError(t, err)

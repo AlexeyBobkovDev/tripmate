@@ -14,17 +14,19 @@ func TestRouteStop_Validate(t *testing.T) {
 
 	websiteURL := "https://stop.example.com"
 	emptyWebsiteURL := ""
+	malformedWebsiteURL := "not-a-url"
 	invalidPhone := "12345"
 	validStop := RouteStop{
-		PlaceID:       1,
-		Position:      1,
-		Name:          "Stop",
-		Description:   "Stop description",
-		Address:       "Some stop address",
-		WebsiteURL:    &websiteURL,
-		Coordinates:   Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-		ArrivalTime:   futureDate.Add(time.Hour),
-		DepartureTime: futureDate.Add(2 * time.Hour),
+		PlaceID:              1,
+		Position:             1,
+		Name:                 "Stop",
+		Description:          "Stop description",
+		Address:              "Some stop address",
+		WebsiteURL:           &websiteURL,
+		VisitDurationMinutes: 60,
+		Coordinates:          Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+		ArrivalTime:          futureDate.Add(time.Hour),
+		DepartureTime:        futureDate.Add(2 * time.Hour),
 	}
 
 	tests := []struct {
@@ -42,9 +44,10 @@ func TestRouteStop_Validate(t *testing.T) {
 		{name: "invalid interests", mutate: func(s *RouteStop) { s.Interests = []Interest{"unsupported"} }, wantErr: core_errors.ErrUnsupportedInterest},
 		{name: "empty address", mutate: func(s *RouteStop) { s.Address = "" }, wantErr: core_errors.ErrInvalidAddress},
 		{name: "empty website URL", mutate: func(s *RouteStop) { s.WebsiteURL = &emptyWebsiteURL }, wantErr: core_errors.ErrInvalidWebsiteURL},
+		{name: "malformed website URL", mutate: func(s *RouteStop) { s.WebsiteURL = &malformedWebsiteURL }, wantErr: core_errors.ErrInvalidWebsiteURL},
 		{name: "invalid phone", mutate: func(s *RouteStop) { s.Phone = &invalidPhone }, wantErr: core_errors.ErrInvalidPhoneNumber},
 		{name: "negative visit duration", mutate: func(s *RouteStop) { s.VisitDurationMinutes = -1 }, wantErr: core_errors.ErrInvalidRouteStopVisitDurationMinutes},
-		{name: "invalid opening hours", mutate: func(s *RouteStop) { s.OpeningHours = []OpeningHours{{OpensAt: 18, ClosesAt: 9}} }, wantErr: core_errors.ErrInvalidRouteStopOpeningHours},
+		{name: "invalid opening hours", mutate: func(s *RouteStop) { s.WorkingHours = []WorkingHours{{OpensAt: new(18), ClosesAt: new(9)}} }, wantErr: core_errors.ErrInvalidRouteStopOpeningHours},
 		{name: "invalid coordinates", mutate: func(s *RouteStop) { s.Coordinates = Coordinates{Latitude: 91, Longitude: 37.6208} }, wantErr: core_errors.ErrInvalidLatitude},
 		{name: "zero arrival time", mutate: func(s *RouteStop) { s.ArrivalTime = time.Time{} }, wantErr: core_errors.ErrInvalidRouteArrivalTime},
 		{name: "zero departure time", mutate: func(s *RouteStop) { s.DepartureTime = time.Time{} }, wantErr: core_errors.ErrInvalidRouteDepartureTime},

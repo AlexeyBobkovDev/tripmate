@@ -173,3 +173,38 @@ func TestConvertInterestsDTOToDomain(t *testing.T) {
 	assert.Equal(t, domain.InterestHistory, interests[0])
 	assert.Equal(t, domain.InterestFood, interests[1])
 }
+
+// Absent proto message fields arrive as nil. Conversion must yield zero values
+// (rejected later by validation) instead of crashing the server.
+func TestConverters_DoNotPanicOnMissingNestedMessages(t *testing.T) {
+	t.Run("start coordinates", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			assert.Equal(t, domain.Coordinates{}, convertStartCoordinatesDTOToDomain(nil))
+		})
+	})
+
+	t.Run("daily schedule", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			assert.Equal(t, domain.DailySchedule{}, convertDailyScheduleDTOToDomain(nil))
+		})
+	})
+
+	t.Run("budget", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			assert.Equal(t, domain.Money{}, convertBudgetDTOToDomain(nil))
+		})
+	})
+
+	t.Run("meal requirement budget", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			convertMealRequirementsDTOToDomain([]*route_generator_common_v1.MealRequirement{
+				{
+					Type:      route_generator_common_v1.MealType_MEAL_TYPE_LUNCH,
+					StartTime: timestamppb.New(time.Date(2030, time.May, 10, 13, 0, 0, 0, time.UTC)),
+					EndTime:   timestamppb.New(time.Date(2030, time.May, 10, 14, 0, 0, 0, time.UTC)),
+					Budget:    nil,
+				},
+			})
+		})
+	})
+}

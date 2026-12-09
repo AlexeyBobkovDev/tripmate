@@ -74,7 +74,7 @@ func TestInterest_Validation(t *testing.T) {
 			err := validateInterests([]Interest{tt.interest})
 
 			if tt.wantErr != nil {
-				assert.ErrorIs(t, err, tt.wantErr)
+				require.ErrorIs(t, err, tt.wantErr)
 				return
 			}
 
