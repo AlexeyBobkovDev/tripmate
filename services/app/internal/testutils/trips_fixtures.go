@@ -6,8 +6,13 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 )
 
+const (
+	nineAM      = "09:00"
+	rubCurrency = "RUB"
+)
+
 func TripTest() domain.Trip {
-	startDate, _ := time.Parse("2006-01-02", "2026-11-14")
+	startDate := time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
 	endDate := startDate
 	now := time.Now()
 
@@ -24,20 +29,20 @@ func TripTest() domain.Trip {
 		StartDate: startDate,
 		EndDate:   endDate,
 		DailySchedule: domain.DailySchedule{
-			StartTime: "09:00",
+			StartTime: nineAM,
 			EndTime:   "18:00",
 		},
 		MealRequirements: []domain.MealRequirement{
 			{
 				Type:     domain.MealBreakfast,
-				Window:   domain.TimeWindow{Start: "08:00", End: "09:00"},
+				Window:   domain.TimeWindow{Start: "08:00", End: nineAM},
 				Duration: time.Hour,
-				Budget:   domain.Money{AmountMinorUnits: 50000, Currency: "RUB"},
+				Budget:   domain.Money{AmountMinorUnits: 50000, Currency: rubCurrency},
 			},
 		},
 		Budget: domain.Money{
 			AmountMinorUnits: 1500000,
-			Currency:         "RUB",
+			Currency:         rubCurrency,
 		},
 		Interests: []domain.Interest{"history", "nature"},
 		TimeZone:  "Europe/Moscow",
@@ -80,20 +85,20 @@ func TripCreateTest(ownerID int, name string) *domain.TripCreate {
 		startDate,
 		endDate,
 		domain.DailySchedule{
-			StartTime: "09:00",
+			StartTime: nineAM,
 			EndTime:   "18:00",
 		},
 		[]domain.MealRequirement{
 			{
 				Type:     domain.MealBreakfast,
-				Window:   domain.TimeWindow{Start: "08:00", End: "09:00"},
+				Window:   domain.TimeWindow{Start: "08:00", End: nineAM},
 				Duration: time.Hour,
-				Budget:   domain.Money{AmountMinorUnits: 50000, Currency: "RUB"},
+				Budget:   domain.Money{AmountMinorUnits: 50000, Currency: rubCurrency},
 			},
 		},
 		domain.Money{
 			AmountMinorUnits: 1500000,
-			Currency:         "RUB",
+			Currency:         rubCurrency,
 		},
 		[]domain.Interest{"history", "nature"},
 		"Europe/Moscow",
