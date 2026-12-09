@@ -151,6 +151,7 @@ func RateLimiterMiddleware(
 		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 			if r.Method == http.MethodOptions {
 				next.ServeHTTP(rw, r)
+				return
 			}
 
 			var (
