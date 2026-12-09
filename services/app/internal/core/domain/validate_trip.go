@@ -7,7 +7,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
-// timeNow is a function that returns the current time, can be overridden in tests
+// timeNow is a function that returns the current time, can be overridden in tests.
 var timeNow = func() time.Time { return time.Now().UTC() }
 
 func validateTripStartDate(startDate time.Time) error {
