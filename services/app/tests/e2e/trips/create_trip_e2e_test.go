@@ -60,6 +60,36 @@ func TestTripsTransportHTTP_CreateTrip_E2E_BadRequest_InvalidOwnerID(t *testing.
 	require.Contains(t, errResponse.Error, core_errors.ErrBadRequest.Error())
 }
 
+func TestTripsTransportHTTP_CreateTrip_E2E_BadRequest_MultiDayDates(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	user := createTestUser(t, ctx)
+
+	body := newTripRequestBody(user.ID, "Multi-day E2E trip")
+	startDate := time.Now().Add(72 * time.Hour).UTC()
+	body.StartDate = startDate.Format(time.DateOnly)
+	body.EndDate = startDate.AddDate(0, 0, 1).Format(time.DateOnly)
+
+	req, err := http.NewRequestWithContext(
+		ctx,
+		http.MethodPost,
+		fmt.Sprintf("%s/trips/%d", baseURL, user.ID),
+		marshalJSON(t, body),
+	)
+	require.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+
+	response, err := newHTTPClient().Do(req)
+	require.NoError(t, err)
+	defer response.Body.Close()
+
+	require.Equal(t, http.StatusBadRequest, response.StatusCode)
+
+	errResponse := decodeErrorResponse(t, response)
+	require.Contains(t, errResponse.Error, core_errors.ErrInvalidTripEndDate.Error())
+}
+
 func TestTripsTransportHTTP_CreateTrip_E2E_BadRequest_InvalidJSON(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
