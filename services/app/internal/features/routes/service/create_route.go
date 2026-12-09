@@ -38,7 +38,7 @@ func (s *RoutesService) CreateRoute(
 	if generatedRoute == nil {
 		return nil, fmt.Errorf("generate route for trip %d: %w", tripID, errRouteGeneratorNoRoute)
 	}
-	
+
 	days := len(generatedRoute.Days)
 	if days != 1 {
 		return nil, fmt.Errorf("generate route for trip %d: expected exactly 1 day, got %d: %w", tripID, days, errRouteGeneratorDays)
