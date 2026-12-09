@@ -66,16 +66,22 @@ func NewLogger(config Config) (*Logger, error) {
 		return nil, fmt.Errorf("parse log level %q: %w", config.Level, err)
 	}
 
-	if err := os.MkdirAll(config.Folder, 0o750); err != nil {
+	folder, err := filepath.Abs(config.Folder)
+	if err != nil {
+		return nil, fmt.Errorf("resolve log folder: %w", err)
+	}
+	if err = os.MkdirAll(folder, 0o750); err != nil {
 		return nil, fmt.Errorf("create log folder %q: %w", config.Folder, err)
 	}
 
 	timeStamp := time.Now().UTC().Format("2006-01-02T15-04-05.000000")
-	logFilePath := filepath.Join(
-		config.Folder,
-		fmt.Sprintf("%s.log", timeStamp),
-	)
-	file, err := os.OpenFile(
+	logFilePath := fmt.Sprintf("%s.log", timeStamp)
+
+	root, err := os.OpenRoot(folder)
+	if err != nil {
+		return nil, fmt.Errorf("open log folder %q: %w", folder, err)
+	}
+	file, err := root.OpenFile(
 		logFilePath,
 		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
 		0o600,

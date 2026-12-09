@@ -66,7 +66,7 @@ func NewLogger(config Config) (*Logger, error) {
 		return nil, fmt.Errorf("parse log level %q: %w", config.Level, err)
 	}
 
-	if err := os.MkdirAll(config.Folder, 0o755); err != nil {
+	if err := os.MkdirAll(config.Folder, 0o750); err != nil {
 		return nil, fmt.Errorf("create log folder %q: %w", config.Folder, err)
 	}
 
@@ -78,7 +78,7 @@ func NewLogger(config Config) (*Logger, error) {
 	file, err := os.OpenFile(
 		logFilePath,
 		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
-		0o644,
+		0o600,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("create log file %q: %w", logFilePath, err)
