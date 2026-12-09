@@ -26,13 +26,13 @@ func MapErrors(err error) error {
 		switch pgErr.Code {
 		case pgerrcode.ForeignKeyViolation:
 			return fmt.Errorf(
-				"%v: %w",
+				"%w: %w",
 				err,
 				core_postgres_pool_errors.ErrViolatedForeignKey,
 			)
 		case pgerrcode.UniqueViolation:
 			return fmt.Errorf(
-				"%v: %w",
+				"%w: %w",
 				err,
 				core_errors.ErrConflict,
 			)
@@ -40,7 +40,7 @@ func MapErrors(err error) error {
 	}
 
 	return fmt.Errorf(
-		"%v: %w",
+		"%w: %w",
 		err,
 		core_postgres_pool_errors.ErrUnknown,
 	)
