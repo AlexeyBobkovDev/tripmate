@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 	core_postgres_pool "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool"
@@ -129,11 +131,12 @@ func getTrip(
 			scannedStartTime, scannedEndTime time.Time
 		)
 
+		var duration int
 		err = rows.Scan(
 			&scannedMealRequirement.Type,
 			&scannedStartTime,
 			&scannedEndTime,
-			&scannedMealRequirement.Duration,
+			&duration,
 			&scannedMealRequirement.Budget.AmountMinorUnits,
 			&scannedMealRequirement.Budget.Currency,
 		)
@@ -145,11 +148,11 @@ func getTrip(
 			Start: domain.LocalTime(scannedStartTime.Format("15:04")),
 			End:   domain.LocalTime(scannedEndTime.Format("15:04")),
 		}
-		scannedMealRequirement.Duration *= time.Minute
+		scannedMealRequirement.Duration = time.Duration(duration) * time.Minute
 
 		tripResponse.MealRequirements = append(tripResponse.MealRequirements, scannedMealRequirement)
 	}
-	if err := rows.Err(); err != nil {
+	if err := rows.Err(); err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return nil, fmt.Errorf("failed to scan rows: %w", err)
 	}
 

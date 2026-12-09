@@ -152,6 +152,7 @@ func (r *TripsRepository) CreateTrip(
 			return nil, core_errors.ErrInvalidTripEndTime
 		}
 
+		var duration int
 		err = tx.QueryRow(
 			ctx,
 			createTripMealRequirementsQuery,
@@ -166,7 +167,7 @@ func (r *TripsRepository) CreateTrip(
 			&scannedMealRequirement.Type,
 			&scannedStartTime,
 			&scannedEndTime,
-			&scannedMealRequirement.Duration,
+			&duration,
 			&scannedMealRequirement.Budget.AmountMinorUnits,
 			&scannedMealRequirement.Budget.Currency,
 		)
@@ -178,7 +179,7 @@ func (r *TripsRepository) CreateTrip(
 			Start: domain.LocalTime(scannedStartTime.Format("15:04")),
 			End:   domain.LocalTime(scannedEndTime.Format("15:04")),
 		}
-		scannedMealRequirement.Duration *= time.Minute
+		scannedMealRequirement.Duration = time.Duration(duration) * time.Minute
 
 		tripResponse.MealRequirements = append(tripResponse.MealRequirements, scannedMealRequirement)
 	}
