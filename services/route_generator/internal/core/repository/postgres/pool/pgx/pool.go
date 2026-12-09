@@ -94,6 +94,23 @@ func NewPool(ctx context.Context, cfg any, opts ...Option) (*Pool, error) {
 	poolCfg.MaxConnIdleTime = 10 * time.Minute
 	poolCfg.MaxConnLifetime = time.Hour
 
+	poolCfg.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
+		dataTypes, err := conn.LoadTypes(
+			ctx,
+			[]string{
+				"route_generator.place_category",
+				"route_generator._place_category",
+				"route_generator.place_interest",
+				"route_generator._place_interest",
+			},
+		)
+		if err != nil {
+			return fmt.Errorf("load PostgreSQL enum types: %w", err)
+		}
+		conn.TypeMap().RegisterTypes(dataTypes)
+		return nil
+	}
+
 	pool, err := pgxpool.NewWithConfig(ctx, poolCfg)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create new postgres pool with the given config: %w", err)
