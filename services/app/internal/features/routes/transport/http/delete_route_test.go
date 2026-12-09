@@ -14,6 +14,8 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
 
+var errServiceErrorDeleteRoute = errors.New("service error")
+
 func TestRoutesTransportHTTP_DeleteRoute_InvalidIDs(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -120,7 +122,7 @@ func TestRoutesTransportHTTP_DeleteRoute_ServiceError(t *testing.T) {
 	mockRoutesService.
 		EXPECT().
 		DeleteRoute(gomock.Any(), 1, 1).
-		Return(errors.New("service error"))
+		Return(errServiceErrorDeleteRoute)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodDelete, "/routes/1/1", nil)
 	req.SetPathValue("tripID", "1")

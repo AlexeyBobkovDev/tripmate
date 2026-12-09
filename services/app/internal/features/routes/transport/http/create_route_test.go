@@ -89,7 +89,7 @@ func TestRoutesTransportHTTP_CreateRoute_ServiceError(t *testing.T) {
 
 	var returnedServiceError core_http_response.ErrorResponse
 	if err := json.NewDecoder(rec.Body).Decode(&returnedServiceError); err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 
 	assert.Equal(t, "failed to create route", returnedServiceError.Message)

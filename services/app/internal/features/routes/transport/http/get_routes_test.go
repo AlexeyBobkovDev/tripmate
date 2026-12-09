@@ -16,6 +16,8 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
 
+var errServiceErrorGetRoutes = errors.New("service error")
+
 func TestRoutesTransportHTTP_GetRoutes_InvalidTripID(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -111,7 +113,7 @@ func TestRoutesTransportHTTP_GetRoutes_ServiceError(t *testing.T) {
 			gomock.Any(),
 			1,
 		).
-		Return(nil, errors.New("service error"))
+		Return(nil, errServiceErrorGetRoutes)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/routes/1", nil)
 	req.SetPathValue("tripID", "1")
