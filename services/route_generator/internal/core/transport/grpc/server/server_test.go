@@ -30,7 +30,9 @@ func newTestLogger(t *testing.T) *core_logger.Logger {
 func freeAddr(t *testing.T) string {
 	t.Helper()
 
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	var listenConfig net.ListenConfig
+
+	listener, err := listenConfig.Listen(t.Context(), "tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 	addr := listener.Addr().String()
 	require.NoError(t, listener.Close())
@@ -122,7 +124,7 @@ func TestGRPCServer_Run(t *testing.T) {
 		require.ErrorContains(t, err, "grpc server stopped unexpectedly")
 	})
 
-	t.Run("serves until the context is cancelled", func(t *testing.T) {
+	t.Run("serves until the context is canceled", func(t *testing.T) {
 		logger := newTestLogger(t)
 		addr := freeAddr(t)
 		server := NewGRPCServer(Config{Addr: addr}, logger)

@@ -7,9 +7,9 @@ import (
 
 func TestCalculateAge(t *testing.T) {
 	tests := []struct {
-		name      string
 		birthDate time.Time
 		now       time.Time
+		name      string
 		want      int
 	}{
 		{
@@ -113,8 +113,8 @@ func TestCalculateCurrentAge(t *testing.T) {
 	now := time.Now()
 
 	tests := []struct {
-		name      string
 		birthDate time.Time
+		name      string
 	}{
 		{
 			name:      "adult",

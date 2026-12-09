@@ -10,9 +10,9 @@ import (
 
 func TestValidateMealType(t *testing.T) {
 	tests := []struct {
+		wantErr  error
 		name     string
 		mealType MealType
-		wantErr  error
 	}{
 		{name: "breakfast", mealType: MealBreakfast},
 		{name: "lunch", mealType: MealLunch},

@@ -131,7 +131,7 @@ func TestConvertTripDTOToDomain(t *testing.T) {
 	require.NotNil(t, trip.DailySchedule)
 	assert.Equal(t, domain.LocalTime("09:00"), trip.DailySchedule.StartTime)
 	assert.Equal(t, domain.LocalTime("18:00"), trip.DailySchedule.EndTime)
-	require.Len(t, trip.MealRequirements, 0)
+	require.Empty(t, trip.MealRequirements)
 	require.NotNil(t, trip.Budget)
 	assert.Equal(t, int64(1500000), trip.Budget.AmountMinorUnits)
 	assert.Equal(t, "RUB", trip.Budget.Currency)

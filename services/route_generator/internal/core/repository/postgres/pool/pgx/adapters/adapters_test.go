@@ -87,13 +87,12 @@ func TestPgxRowScan(t *testing.T) {
 
 type fakeRows struct {
 	pgx.Rows
-
 	scanErr     error
 	err         error
+	commandTag  pgconn.CommandTag
 	nextResults []bool
 	nextCalls   int
 	closed      bool
-	commandTag  pgconn.CommandTag
 }
 
 func (r *fakeRows) Scan(dest ...any) error { return r.scanErr }
@@ -160,14 +159,13 @@ func TestPgxRows(t *testing.T) {
 
 type fakeTx struct {
 	pgx.Tx
-
 	commitErr   error
 	rollbackErr error
-	execTag     pgconn.CommandTag
 	execErr     error
 	queryRows   pgx.Rows
 	queryErr    error
 	queryRow    pgx.Row
+	execTag     pgconn.CommandTag
 }
 
 func (tx *fakeTx) Commit(ctx context.Context) error   { return tx.commitErr }

@@ -11,9 +11,9 @@ import (
 
 func TestValidateID(t *testing.T) {
 	tests := []struct {
+		want error
 		name string
 		id   int
-		want error
 	}{
 		{name: "minimum invalid", id: 0, want: core_errors.ErrInvalidID},
 		{name: "negative", id: -1, want: core_errors.ErrInvalidID},

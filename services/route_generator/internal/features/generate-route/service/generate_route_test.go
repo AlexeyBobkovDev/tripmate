@@ -27,10 +27,8 @@ func fullWeekSchedule() []generate_route_dto.Schedule {
 	for weekDay := 1; weekDay <= 7; weekDay++ {
 		schedule = append(schedule, generate_route_dto.Schedule{
 			WeekDayNumber: weekDay,
-			OpeningHours: domain.OpeningHours{
-				OpensAt:  new(9),
-				ClosesAt: new(18),
-			},
+			OpensAt:       new(9),
+			ClosesAt:      new(18),
 		})
 	}
 	return schedule
@@ -93,9 +91,9 @@ func newValidTrip() *domain.Trip {
 
 func TestGenerateRouteService_GenerateRoute(t *testing.T) {
 	tests := []struct {
-		name     string
-		trip     *domain.Trip
 		wantErr  error
+		trip     *domain.Trip
+		name     string
 		wantCode codes.Code
 	}{
 		{
@@ -360,7 +358,7 @@ func TestGenerateRouteService_RepositoryError(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, route)
 	require.Equal(t, codes.Internal, status.Code(err))
-	assert.ErrorContains(t, err, "find candidate places")
+	require.ErrorContains(t, err, "find candidate places")
 	assert.ErrorContains(t, err, repositoryErr.Error())
 }
 
@@ -464,12 +462,12 @@ func TestGenerateRouteService_PassesContextToRepository(t *testing.T) {
 
 	type contextKey string
 
-	var capturedCtx context.Context
+	capturedCtx := make(chan context.Context, 1)
 	repository := mocks.NewMockGenerateRouteRepository(ctrl)
 	repository.EXPECT().
 		FindCandidates(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(ctx context.Context, criteria generate_route_service.FindCandidatesCriteria) ([]generate_route_dto.PlaceRecord, error) {
-			capturedCtx = ctx
+			capturedCtx <- ctx
 			return defaultCandidates(), nil
 		})
 
@@ -479,8 +477,10 @@ func TestGenerateRouteService_PassesContextToRepository(t *testing.T) {
 	_, err := service.GenerateRoute(ctx, newValidTrip())
 	require.NoError(t, err)
 
-	require.Same(t, ctx, capturedCtx)
-	require.Equal(t, "value", capturedCtx.Value(contextKey("request")))
+	receivedCtx := <-capturedCtx
+
+	require.Same(t, ctx, receivedCtx)
+	require.Equal(t, "value", receivedCtx.Value(contextKey("request")))
 }
 
 func TestGenerateRouteService_GeneratedRouteUsesTripStartDate(t *testing.T) {
@@ -603,7 +603,7 @@ func TestGenerateRouteService_UnknownOpeningHoursStatus_DoesNotAbort_Bug10(t *te
 	assert.Empty(t, route.Days[0].Stops[0].WorkingHours)
 }
 
-// BUG: unrestricted opening-hours status should be accepted
+// BUG: unrestricted opening-hours status should be accepted.
 func TestGenerateRouteService_UnrestrictedOpeningHoursStatus_DoesNotAbort(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -636,7 +636,7 @@ func TestGenerateRouteService_UnrestrictedOpeningHoursStatus_DoesNotAbort(t *tes
 	assert.Empty(t, route.Days[0].Stops[0].WorkingHours)
 }
 
-// BUG: invalid opening-hours status should be rejected
+// BUG: invalid opening-hours status should be rejected.
 func TestGenerateRouteService_InvalidOpeningHoursStatus_Aborts(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -668,7 +668,7 @@ func TestGenerateRouteService_InvalidOpeningHoursStatus_Aborts(t *testing.T) {
 	assert.ErrorContains(t, err, "unsupported opening hours status")
 }
 
-// BUG: multi-day trips are not supported - validation requires startDate == endDate
+// BUG: multi-day trips are not supported - validation requires startDate == endDate.
 func TestGenerateRouteService_MultiDayTrip_OnlyCreatesSingleDay(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -693,7 +693,7 @@ func TestGenerateRouteService_MultiDayTrip_OnlyCreatesSingleDay(t *testing.T) {
 	// This test documents the single-day limitation
 }
 
-// BUG: context cancellation is not respected during generation
+// BUG: context cancellation is not respected during generation.
 func TestGenerateRouteService_ContextCancellation(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -704,7 +704,7 @@ func TestGenerateRouteService_ContextCancellation(t *testing.T) {
 
 	service := generate_route_service.NewGenerateRouteService(repository)
 
-	// Create a context that's already cancelled
+	// Create a context that's already canceled
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 
@@ -714,7 +714,7 @@ func TestGenerateRouteService_ContextCancellation(t *testing.T) {
 	require.NotNil(t, route)
 }
 
-// BUG: route validation is commented out - invalid routes can be returned
+// BUG: route validation is commented out - invalid routes can be returned.
 func TestGenerateRouteService_RouteValidationNotCalled(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -748,7 +748,7 @@ func TestGenerateRouteService_RouteValidationNotCalled(t *testing.T) {
 	assert.Nil(t, route)
 }
 
-// BUG: daily schedule is not used for stop time generation
+// BUG: daily schedule is not used for stop time generation.
 func TestGenerateRouteService_DailyScheduleIgnored(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -772,7 +772,7 @@ func TestGenerateRouteService_DailyScheduleIgnored(t *testing.T) {
 	assert.NotEqual(t, trip.StartDate.Year(), stop.ArrivalTime.Year())
 }
 
-// BUG: meal requirements are not considered in route generation
+// BUG: meal requirements are not considered in route generation.
 func TestGenerateRouteService_MealRequirementsIgnored(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -797,7 +797,7 @@ func TestGenerateRouteService_MealRequirementsIgnored(t *testing.T) {
 	require.Len(t, route.Days[0].Stops, 2) // Only the original places
 }
 
-// BUG: budget is not considered in route generation
+// BUG: budget is not considered in route generation.
 func TestGenerateRouteService_BudgetIgnored(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -816,7 +816,7 @@ func TestGenerateRouteService_BudgetIgnored(t *testing.T) {
 	// Budget is completely ignored - route is generated regardless
 }
 
-// BUG: travel mode from trip is not used - always walking
+// BUG: travel mode from trip is not used - always walking.
 func TestGenerateRouteService_TravelModeHardcodedToWalking(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -838,7 +838,7 @@ func TestGenerateRouteService_TravelModeHardcodedToWalking(t *testing.T) {
 	assert.Equal(t, domain.TravelModeWalking, leg.TravelMode) // Always walking, not configurable
 }
 
-// BUG: coordinates are not used for distance/duration calculation
+// BUG: coordinates are not used for distance/duration calculation.
 func TestGenerateRouteService_CoordinatesNotUsedForRouting(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -891,7 +891,7 @@ func TestGenerateRouteService_CoordinatesNotUsedForRouting(t *testing.T) {
 }
 
 // BUG: time zone is not used for time calculations
-// Note: Only "Europe/Moscow" is supported by current validation
+// Note: Only "Europe/Moscow" is supported by current validation.
 func TestGenerateRouteService_TimeZoneIgnored(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -915,7 +915,7 @@ func TestGenerateRouteService_TimeZoneIgnored(t *testing.T) {
 	assert.NotEqual(t, trip.TimeZone, stop.ArrivalTime.Location().String())
 }
 
-// BUG: the planning area is not passed to the repository - hardcoded city
+// BUG: the planning area is not passed to the repository - hardcoded city.
 func TestGenerateRouteService_PlanningAreaNotUsed(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -940,7 +940,7 @@ func TestGenerateRouteService_PlanningAreaNotUsed(t *testing.T) {
 	assert.NotEqual(t, trip.PlanningArea, capturedCriteria.CityName)
 }
 
-// BUG: start coordinates are not used to find nearby places
+// BUG: start coordinates are not used to find nearby places.
 func TestGenerateRouteService_StartCoordinatesNotUsed(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -965,7 +965,7 @@ func TestGenerateRouteService_StartCoordinatesNotUsed(t *testing.T) {
 	assert.Equal(t, "Nizhny Novgorod", capturedCriteria.CityName)
 }
 
-// BUG: place categories and interests are not used for filtering/matching
+// BUG: place categories and interests are not used for filtering/matching.
 func TestGenerateRouteService_PlaceCategoriesInterestsNotUsed(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -1003,7 +1003,7 @@ func TestGenerateRouteService_PlaceCategoriesInterestsNotUsed(t *testing.T) {
 	require.Len(t, route.Days[0].Stops, 1)
 }
 
-// BUG: exceptions in opening hours are not handled correctly
+// BUG: exceptions in opening hours are not handled correctly.
 func TestGenerateRouteService_OpeningHoursExceptions(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -1025,7 +1025,7 @@ func TestGenerateRouteService_OpeningHoursExceptions(t *testing.T) {
 				OpeningHoursStatus:   domain.OpeningHoursStatusKnown,
 				Schedule:             fullWeekSchedule(),
 				Exceptions: []generate_route_dto.Exception{
-					{ExceptionDate: exceptionDate, OpeningHours: domain.OpeningHours{IsClosed: true}},
+					{ExceptionDate: exceptionDate, IsClosed: true},
 				},
 			},
 		}, nil)
@@ -1047,7 +1047,7 @@ func TestGenerateRouteService_OpeningHoursExceptions(t *testing.T) {
 	assert.True(t, stop.WorkingHours[0].IsClosed)
 }
 
-// BUG: multiple places with same ID cause duplicate stops - position is correctly assigned based on index
+// BUG: multiple places with same ID cause duplicate stops - position is correctly assigned based on index.
 func TestGenerateRouteService_DuplicatePlaceIDs(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -1101,7 +1101,7 @@ func TestGenerateRouteService_DuplicatePlaceIDs(t *testing.T) {
 	assert.Equal(t, 1, route.Days[0].Stops[1].PlaceID)
 }
 
-// BUG: place status "closed" places are included in route
+// BUG: place status "closed" places are included in route.
 func TestGenerateRouteService_ClosedPlacesIncluded(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -1137,7 +1137,7 @@ func TestGenerateRouteService_ClosedPlacesIncluded(t *testing.T) {
 	assert.Equal(t, "Closed Museum", stop.Name)
 }
 
-// BUG: no validation of route before returning
+// BUG: no validation of route before returning.
 func TestGenerateRouteService_RouteNotValidated(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -1172,7 +1172,7 @@ func TestGenerateRouteService_RouteNotValidated(t *testing.T) {
 	require.Error(t, err) // This documents the bug
 }
 
-// BUG: empty place description is not handled
+// BUG: empty place description is not handled.
 func TestGenerateRouteService_EmptyPlaceDescription(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -1204,10 +1204,10 @@ func TestGenerateRouteService_EmptyPlaceDescription(t *testing.T) {
 	require.Len(t, route.Days[0].Stops, 1)
 
 	stop := route.Days[0].Stops[0]
-	assert.Equal(t, "", stop.Description) // Empty description accepted
+	assert.Empty(t, stop.Description) // Empty description accepted
 }
 
-// BUG: place type not validated
+// BUG: place type not validated.
 func TestGenerateRouteService_InvalidPlaceType(t *testing.T) {
 	ctrl := gomock.NewController(t)
 

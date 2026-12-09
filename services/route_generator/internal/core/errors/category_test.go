@@ -19,7 +19,8 @@ func TestNewError(t *testing.T) {
 		t.Fatal("errors.Is() = false, want true")
 	}
 
-	codedErr, ok := err.(*CodedError)
+	codedErr := &CodedError{}
+	ok := errors.As(err, &codedErr)
 	if !ok {
 		t.Fatal("error is not *CodedError")
 	}

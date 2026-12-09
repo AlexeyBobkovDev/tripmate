@@ -73,9 +73,9 @@ func validStop(futureDate time.Time) RouteStop {
 
 func TestRoute_Validate(t *testing.T) {
 	tests := []struct {
-		name    string
-		mutate  func(*Route)
 		wantErr error
+		mutate  func(*Route)
+		name    string
 	}{
 		{name: "valid route"},
 		{name: "unsupported status", mutate: func(r *Route) { r.Status = "planned" }, wantErr: core_errors.ErrUnsupportedRouteStatus},

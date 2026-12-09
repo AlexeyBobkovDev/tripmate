@@ -11,9 +11,9 @@ import (
 
 func TestCoordinates_Validate(t *testing.T) {
 	tests := []struct {
+		wantErr  error
 		name     string
 		location Coordinates
-		wantErr  error
 	}{
 		{
 			name: "valid location",

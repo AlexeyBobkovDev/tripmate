@@ -18,9 +18,9 @@ func TestRouteCreateValidate(t *testing.T) {
 	}
 
 	tests := []struct {
-		name    string
-		mutate  func(*RouteCreate)
 		wantErr error
+		mutate  func(*RouteCreate)
+		name    string
 	}{
 		{name: "valid route create", mutate: func(r *RouteCreate) {}, wantErr: nil},
 		{name: "valid edited route create", mutate: func(r *RouteCreate) { r.Status = RouteStatusEdited }, wantErr: nil},

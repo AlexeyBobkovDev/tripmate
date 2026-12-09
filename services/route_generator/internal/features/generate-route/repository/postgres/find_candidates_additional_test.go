@@ -154,7 +154,7 @@ func TestFindCandidates_PlacesQueryError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, queryErr)
-	assert.ErrorContains(t, err, "query candidate places")
+	require.ErrorContains(t, err, "query candidate places")
 	assert.Nil(t, places)
 }
 
@@ -175,7 +175,7 @@ func TestFindCandidates_PlacesScanError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, scanErr)
-	assert.ErrorContains(t, err, "scan candidate place")
+	require.ErrorContains(t, err, "scan candidate place")
 	assert.Nil(t, places)
 }
 
@@ -196,7 +196,7 @@ func TestFindCandidates_PlacesRowsError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, rowsErr)
-	assert.ErrorContains(t, err, "iterate candidate places")
+	require.ErrorContains(t, err, "iterate candidate places")
 	assert.Nil(t, places)
 }
 
@@ -221,7 +221,7 @@ func TestFindCandidates_PlacesRowsErrNoRowsIsIgnored(t *testing.T) {
 
 // placeRowExpectation prepares a single place so that the opening-hours
 // queries are reached.
-func placeRowExpectation(t *testing.T, mockPool *mocks.MockPool) *mocks.MockRows {
+func placeRowExpectation(t *testing.T, mockPool *mocks.MockPool) {
 	t.Helper()
 
 	ctrl := gomock.NewController(t)
@@ -238,7 +238,6 @@ func placeRowExpectation(t *testing.T, mockPool *mocks.MockPool) *mocks.MockRows
 		*args[14].(*domain.OpeningHoursStatus) = domain.OpeningHoursStatusKnown
 		return nil
 	})
-	return mockPlaceRows
 }
 
 func TestFindCandidates_OpeningHoursQueryError(t *testing.T) {
@@ -247,7 +246,7 @@ func TestFindCandidates_OpeningHoursQueryError(t *testing.T) {
 	repository := NewGenerateRouteRepository(mockPool)
 	queryErr := errors.New("opening hours query failed")
 
-	_ = placeRowExpectation(t, mockPool)
+	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
 		Query(gomock.Any(), queryGetOpeningHours, 1).
 		Return(nil, queryErr)
@@ -255,7 +254,7 @@ func TestFindCandidates_OpeningHoursQueryError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, queryErr)
-	assert.ErrorContains(t, err, "get opening hours for place")
+	require.ErrorContains(t, err, "get opening hours for place")
 	assert.Nil(t, places)
 }
 
@@ -266,7 +265,7 @@ func TestFindCandidates_OpeningHoursScanError(t *testing.T) {
 	repository := NewGenerateRouteRepository(mockPool)
 	scanErr := errors.New("opening hours scan failed")
 
-	_ = placeRowExpectation(t, mockPool)
+	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
 		Query(gomock.Any(), queryGetOpeningHours, 1).
 		Return(mockScheduleRows, nil)
@@ -277,7 +276,7 @@ func TestFindCandidates_OpeningHoursScanError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, scanErr)
-	assert.ErrorContains(t, err, "scan opening hours")
+	require.ErrorContains(t, err, "scan opening hours")
 	assert.Nil(t, places)
 }
 
@@ -288,7 +287,7 @@ func TestFindCandidates_OpeningHoursRowsError(t *testing.T) {
 	repository := NewGenerateRouteRepository(mockPool)
 	rowsErr := errors.New("opening hours rows failed")
 
-	_ = placeRowExpectation(t, mockPool)
+	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
 		Query(gomock.Any(), queryGetOpeningHours, 1).
 		Return(mockScheduleRows, nil)
@@ -299,7 +298,7 @@ func TestFindCandidates_OpeningHoursRowsError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, rowsErr)
-	assert.ErrorContains(t, err, "iterate opening hours")
+	require.ErrorContains(t, err, "iterate opening hours")
 	assert.Nil(t, places)
 }
 
@@ -310,7 +309,7 @@ func TestFindCandidates_ExceptionsQueryError(t *testing.T) {
 	repository := NewGenerateRouteRepository(mockPool)
 	queryErr := errors.New("exceptions query failed")
 
-	_ = placeRowExpectation(t, mockPool)
+	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
 		Query(gomock.Any(), queryGetOpeningHours, 1).
 		Return(mockScheduleRows, nil)
@@ -324,7 +323,7 @@ func TestFindCandidates_ExceptionsQueryError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, queryErr)
-	assert.ErrorContains(t, err, "get opening hours exceptions for place")
+	require.ErrorContains(t, err, "get opening hours exceptions for place")
 	assert.Nil(t, places)
 }
 
@@ -336,7 +335,7 @@ func TestFindCandidates_ExceptionsScanError(t *testing.T) {
 	repository := NewGenerateRouteRepository(mockPool)
 	scanErr := errors.New("exception scan failed")
 
-	_ = placeRowExpectation(t, mockPool)
+	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
 		Query(gomock.Any(), queryGetOpeningHours, 1).
 		Return(mockScheduleRows, nil)
@@ -353,7 +352,7 @@ func TestFindCandidates_ExceptionsScanError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, scanErr)
-	assert.ErrorContains(t, err, "scan opening hours exception")
+	require.ErrorContains(t, err, "scan opening hours exception")
 	assert.Nil(t, places)
 }
 
@@ -365,7 +364,7 @@ func TestFindCandidates_ExceptionsRowsError(t *testing.T) {
 	repository := NewGenerateRouteRepository(mockPool)
 	rowsErr := errors.New("exception rows failed")
 
-	_ = placeRowExpectation(t, mockPool)
+	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
 		Query(gomock.Any(), queryGetOpeningHours, 1).
 		Return(mockScheduleRows, nil)
@@ -382,7 +381,7 @@ func TestFindCandidates_ExceptionsRowsError(t *testing.T) {
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
 
 	require.ErrorIs(t, err, rowsErr)
-	assert.ErrorContains(t, err, "iterate opening hours exceptions")
+	require.ErrorContains(t, err, "iterate opening hours exceptions")
 	assert.Nil(t, places)
 }
 
@@ -393,7 +392,7 @@ func TestFindCandidates_OpeningHoursRowsErrNoRowsIsIgnored(t *testing.T) {
 	mockExceptionRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)
 
-	_ = placeRowExpectation(t, mockPool)
+	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
 		Query(gomock.Any(), queryGetOpeningHours, 1).
 		Return(mockScheduleRows, nil)

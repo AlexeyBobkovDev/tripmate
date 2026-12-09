@@ -37,12 +37,12 @@ func TestConvertStopFromDomainToDTO_AllFields(t *testing.T) {
 		OpeningHoursStatus:   domain.OpeningHoursStatusUnrestricted,
 		WorkingHours: []domain.WorkingHours{
 			{
-				Date:         date,
-				OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(18)},
+				Date:    date,
+				OpensAt: new(9), ClosesAt: new(18),
 			},
 			{
-				Date:         date.AddDate(0, 0, 1),
-				OpeningHours: domain.OpeningHours{IsClosed: true},
+				Date:     date.AddDate(0, 0, 1),
+				IsClosed: true,
 			},
 		},
 		Coordinates:   domain.Coordinates{Latitude: 56.1, Longitude: 44.2},
@@ -155,8 +155,8 @@ func TestWorkingHoursDomainToDTO_PreservesClosedEntries(t *testing.T) {
 
 	converted := workingHoursDomainToDTO([]domain.WorkingHours{
 		{
-			Date:         date,
-			OpeningHours: domain.OpeningHours{IsClosed: true},
+			Date:     date,
+			IsClosed: true,
 		},
 	})
 

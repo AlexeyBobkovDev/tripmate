@@ -13,20 +13,18 @@ import (
 	generate_route_dto "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/dto"
 )
 
-func scheduleForWeekDay(weekDay int, opensAt, closesAt int) generate_route_dto.Schedule {
+func scheduleForWeekDay(weekDay, opensAt, closesAt int) generate_route_dto.Schedule {
 	return generate_route_dto.Schedule{
 		WeekDayNumber: weekDay,
-		OpeningHours: domain.OpeningHours{
-			OpensAt:  new(opensAt),
-			ClosesAt: new(closesAt),
-		},
+		OpensAt:       new(opensAt),
+		ClosesAt:      new(closesAt),
 	}
 }
 
 func TestDateToKey(t *testing.T) {
 	tests := []struct {
-		name string
 		date time.Time
+		name string
 		want int
 	}{
 		{
@@ -60,9 +58,9 @@ func TestDateToKey(t *testing.T) {
 
 func TestKeyToDate(t *testing.T) {
 	tests := []struct {
+		want time.Time
 		name string
 		key  int
-		want time.Time
 	}{
 		{
 			name: "monday",
@@ -136,8 +134,8 @@ func TestOrganizeWorkingHours(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(13)}},
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(14), ClosesAt: new(18)}},
+			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(9), ClosesAt: new(13)},
+			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(14), ClosesAt: new(18)},
 		}, workingHours)
 	})
 
@@ -156,9 +154,9 @@ func TestOrganizeWorkingHours(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(18)}},
-			{Date: time.Date(2030, time.May, 7, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(10), ClosesAt: new(19)}},
-			{Date: time.Date(2030, time.May, 8, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(11), ClosesAt: new(20)}},
+			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(9), ClosesAt: new(18)},
+			{Date: time.Date(2030, time.May, 7, 0, 0, 0, 0, time.UTC), OpensAt: new(10), ClosesAt: new(19)},
+			{Date: time.Date(2030, time.May, 8, 0, 0, 0, 0, time.UTC), OpensAt: new(11), ClosesAt: new(20)},
 		}, workingHours)
 	})
 
@@ -176,15 +174,15 @@ func TestOrganizeWorkingHours(t *testing.T) {
 			[]generate_route_dto.Exception{
 				{
 					ExceptionDate: exceptionDate,
-					OpeningHours:  domain.OpeningHours{OpensAt: new(12), ClosesAt: new(16)},
+					OpensAt:       new(12), ClosesAt: new(16),
 				},
 			},
 		)
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(12), ClosesAt: new(16)}},
-			{Date: time.Date(2030, time.May, 7, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(18)}},
+			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(12), ClosesAt: new(16)},
+			{Date: time.Date(2030, time.May, 7, 0, 0, 0, 0, time.UTC), OpensAt: new(9), ClosesAt: new(18)},
 		}, workingHours)
 	})
 
@@ -194,15 +192,15 @@ func TestOrganizeWorkingHours(t *testing.T) {
 			monday,
 			nil,
 			[]generate_route_dto.Exception{
-				{ExceptionDate: monday, OpeningHours: domain.OpeningHours{OpensAt: new(8), ClosesAt: new(12)}},
-				{ExceptionDate: monday.Add(3 * time.Hour), OpeningHours: domain.OpeningHours{OpensAt: new(13), ClosesAt: new(17)}},
+				{ExceptionDate: monday, OpensAt: new(8), ClosesAt: new(12)},
+				{ExceptionDate: monday.Add(3 * time.Hour), OpensAt: new(13), ClosesAt: new(17)},
 			},
 		)
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(8), ClosesAt: new(12)}},
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(13), ClosesAt: new(17)}},
+			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(8), ClosesAt: new(12)},
+			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(13), ClosesAt: new(17)},
 		}, workingHours)
 	})
 
@@ -212,7 +210,7 @@ func TestOrganizeWorkingHours(t *testing.T) {
 			monday,
 			[]generate_route_dto.Schedule{scheduleForWeekDay(1, 9, 18)},
 			[]generate_route_dto.Exception{
-				{ExceptionDate: monday, OpeningHours: domain.OpeningHours{IsClosed: true}},
+				{ExceptionDate: monday, IsClosed: true},
 			},
 		)
 
@@ -256,7 +254,7 @@ func TestOrganizeWorkingHours(t *testing.T) {
 			monday,
 			[]generate_route_dto.Schedule{{
 				WeekDayNumber: 1,
-				OpeningHours:  domain.OpeningHours{OpensAt: new(9)},
+				OpensAt:       new(9),
 			}},
 			nil,
 		)
@@ -289,9 +287,9 @@ func TestOrganizeWorkingHours_EdgeCases(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: friday, OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(18)}},
-			{Date: friday.AddDate(0, 0, 1), OpeningHours: domain.OpeningHours{OpensAt: new(10), ClosesAt: new(16)}},
-			{Date: sunday, OpeningHours: domain.OpeningHours{OpensAt: new(11), ClosesAt: new(15)}},
+			{Date: friday, OpensAt: new(9), ClosesAt: new(18)},
+			{Date: friday.AddDate(0, 0, 1), OpensAt: new(10), ClosesAt: new(16)},
+			{Date: sunday, OpensAt: new(11), ClosesAt: new(15)},
 		}, workingHours)
 	})
 
@@ -301,13 +299,13 @@ func TestOrganizeWorkingHours_EdgeCases(t *testing.T) {
 			monday,
 			[]generate_route_dto.Schedule{scheduleForWeekDay(1, 9, 18)},
 			[]generate_route_dto.Exception{
-				{ExceptionDate: monday.AddDate(0, 0, 1), OpeningHours: domain.OpeningHours{IsClosed: true}},
+				{ExceptionDate: monday.AddDate(0, 0, 1), IsClosed: true},
 			},
 		)
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(18)}},
+			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(9), ClosesAt: new(18)},
 		}, workingHours)
 	})
 
@@ -319,13 +317,13 @@ func TestOrganizeWorkingHours_EdgeCases(t *testing.T) {
 			tuesday,
 			nil,
 			[]generate_route_dto.Exception{
-				{ExceptionDate: tuesday, OpeningHours: domain.OpeningHours{OpensAt: new(12), ClosesAt: new(16)}},
+				{ExceptionDate: tuesday, OpensAt: new(12), ClosesAt: new(16)},
 			},
 		)
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: time.Date(2030, time.May, 7, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(12), ClosesAt: new(16)}},
+			{Date: time.Date(2030, time.May, 7, 0, 0, 0, 0, time.UTC), OpensAt: new(12), ClosesAt: new(16)},
 		}, workingHours)
 	})
 
@@ -342,8 +340,8 @@ func TestOrganizeWorkingHours_EdgeCases(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(12)}},
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(12)}},
+			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(9), ClosesAt: new(12)},
+			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(9), ClosesAt: new(12)},
 		}, workingHours)
 	})
 
@@ -361,7 +359,7 @@ func TestOrganizeWorkingHours_EdgeCases(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(18)}},
+			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(9), ClosesAt: new(18)},
 		}, workingHours)
 	})
 
@@ -371,7 +369,7 @@ func TestOrganizeWorkingHours_EdgeCases(t *testing.T) {
 			monday,
 			[]generate_route_dto.Schedule{scheduleForWeekDay(1, 9, 18)},
 			[]generate_route_dto.Exception{
-				{ExceptionDate: monday, OpeningHours: domain.OpeningHours{IsClosed: true}},
+				{ExceptionDate: monday, IsClosed: true},
 			},
 		)
 
@@ -391,15 +389,15 @@ func TestOrganizeWorkingHours_EdgeCases(t *testing.T) {
 			mondayMidnight,
 			nil,
 			[]generate_route_dto.Exception{
-				{ExceptionDate: mondayMidnight, OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(12)}},
-				{ExceptionDate: mondayMidnight, OpeningHours: domain.OpeningHours{OpensAt: new(14), ClosesAt: new(18)}},
+				{ExceptionDate: mondayMidnight, OpensAt: new(9), ClosesAt: new(12)},
+				{ExceptionDate: mondayMidnight, OpensAt: new(14), ClosesAt: new(18)},
 			},
 		)
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: mondayMidnight, OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(12)}},
-			{Date: mondayMidnight, OpeningHours: domain.OpeningHours{OpensAt: new(14), ClosesAt: new(18)}},
+			{Date: mondayMidnight, OpensAt: new(9), ClosesAt: new(12)},
+			{Date: mondayMidnight, OpensAt: new(14), ClosesAt: new(18)},
 		}, workingHours)
 	})
 
@@ -420,7 +418,7 @@ func TestOrganizeWorkingHours_EdgeCases(t *testing.T) {
 		for _, workingHour := range workingHours {
 			byDate[workingHour.Date] = workingHour
 		}
-		for offset := 0; offset < 7; offset++ {
+		for offset := range 7 {
 			date := mondayMidnight.AddDate(0, 0, offset)
 			workingHour, ok := byDate[date]
 			require.Truef(t, ok, "missing working hours for %s", date)

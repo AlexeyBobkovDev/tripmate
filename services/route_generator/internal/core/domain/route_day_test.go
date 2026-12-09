@@ -13,9 +13,9 @@ func TestRouteDay_Validate(t *testing.T) {
 	futureDate := time.Now().Add(24 * time.Hour)
 
 	tests := []struct {
-		name    string
-		mutate  func(*RouteDay)
 		wantErr error
+		mutate  func(*RouteDay)
+		name    string
 	}{
 		{name: "valid day"},
 		{name: "invalid day ID", mutate: func(d *RouteDay) { d.ID = 0 }, wantErr: core_errors.ErrInvalidID},

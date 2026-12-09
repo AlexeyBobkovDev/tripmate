@@ -30,9 +30,9 @@ func TestTravelMode_Constants(t *testing.T) {
 
 func TestTravelMode_Validation(t *testing.T) {
 	tests := []struct {
+		wantErr error
 		name    string
 		mode    TravelMode
-		wantErr error
 	}{
 		{
 			name: "valid mode - walking",
@@ -112,9 +112,9 @@ func TestTravelMode_Validation(t *testing.T) {
 }
 
 func TestTravelMode_Equality(t *testing.T) {
-	assert.True(t, TravelModeWalking == TravelMode("walking"), "Same mode should be equal")
-	assert.False(t, TravelModeWalking == TravelMode("cycling"), "Different modes should not be equal")
-	assert.False(t, TravelModeWalking == TravelMode("WALKING"), "Different case should not be equal")
+	assert.Equal(t, TravelModeWalking, TravelMode("walking"), "Same mode should be equal")
+	assert.NotEqual(t, TravelModeWalking, TravelMode("cycling"), "Different modes should not be equal")
+	assert.NotEqual(t, TravelModeWalking, TravelMode("WALKING"), "Different case should not be equal")
 }
 
 func TestTravelMode_Hashability(t *testing.T) {

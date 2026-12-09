@@ -32,9 +32,9 @@ func TestMealRequirement_Validate(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name    string
-		mutate  func(*MealRequirement)
 		wantErr error
+		mutate  func(*MealRequirement)
+		name    string
 	}{
 		{name: "valid breakfast"},
 		{
@@ -338,10 +338,10 @@ func TestTimeWindow_Validate(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
+		wantErr error
 		name    string
 		start   LocalTime
 		end     LocalTime
-		wantErr error
 	}{
 		{name: "typical window", start: "09:00", end: "18:00"},
 		{name: "same start and end", start: "12:00", end: "12:00"},

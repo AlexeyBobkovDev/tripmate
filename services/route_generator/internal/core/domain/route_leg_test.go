@@ -11,9 +11,9 @@ import (
 
 func TestRouteLeg_Validate(t *testing.T) {
 	tests := []struct {
-		name    string
-		mutate  func(*RouteLeg)
 		wantErr error
+		mutate  func(*RouteLeg)
+		name    string
 	}{
 		{name: "valid leg"},
 		{name: "invalid leg ID", mutate: func(l *RouteLeg) { l.ID = 0 }, wantErr: core_errors.ErrInvalidID},

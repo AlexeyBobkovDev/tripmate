@@ -13,9 +13,9 @@ func TestLocalTime_Validate(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
+		wantErr error
 		name    string
 		value   LocalTime
-		wantErr error
 	}{
 		{name: "midnight", value: "00:00"},
 		{name: "single digit midnight", value: "0:00"},
@@ -113,10 +113,10 @@ func TestLocalTime_MinutesSinceMidnight(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
+		wantErr error
 		name    string
 		value   LocalTime
 		want    int
-		wantErr error
 	}{
 		{name: "midnight", value: "00:00", want: 0},
 		{name: "single digit midnight", value: "0:00", want: 0},

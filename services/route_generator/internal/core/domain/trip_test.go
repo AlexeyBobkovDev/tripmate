@@ -27,9 +27,9 @@ func tripTestValidTrip() *Trip {
 
 func TestTrip_Validate(t *testing.T) {
 	tests := []struct {
-		name    string
-		mutate  func(*Trip)
 		wantErr error
+		mutate  func(*Trip)
+		name    string
 	}{
 		{name: "valid trip"},
 		{name: "start location omitted", mutate: func(trip *Trip) { trip.StartCoordinates = Coordinates{} }, wantErr: nil},

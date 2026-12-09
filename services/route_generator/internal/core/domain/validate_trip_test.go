@@ -12,9 +12,10 @@ import (
 func TestValidateTripDatesOrder(t *testing.T) {
 	base := time.Date(2030, time.January, 1, 10, 0, 0, 0, time.UTC)
 	tests := []struct {
-		name       string
-		start, end time.Time
-		want       error
+		start time.Time
+		end   time.Time
+		want  error
+		name  string
 	}{
 		{name: "valid start equals end", start: base.Add(time.Hour), end: base.Add(time.Hour)},
 		{name: "start before end is a multi-day trip and is rejected", start: base.Add(1 * time.Hour), end: base.Add(2 * time.Hour), want: core_errors.ErrInvalidTripEndDate},
@@ -58,7 +59,7 @@ func TestValidateTripPlanningArea(t *testing.T) {
 }
 
 func TestValidateCoordinates(t *testing.T) {
-	require.ErrorIs(t, validateCoordinates(Coordinates{}), nil)
+	require.NoError(t, validateCoordinates(Coordinates{}))
 	require.NoError(t, validateCoordinates(Coordinates{Latitude: 55.75, Longitude: 37.62}))
 	require.NoError(t, validateCoordinates(Coordinates{Latitude: 55.75, Longitude: 37.62}))
 	require.ErrorIs(t, validateCoordinates(Coordinates{Latitude: 91, Longitude: 37.62}), core_errors.ErrInvalidLatitude)
@@ -67,9 +68,9 @@ func TestValidateCoordinates(t *testing.T) {
 
 func TestValidateInterests(t *testing.T) {
 	tests := []struct {
+		want   error
 		name   string
 		values []Interest
-		want   error
 	}{
 		{name: "nil list"},
 		{name: "empty list", values: []Interest{}},
@@ -94,9 +95,9 @@ func TestValidateInterests(t *testing.T) {
 
 func TestValidateTimeZone(t *testing.T) {
 	tests := []struct {
+		want  error
 		name  string
 		value string
-		want  error
 	}{
 		{name: "supported Moscow", value: "Europe/Moscow"},
 		{name: "empty", value: "", want: core_errors.ErrInvalidTimeZone},

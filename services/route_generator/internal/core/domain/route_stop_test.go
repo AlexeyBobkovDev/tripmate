@@ -30,9 +30,9 @@ func TestRouteStop_Validate(t *testing.T) {
 	}
 
 	tests := []struct {
-		name    string
-		mutate  func(*RouteStop)
 		wantErr error
+		mutate  func(*RouteStop)
+		name    string
 	}{
 		{name: "valid stop"},
 

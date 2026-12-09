@@ -39,7 +39,7 @@ func TestMain_LogsAndExitsOnRunError(t *testing.T) {
 		return
 	}
 
-	cmd := exec.Command(os.Args[0], "-test.run=TestMain_LogsAndExitsOnRunError")
+	cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=TestMain_LogsAndExitsOnRunError")
 	cmd.Env = append(
 		os.Environ(),
 		"TRIPMATE_TEST_MAIN=1",

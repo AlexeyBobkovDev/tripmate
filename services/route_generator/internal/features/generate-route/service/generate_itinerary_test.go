@@ -19,8 +19,8 @@ func TestGenerateItinerary(t *testing.T) {
 	phone := "+7-900-000-00-00"
 	workingHours := []domain.WorkingHours{
 		{
-			Date:         time.Date(2030, time.May, 10, 0, 0, 0, 0, time.UTC),
-			OpeningHours: domain.OpeningHours{OpensAt: new(9), ClosesAt: new(18)},
+			Date:    time.Date(2030, time.May, 10, 0, 0, 0, 0, time.UTC),
+			OpensAt: new(9), ClosesAt: new(18),
 		},
 	}
 
@@ -282,7 +282,7 @@ func TestGenerateItinerary_PreservesPlaceOrderAndPositions(t *testing.T) {
 	}
 }
 
-// BUG: Empty string fields are not validated - stops with empty name/description/address should fail
+// BUG: Empty string fields are not validated - stops with empty name/description/address should fail.
 func TestGenerateItinerary_EmptyStopFields(t *testing.T) {
 	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
 
@@ -357,7 +357,7 @@ func TestGenerateItinerary_EmptyStopFields(t *testing.T) {
 	}
 }
 
-// BUG: Negative visit duration is not validated
+// BUG: Negative visit duration is not validated.
 func TestGenerateItinerary_NegativeVisitDuration(t *testing.T) {
 	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
 	place := domain.Place{
@@ -380,7 +380,7 @@ func TestGenerateItinerary_NegativeVisitDuration(t *testing.T) {
 	assert.Equal(t, -30, stop.VisitDurationMinutes) // Bug: negative duration accepted
 }
 
-// BUG: Invalid coordinates (NaN, infinity) are not validated
+// BUG: Invalid coordinates (NaN, infinity) are not validated.
 func TestGenerateItinerary_InvalidCoordinates(t *testing.T) {
 	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
 
@@ -431,7 +431,7 @@ func TestGenerateItinerary_InvalidCoordinates(t *testing.T) {
 	}
 }
 
-// BUG: Website URL and Phone are copied without validation
+// BUG: Website URL and Phone are copied without validation.
 func TestGenerateItinerary_UnvalidatedContactInfo(t *testing.T) {
 	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
 
@@ -463,7 +463,7 @@ func TestGenerateItinerary_UnvalidatedContactInfo(t *testing.T) {
 	assert.Equal(t, badPhone, *stop.Phone)
 }
 
-// BUG: Categories and Interests are copied without validation
+// BUG: Categories and Interests are copied without validation.
 func TestGenerateItinerary_UnvalidatedCategoriesInterests(t *testing.T) {
 	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
 
@@ -493,7 +493,7 @@ func TestGenerateItinerary_UnvalidatedCategoriesInterests(t *testing.T) {
 	assert.Equal(t, []domain.Interest{invalidInterest}, stop.Interests)
 }
 
-// BUG: OpeningHoursStatus is copied without validation
+// BUG: OpeningHoursStatus is copied without validation.
 func TestGenerateItinerary_UnvalidatedOpeningHoursStatus(t *testing.T) {
 	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
 
@@ -520,15 +520,15 @@ func TestGenerateItinerary_UnvalidatedOpeningHoursStatus(t *testing.T) {
 	assert.Equal(t, invalidStatus, stop.OpeningHoursStatus)
 }
 
-// BUG: WorkingHours are copied without validation
+// BUG: WorkingHours are copied without validation.
 func TestGenerateItinerary_UnvalidatedWorkingHours(t *testing.T) {
 	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
 
 	// Invalid: opens after closes
 	invalidHours := []domain.WorkingHours{
 		{
-			Date:         time.Date(2030, time.May, 10, 0, 0, 0, 0, time.UTC),
-			OpeningHours: domain.OpeningHours{OpensAt: new(18), ClosesAt: new(9)},
+			Date:    time.Date(2030, time.May, 10, 0, 0, 0, 0, time.UTC),
+			OpensAt: new(18), ClosesAt: new(9),
 		},
 	}
 
@@ -554,7 +554,7 @@ func TestGenerateItinerary_UnvalidatedWorkingHours(t *testing.T) {
 }
 
 // BUG: The route validation is commented out in generateRoute.go
-// This test verifies that invalid routes can be returned
+// This test verifies that invalid routes can be returned.
 func TestGenerateItinerary_ReturnsUnvalidatedRoute(t *testing.T) {
 	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
 
@@ -580,7 +580,7 @@ func TestGenerateItinerary_ReturnsUnvalidatedRoute(t *testing.T) {
 }
 
 // BUG: Leg ID is hardcoded to 1, Distance to 1000, Duration to 60s, TravelMode to Walking
-// These should be computed based on actual routing
+// These should be computed based on actual routing.
 func TestGenerateItinerary_LegsAreHardcoded(t *testing.T) {
 	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
 
@@ -601,7 +601,7 @@ func TestGenerateItinerary_LegsAreHardcoded(t *testing.T) {
 	assert.Equal(t, domain.TravelModeWalking, leg.TravelMode) // Should be configurable
 }
 
-// BUG: Arrival and departure times use time.Now() instead of trip date
+// BUG: Arrival and departure times use time.Now() instead of trip date.
 func TestGenerateItinerary_UsesTimeNowForStopTimes(t *testing.T) {
 	tripDate := time.Date(2030, time.May, 10, 0, 0, 0, 0, time.UTC)
 	trip := &domain.Trip{StartDate: tripDate, EndDate: tripDate}
@@ -624,7 +624,7 @@ func TestGenerateItinerary_UsesTimeNowForStopTimes(t *testing.T) {
 }
 
 // BUG: Arrival and departure times for all stops are the same (time.Now() + index * hour)
-// They don't respect the daily schedule start/end times
+// They don't respect the daily schedule start/end times.
 func TestGenerateItinerary_StopTimesDontRespectDailySchedule(t *testing.T) {
 	trip := &domain.Trip{
 		StartDate:     time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC),
@@ -648,7 +648,7 @@ func TestGenerateItinerary_StopTimesDontRespectDailySchedule(t *testing.T) {
 	assert.NotEqual(t, trip.StartDate.Year(), stop0.ArrivalTime.Year())
 }
 
-// BUG: Multiple days not supported - always creates exactly 1 day
+// BUG: Multiple days not supported - always creates exactly 1 day.
 func TestGenerateItinerary_AlwaysCreatesSingleDay(t *testing.T) {
 	trip := &domain.Trip{
 		StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC),
@@ -666,10 +666,10 @@ func TestGenerateItinerary_AlwaysCreatesSingleDay(t *testing.T) {
 	require.Len(t, route.Days, 1) // Bug: should create 3 days for 3-day trip
 
 	// All places crammed into single day
-	assert.Equal(t, 4, len(route.Days[0].Stops))
+	assert.Len(t, route.Days[0].Stops, 4)
 }
 
-// BUG: Trip end date is ignored - only start date used
+// BUG: Trip end date is ignored - only start date used.
 func TestGenerateItinerary_IgnoresEndDate(t *testing.T) {
 	trip := &domain.Trip{
 		StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC),
@@ -689,14 +689,14 @@ func TestGenerateItinerary_IgnoresEndDate(t *testing.T) {
 	// EndDate is completely ignored - no multi-day routes are created
 }
 
-// BUG: Context is ignored - should be used for cancellation
+// BUG: Context is ignored - should be used for cancellation.
 func TestGenerateItinerary_ContextIgnored(t *testing.T) {
 	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
 	places := []domain.Place{
 		{ID: 1, Name: "A", Address: "A", VisitDurationMinutes: 60, Latitude: 56, Longitude: 44},
 	}
 
-	// Create a context that's already cancelled
+	// Create a context that's already canceled
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 

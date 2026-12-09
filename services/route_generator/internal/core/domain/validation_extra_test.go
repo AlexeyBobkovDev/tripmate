@@ -11,9 +11,9 @@ import (
 
 func TestValidateCategories(t *testing.T) {
 	tests := []struct {
+		want       error
 		name       string
 		categories []Category
-		want       error
 	}{
 		{name: "nil", categories: nil},
 		{name: "empty", categories: []Category{}},
@@ -46,9 +46,9 @@ func TestValidateCategories(t *testing.T) {
 
 func TestValidatePhoneNumber(t *testing.T) {
 	tests := []struct {
+		want  error
 		name  string
 		phone string
-		want  error
 	}{
 		{name: "valid Russian E164", phone: "+79001234567"},
 		{name: "valid US E164", phone: "+12025550123"},
@@ -75,49 +75,49 @@ func TestValidatePhoneNumber(t *testing.T) {
 
 func TestValidateRouteStopWorkingHours(t *testing.T) {
 	tests := []struct {
+		want         error
 		name         string
 		workingHours []WorkingHours
-		want         error
 	}{
 		{name: "nil"},
 		{name: "empty", workingHours: []WorkingHours{}},
 		{
 			name:         "opens before closes",
-			workingHours: []WorkingHours{{OpeningHours: OpeningHours{OpensAt: new(9), ClosesAt: new(18)}}},
+			workingHours: []WorkingHours{{OpensAt: new(9), ClosesAt: new(18)}},
 		},
 		{
 			name:         "equal opens and closes",
-			workingHours: []WorkingHours{{OpeningHours: OpeningHours{OpensAt: new(9), ClosesAt: new(9)}}},
+			workingHours: []WorkingHours{{OpensAt: new(9), ClosesAt: new(9)}},
 			want:         core_errors.ErrInvalidRouteStopOpeningHours,
 		},
 		{
 			name:         "opens after closes",
-			workingHours: []WorkingHours{{OpeningHours: OpeningHours{OpensAt: new(19), ClosesAt: new(18)}}},
+			workingHours: []WorkingHours{{OpensAt: new(19), ClosesAt: new(18)}},
 			want:         core_errors.ErrInvalidRouteStopOpeningHours,
 		},
 		{
 			// app.opening_hours requires both times unless is_closed.
 			name:         "only opens is rejected",
-			workingHours: []WorkingHours{{OpeningHours: OpeningHours{OpensAt: new(9)}}},
+			workingHours: []WorkingHours{{OpensAt: new(9)}},
 			want:         core_errors.ErrInvalidRouteStopOpeningHours,
 		},
 		{
 			name:         "only closes is rejected",
-			workingHours: []WorkingHours{{OpeningHours: OpeningHours{ClosesAt: new(9)}}},
+			workingHours: []WorkingHours{{ClosesAt: new(9)}},
 			want:         core_errors.ErrInvalidRouteStopOpeningHours,
 		},
 		{
 			name:         "negative opens is rejected",
-			workingHours: []WorkingHours{{OpeningHours: OpeningHours{OpensAt: new(-1), ClosesAt: new(9)}}},
+			workingHours: []WorkingHours{{OpensAt: new(-1), ClosesAt: new(9)}},
 			want:         core_errors.ErrInvalidRouteStopOpeningHours,
 		},
 		{
 			name:         "closed entry is accepted",
-			workingHours: []WorkingHours{{OpeningHours: OpeningHours{IsClosed: true}}},
+			workingHours: []WorkingHours{{IsClosed: true}},
 		},
 		{
 			name:         "closed entry with times is rejected",
-			workingHours: []WorkingHours{{OpeningHours: OpeningHours{OpensAt: new(9), ClosesAt: new(18), IsClosed: true}}},
+			workingHours: []WorkingHours{{OpensAt: new(9), ClosesAt: new(18), IsClosed: true}},
 			want:         core_errors.ErrInvalidRouteStopOpeningHours,
 		},
 	}
@@ -138,11 +138,11 @@ func TestValidateRouteStopTimesOrder_Extra(t *testing.T) {
 	base := time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)
 
 	tests := []struct {
-		name          string
 		arrival       time.Time
-		visitDuration int
 		departure     time.Time
 		want          error
+		name          string
+		visitDuration int
 	}{
 		{name: "exact fit", arrival: base, visitDuration: 60, departure: base.Add(time.Hour)},
 		{name: "zero visit duration", arrival: base, visitDuration: 0, departure: base},

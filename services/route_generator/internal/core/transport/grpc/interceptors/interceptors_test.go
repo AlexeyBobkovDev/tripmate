@@ -27,8 +27,8 @@ func newTestLogger(t *testing.T) *core_logger.Logger {
 	return logger
 }
 
-func unaryInfo(method string) *grpc.UnaryServerInfo {
-	return &grpc.UnaryServerInfo{FullMethod: method}
+func unaryInfo() *grpc.UnaryServerInfo {
+	return &grpc.UnaryServerInfo{FullMethod: "/test"}
 }
 
 func TestLoggerInterceptor(t *testing.T) {
@@ -43,7 +43,7 @@ func TestLoggerInterceptor(t *testing.T) {
 		return "response", nil
 	}
 
-	response, err := interceptor(context.Background(), request, unaryInfo("/test"), handler)
+	response, err := interceptor(context.Background(), request, unaryInfo(), handler)
 
 	require.NoError(t, err)
 	require.Equal(t, "response", response)
@@ -68,7 +68,7 @@ func TestRequestIDInterceptor(t *testing.T) {
 	}
 
 	for range 2 {
-		_, err := interceptor(context.Background(), "request", unaryInfo("/test"), handler)
+		_, err := interceptor(context.Background(), "request", unaryInfo(), handler)
 		require.NoError(t, err)
 	}
 
@@ -94,7 +94,7 @@ func TestTraceInterceptor(t *testing.T) {
 			return "response", nil
 		}
 
-		response, err := interceptor(ctx, "request", unaryInfo("/test"), handler)
+		response, err := interceptor(ctx, "request", unaryInfo(), handler)
 
 		require.NoError(t, err)
 		require.Equal(t, "response", response)
@@ -106,7 +106,7 @@ func TestTraceInterceptor(t *testing.T) {
 		ctx = withRequestID(ctx, "request-id")
 		handlerErr := errors.New("handler failed")
 
-		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+		response, err := interceptor(ctx, "request", unaryInfo(), func(ctx context.Context, req any) (any, error) {
 			return nil, handlerErr
 		})
 
@@ -117,7 +117,7 @@ func TestTraceInterceptor(t *testing.T) {
 	t.Run("fails without incoming metadata", func(t *testing.T) {
 		ctx := core_logger.ToContext(context.Background(), logger)
 
-		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+		response, err := interceptor(ctx, "request", unaryInfo(), func(ctx context.Context, req any) (any, error) {
 			t.Fatal("handler must not be called")
 			return nil, nil
 		})
@@ -131,7 +131,7 @@ func TestTraceInterceptor(t *testing.T) {
 		ctx := core_logger.ToContext(context.Background(), logger)
 		ctx = metadata.NewIncomingContext(ctx, metadata.Pairs("Other", "value"))
 
-		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+		response, err := interceptor(ctx, "request", unaryInfo(), func(ctx context.Context, req any) (any, error) {
 			t.Fatal("handler must not be called")
 			return nil, nil
 		})
@@ -145,7 +145,7 @@ func TestTraceInterceptor(t *testing.T) {
 		ctx := core_logger.ToContext(context.Background(), logger)
 		ctx = metadata.NewIncomingContext(ctx, metadata.Pairs("X-Request-ID", "one", "X-Request-ID", "two"))
 
-		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+		response, err := interceptor(ctx, "request", unaryInfo(), func(ctx context.Context, req any) (any, error) {
 			t.Fatal("handler must not be called")
 			return nil, nil
 		})
@@ -163,7 +163,7 @@ func TestRecoveryInterceptor(t *testing.T) {
 	t.Run("passes a successful response through", func(t *testing.T) {
 		ctx := core_logger.ToContext(context.Background(), logger)
 
-		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+		response, err := interceptor(ctx, "request", unaryInfo(), func(ctx context.Context, req any) (any, error) {
 			return "response", nil
 		})
 
@@ -174,7 +174,7 @@ func TestRecoveryInterceptor(t *testing.T) {
 	t.Run("converts a panic into an internal error", func(t *testing.T) {
 		ctx := core_logger.ToContext(context.Background(), logger)
 
-		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+		response, err := interceptor(ctx, "request", unaryInfo(), func(ctx context.Context, req any) (any, error) {
 			panic("boom")
 		})
 
@@ -187,7 +187,7 @@ func TestRecoveryInterceptor(t *testing.T) {
 		ctx := core_logger.ToContext(context.Background(), logger)
 		handlerErr := status.Error(codes.InvalidArgument, "bad request")
 
-		response, err := interceptor(ctx, "request", unaryInfo("/test"), func(ctx context.Context, req any) (any, error) {
+		response, err := interceptor(ctx, "request", unaryInfo(), func(ctx context.Context, req any) (any, error) {
 			return nil, handlerErr
 		})
 

@@ -73,9 +73,9 @@ func TestNullable_Int(t *testing.T) {
 func TestNullable_Time(t *testing.T) {
 	now := time.Now()
 	tests := []struct {
+		expected time.Time
 		name     string
 		nullable Nullable[time.Time]
-		expected time.Time
 	}{
 		{
 			name:     "time with value",

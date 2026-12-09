@@ -19,10 +19,10 @@ func TestDailySchedule_Validate(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
+		wantErr   error
 		name      string
 		startTime LocalTime
 		endTime   LocalTime
-		wantErr   error
 	}{
 		{name: "typical schedule", startTime: "09:00", endTime: "18:00"},
 		{name: "same start and end", startTime: "12:00", endTime: "12:00"},

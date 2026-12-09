@@ -155,8 +155,8 @@ func runWithValidation(
 func TestGenerateRouteGRPCTransport_RejectsMissingMessageFields(t *testing.T) {
 	t.Run("buf.validate rules are enforced before the service is called", func(t *testing.T) {
 		tests := []struct {
-			name   string
 			mutate func(*route_generator_api_v1.GenerateRouteRequest)
+			name   string
 		}{
 			{
 				name:   "empty trip name",
@@ -206,8 +206,8 @@ func TestGenerateRouteGRPCTransport_RejectsMissingMessageFields(t *testing.T) {
 	// panic (or an Internal error from the recovery interceptor).
 	t.Run("missing nested messages are rejected instead of panicking", func(t *testing.T) {
 		tests := []struct {
-			name   string
 			mutate func(*route_generator_api_v1.GenerateRouteRequest)
+			name   string
 		}{
 			{
 				name:   "missing start coordinates",
