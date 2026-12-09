@@ -1,0 +1,416 @@
+package generate_route_postgres_repository
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
+
+	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
+	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/repository/postgres/pool/mocks"
+	generate_route_service "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/service"
+)
+
+func destinations(n int) []any {
+	args := make([]any, n)
+	for i := range args {
+		args[i] = gomock.Any()
+	}
+	return args
+}
+
+func expectRows(rows *mocks.MockRows, scanArgs int, apply func(...any) error) {
+	rows.EXPECT().Next().Return(true)
+	rows.EXPECT().Scan(destinations(scanArgs)...).DoAndReturn(apply)
+	rows.EXPECT().Next().Return(false)
+	rows.EXPECT().Err().Return(nil)
+	rows.EXPECT().Close()
+}
+
+func TestFindCandidates_SuccessWithWorkingHours(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockPlaceRows := mocks.NewMockRows(ctrl)
+	mockScheduleRows := mocks.NewMockRows(ctrl)
+	mockExceptionRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+
+	criteria := generate_route_service.FindCandidatesCriteria{
+		CityName:  "Nizhny Novgorod",
+		Interests: []domain.Interest{domain.InterestHistory},
+		Date:      time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC),
+	}
+	websiteURL := "https://example.com"
+	phone := "+7-900-000-00-00"
+
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetPlaces, criteria.CityName, criteria.Interests).
+		Return(mockPlaceRows, nil)
+	expectRows(mockPlaceRows, 15, func(args ...any) error {
+		*args[0].(*int) = 7
+		*args[1].(*string) = "Nizhny Novgorod"
+		*args[2].(*string) = "Kremlin"
+		*args[3].(*string) = "Old fortress"
+		*args[4].(*domain.PlaceType) = domain.PlaceType(domain.PlaceTypeExterior)
+		*args[5].(*[]domain.Category) = []domain.Category{domain.CategoryHistorical}
+		*args[6].(*[]domain.Interest) = []domain.Interest{domain.InterestHistory}
+		*args[7].(*float64) = 44.0020
+		*args[8].(*float64) = 56.3287
+		*args[9].(*string) = "Kremlin st."
+		*args[10].(**string) = &websiteURL
+		*args[11].(**string) = &phone
+		*args[12].(*int) = 90
+		*args[13].(*string) = "active"
+		*args[14].(*domain.OpeningHoursStatus) = domain.OpeningHoursStatusKnown
+		return nil
+	})
+
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHours, 7).
+		Return(mockScheduleRows, nil)
+	expectRows(mockScheduleRows, 4, func(args ...any) error {
+		*args[0].(*int) = 5
+		*args[1].(**int) = new(9)
+		*args[2].(**int) = new(18)
+		*args[3].(*bool) = false
+		return nil
+	})
+
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, 7, criteria.Date).
+		Return(mockExceptionRows, nil)
+	expectRows(mockExceptionRows, 4, func(args ...any) error {
+		*args[0].(*time.Time) = criteria.Date
+		*args[1].(**int) = new(12)
+		*args[2].(**int) = new(16)
+		*args[3].(*bool) = false
+		return nil
+	})
+
+	places, err := repository.FindCandidates(context.Background(), criteria)
+
+	require.NoError(t, err)
+	require.Len(t, places, 1)
+	place := places[0]
+	assert.Equal(t, 7, place.ID)
+	assert.Equal(t, "Nizhny Novgorod", place.CityName)
+	assert.Equal(t, "Kremlin", place.Name)
+	assert.Equal(t, "Old fortress", place.Description)
+	assert.Equal(t, domain.PlaceType(domain.PlaceTypeExterior), place.PlaceType)
+	assert.Equal(t, []domain.Category{domain.CategoryHistorical}, place.Categories)
+	assert.Equal(t, []domain.Interest{domain.InterestHistory}, place.Interests)
+	assert.Equal(t, 44.0020, place.Longitude)
+	assert.Equal(t, 56.3287, place.Latitude)
+	assert.Equal(t, "Kremlin st.", place.Address)
+	require.NotNil(t, place.WebsiteURL)
+	assert.Equal(t, websiteURL, *place.WebsiteURL)
+	require.NotNil(t, place.Phone)
+	assert.Equal(t, phone, *place.Phone)
+	assert.Equal(t, 90, place.VisitDurationMinutes)
+	assert.Equal(t, "active", place.Status)
+	assert.Equal(t, domain.OpeningHoursStatusKnown, place.OpeningHoursStatus)
+	require.Len(t, place.Schedule, 1)
+	assert.Equal(t, 5, place.Schedule[0].WeekDayNumber)
+	require.NotNil(t, place.Schedule[0].OpensAt)
+	assert.Equal(t, 9, *place.Schedule[0].OpensAt)
+	require.Len(t, place.Exceptions, 1)
+	assert.True(t, place.Exceptions[0].ExceptionDate.Equal(criteria.Date))
+}
+
+func TestFindCandidates_NoPlaces(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockPlaceRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetPlaces, gomock.Any(), gomock.Any()).
+		Return(mockPlaceRows, nil)
+	mockPlaceRows.EXPECT().Next().Return(false)
+	mockPlaceRows.EXPECT().Err().Return(nil)
+	mockPlaceRows.EXPECT().Close()
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.NoError(t, err)
+	assert.Empty(t, places)
+}
+
+func TestFindCandidates_PlacesQueryError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+	queryErr := errors.New("query failed")
+
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetPlaces, gomock.Any(), gomock.Any()).
+		Return(nil, queryErr)
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.ErrorIs(t, err, queryErr)
+	assert.ErrorContains(t, err, "get places")
+	assert.Nil(t, places)
+}
+
+func TestFindCandidates_PlacesScanError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockPlaceRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+	scanErr := errors.New("scan failed")
+
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetPlaces, gomock.Any(), gomock.Any()).
+		Return(mockPlaceRows, nil)
+	mockPlaceRows.EXPECT().Next().Return(true)
+	mockPlaceRows.EXPECT().Scan(destinations(15)...).Return(scanErr)
+	mockPlaceRows.EXPECT().Close()
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.ErrorIs(t, err, scanErr)
+	assert.ErrorContains(t, err, "scan places")
+	assert.Nil(t, places)
+}
+
+func TestFindCandidates_PlacesRowsError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockPlaceRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+	rowsErr := errors.New("rows failed")
+
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetPlaces, gomock.Any(), gomock.Any()).
+		Return(mockPlaceRows, nil)
+	mockPlaceRows.EXPECT().Next().Return(false)
+	mockPlaceRows.EXPECT().Err().Return(rowsErr)
+	mockPlaceRows.EXPECT().Close()
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.ErrorIs(t, err, rowsErr)
+	assert.ErrorContains(t, err, "failed to scan rows")
+	assert.Nil(t, places)
+}
+
+func TestFindCandidates_PlacesRowsErrNoRowsIsIgnored(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockPlaceRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetPlaces, gomock.Any(), gomock.Any()).
+		Return(mockPlaceRows, nil)
+	mockPlaceRows.EXPECT().Next().Return(false)
+	mockPlaceRows.EXPECT().Err().Return(pgx.ErrNoRows)
+	mockPlaceRows.EXPECT().Close()
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.NoError(t, err)
+	assert.Empty(t, places)
+}
+
+// placeRowExpectation prepares a single place so that the opening-hours
+// queries are reached.
+func placeRowExpectation(t *testing.T, mockPool *mocks.MockPool) *mocks.MockRows {
+	t.Helper()
+
+	ctrl := gomock.NewController(t)
+	mockPlaceRows := mocks.NewMockRows(ctrl)
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetPlaces, gomock.Any(), gomock.Any()).
+		Return(mockPlaceRows, nil)
+	expectRows(mockPlaceRows, 15, func(args ...any) error {
+		*args[0].(*int) = 1
+		*args[4].(*domain.PlaceType) = domain.PlaceType(domain.PlaceTypeExterior)
+		*args[5].(*[]domain.Category) = []domain.Category{}
+		*args[6].(*[]domain.Interest) = []domain.Interest{}
+		*args[13].(*string) = "active"
+		*args[14].(*domain.OpeningHoursStatus) = domain.OpeningHoursStatusKnown
+		return nil
+	})
+	return mockPlaceRows
+}
+
+func TestFindCandidates_OpeningHoursQueryError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+	queryErr := errors.New("opening hours query failed")
+
+	_ = placeRowExpectation(t, mockPool)
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Return(nil, queryErr)
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.ErrorIs(t, err, queryErr)
+	assert.ErrorContains(t, err, "failed to scan openingHours")
+	assert.Nil(t, places)
+}
+
+func TestFindCandidates_OpeningHoursScanError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockScheduleRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+	scanErr := errors.New("opening hours scan failed")
+
+	_ = placeRowExpectation(t, mockPool)
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Return(mockScheduleRows, nil)
+	mockScheduleRows.EXPECT().Next().Return(true)
+	mockScheduleRows.EXPECT().Scan(destinations(4)...).Return(scanErr)
+	mockScheduleRows.EXPECT().Close()
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.ErrorIs(t, err, scanErr)
+	assert.ErrorContains(t, err, "failed to scan openingHours")
+	assert.Nil(t, places)
+}
+
+func TestFindCandidates_OpeningHoursRowsError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockScheduleRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+	rowsErr := errors.New("opening hours rows failed")
+
+	_ = placeRowExpectation(t, mockPool)
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Return(mockScheduleRows, nil)
+	mockScheduleRows.EXPECT().Next().Return(false)
+	mockScheduleRows.EXPECT().Err().Return(rowsErr)
+	mockScheduleRows.EXPECT().Close()
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.ErrorIs(t, err, rowsErr)
+	assert.ErrorContains(t, err, "failed to scan openingHours")
+	assert.Nil(t, places)
+}
+
+func TestFindCandidates_ExceptionsQueryError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockScheduleRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+	queryErr := errors.New("exceptions query failed")
+
+	_ = placeRowExpectation(t, mockPool)
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Return(mockScheduleRows, nil)
+	mockScheduleRows.EXPECT().Next().Return(false)
+	mockScheduleRows.EXPECT().Err().Return(nil)
+	mockScheduleRows.EXPECT().Close()
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, 1, gomock.Any()).
+		Return(nil, queryErr)
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.ErrorIs(t, err, queryErr)
+	assert.ErrorContains(t, err, "failed to scan openingHoursException")
+	assert.Nil(t, places)
+}
+
+func TestFindCandidates_ExceptionsScanError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockScheduleRows := mocks.NewMockRows(ctrl)
+	mockExceptionRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+	scanErr := errors.New("exception scan failed")
+
+	_ = placeRowExpectation(t, mockPool)
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Return(mockScheduleRows, nil)
+	mockScheduleRows.EXPECT().Next().Return(false)
+	mockScheduleRows.EXPECT().Err().Return(nil)
+	mockScheduleRows.EXPECT().Close()
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, 1, gomock.Any()).
+		Return(mockExceptionRows, nil)
+	mockExceptionRows.EXPECT().Next().Return(true)
+	mockExceptionRows.EXPECT().Scan(destinations(4)...).Return(scanErr)
+	mockExceptionRows.EXPECT().Close()
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.ErrorIs(t, err, scanErr)
+	assert.ErrorContains(t, err, "failed to scan openingHoursException")
+	assert.Nil(t, places)
+}
+
+func TestFindCandidates_ExceptionsRowsError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockScheduleRows := mocks.NewMockRows(ctrl)
+	mockExceptionRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+	rowsErr := errors.New("exception rows failed")
+
+	_ = placeRowExpectation(t, mockPool)
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Return(mockScheduleRows, nil)
+	mockScheduleRows.EXPECT().Next().Return(false)
+	mockScheduleRows.EXPECT().Err().Return(nil)
+	mockScheduleRows.EXPECT().Close()
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, 1, gomock.Any()).
+		Return(mockExceptionRows, nil)
+	mockExceptionRows.EXPECT().Next().Return(false)
+	mockExceptionRows.EXPECT().Err().Return(rowsErr)
+	mockExceptionRows.EXPECT().Close()
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.ErrorIs(t, err, rowsErr)
+	assert.ErrorContains(t, err, "failed to scan openingHoursException")
+	assert.Nil(t, places)
+}
+
+func TestFindCandidates_OpeningHoursRowsErrNoRowsIsIgnored(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockScheduleRows := mocks.NewMockRows(ctrl)
+	mockExceptionRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+
+	_ = placeRowExpectation(t, mockPool)
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Return(mockScheduleRows, nil)
+	mockScheduleRows.EXPECT().Next().Return(false)
+	mockScheduleRows.EXPECT().Err().Return(pgx.ErrNoRows)
+	mockScheduleRows.EXPECT().Close()
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, 1, gomock.Any()).
+		Return(mockExceptionRows, nil)
+	mockExceptionRows.EXPECT().Next().Return(false)
+	mockExceptionRows.EXPECT().Err().Return(pgx.ErrNoRows)
+	mockExceptionRows.EXPECT().Close()
+
+	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
+
+	require.NoError(t, err)
+	require.Len(t, places, 1)
+	assert.Empty(t, places[0].Schedule)
+	assert.Empty(t, places[0].Exceptions)
+}
