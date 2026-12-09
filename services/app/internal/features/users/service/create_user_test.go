@@ -87,9 +87,9 @@ func TestUsersService_CreateUser_RepositoryError(t *testing.T) {
 
 	returnedUser, err := usersService.CreateUser(context.Background(), &testUserCreate, password)
 	require.Nil(t, returnedUser)
-	assert.Error(t, err)
-	assert.ErrorIs(t, err, core_postgres_pool_errors.ErrViolatedForeignKey)
-	assert.ErrorContains(t, err, "failed to create user")
+	require.Error(t, err)
+	require.ErrorIs(t, err, core_postgres_pool_errors.ErrViolatedForeignKey)
+	require.ErrorContains(t, err, "failed to create user")
 }
 
 func TestUsersService_CreateUser_UserValidationError(t *testing.T) {
@@ -99,9 +99,9 @@ func TestUsersService_CreateUser_UserValidationError(t *testing.T) {
 
 	testUserCreate := testutils.UserCreateTest()
 	tests := []struct {
-		name string
-		fn   func(domain.UserCreate) domain.UserCreate
 		err  error
+		fn   func(domain.UserCreate) domain.UserCreate
+		name string
 	}{
 		{
 			name: "empty name",
@@ -257,8 +257,8 @@ func TestUsersService_CreateUser_UserValidationError(t *testing.T) {
 				returnedUser, err := usersService.CreateUser(context.Background(), &user, password)
 				require.Nil(t, returnedUser)
 
-				assert.Error(t, err)
-				assert.ErrorIs(t, err, tt.err)
+				require.Error(t, err)
+				require.ErrorIs(t, err, tt.err)
 			},
 		)
 	}
@@ -267,9 +267,9 @@ func TestUsersService_CreateUser_UserValidationError(t *testing.T) {
 func TestUsersService_CreateUser_PasswordValidationError(t *testing.T) {
 	testUserCreate := testutils.UserCreateTest()
 	tests := []struct {
+		err      error
 		name     string
 		password string
-		err      error
 	}{
 		{
 			name:     "empty password",
@@ -332,8 +332,8 @@ func TestUsersService_CreateUser_PasswordValidationError(t *testing.T) {
 
 				returnedUser, err := usersService.CreateUser(context.Background(), &testUserCreate, tt.password)
 				require.Nil(t, returnedUser)
-				assert.Error(t, err)
-				assert.ErrorIs(t, err, tt.err)
+				require.Error(t, err)
+				require.ErrorIs(t, err, tt.err)
 			},
 		)
 	}

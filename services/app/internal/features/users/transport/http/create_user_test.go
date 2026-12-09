@@ -54,7 +54,7 @@ func TestUsersTransportHTTP_CreateUser_Success(t *testing.T) {
 
 	var user UserResponse
 	if err := json.NewDecoder(rec.Body).Decode(&user); err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 
 	assert.Equal(t, testExpectedUserResponse(), user)
@@ -94,7 +94,7 @@ func TestUsersTransportHTTP_CreateUser_ServiceError(t *testing.T) {
 
 	var returnedServiceError core_http_response.ErrorResponse
 	if err := json.NewDecoder(rec.Body).Decode(&returnedServiceError); err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 
 	assert.Equal(t, "failed to create user", returnedServiceError.Message)
@@ -311,7 +311,6 @@ func TestUsersTransportHTTP_CreateUser_InvalidBirthdateFormat(t *testing.T) {
 
 func TestUsersTransportHTTP_CreateUser_TransactionCommitError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockService := mocks.NewMockUsersService(ctrl)
 	usersTransport := NewUsersHTTPHandler(mockService)
@@ -370,7 +369,6 @@ func TestUsersTransportHTTP_CreateUser_TransactionCommitError(t *testing.T) {
 
 func TestUsersTransportHTTP_CreateUser_ParseError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockService := mocks.NewMockUsersService(ctrl)
 	usersTransport := NewUsersHTTPHandler(mockService)

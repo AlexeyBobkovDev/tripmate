@@ -18,7 +18,6 @@ import (
 
 func TestUsersTransportHTTP_PatchUser_InvalidIDFormat(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -33,7 +32,6 @@ func TestUsersTransportHTTP_PatchUser_InvalidIDFormat(t *testing.T) {
 
 func TestUsersTransportHTTP_PatchUser_NegativeID(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -48,7 +46,6 @@ func TestUsersTransportHTTP_PatchUser_NegativeID(t *testing.T) {
 
 func TestUsersTransportHTTP_PatchUser_ZeroID(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -63,7 +60,6 @@ func TestUsersTransportHTTP_PatchUser_ZeroID(t *testing.T) {
 
 func TestUsersTransportHTTP_PatchUser_InvalidJSON(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -78,7 +74,6 @@ func TestUsersTransportHTTP_PatchUser_InvalidJSON(t *testing.T) {
 
 func TestUsersTransportHTTP_PatchUser_InvalidBirthDateFormat(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -97,7 +92,6 @@ func TestUsersTransportHTTP_PatchUser_InvalidBirthDateFormat(t *testing.T) {
 
 func TestUsersTransportHTTP_PatchUser_BirthDateSetButNil(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -149,7 +143,6 @@ func TestPatchUserRequest_Validate(t *testing.T) {
 
 func TestUsersTransportHTTP_PatchUser_ServiceError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -175,7 +168,6 @@ func TestUsersTransportHTTP_PatchUser_ServiceError(t *testing.T) {
 
 func TestUsersTransportHTTP_PatchUser_Conflict(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -201,7 +193,6 @@ func TestUsersTransportHTTP_PatchUser_Conflict(t *testing.T) {
 
 func TestUsersTransportHTTP_PatchUser_Success(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)

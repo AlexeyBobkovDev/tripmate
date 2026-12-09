@@ -17,7 +17,6 @@ import (
 
 func TestUsersTransportHTTP_GetUser_InvalidIDFormat(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -32,7 +31,6 @@ func TestUsersTransportHTTP_GetUser_InvalidIDFormat(t *testing.T) {
 
 func TestUsersTransportHTTP_GetUser_NegativeID(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -47,7 +45,6 @@ func TestUsersTransportHTTP_GetUser_NegativeID(t *testing.T) {
 
 func TestUsersTransportHTTP_GetUser_ZeroID(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -62,7 +59,6 @@ func TestUsersTransportHTTP_GetUser_ZeroID(t *testing.T) {
 
 func TestUsersTransportHTTP_GetUser_ServiceError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -85,7 +81,6 @@ func TestUsersTransportHTTP_GetUser_ServiceError(t *testing.T) {
 
 func TestUsersTransportHTTP_GetUser_NotFound(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
@@ -107,7 +102,6 @@ func TestUsersTransportHTTP_GetUser_NotFound(t *testing.T) {
 
 func TestUsersTransportHTTP_GetUser_Success(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
@@ -16,7 +17,6 @@ import (
 
 func TestUsersService_CreateUser(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockRepo := mocks.NewMockUsersRepository(ctrl)
 	mockHasher := mocks.NewMockPasswordManager(ctrl)
@@ -53,7 +53,7 @@ func TestUsersService_CreateUser(t *testing.T) {
 			})
 
 		user, err := svc.CreateUser(ctx, userCreate, rawPassword)
-		assert.NoError(t, err)
+		require.NoError(t, err)
 		assert.NotNil(t, user)
 		assert.Equal(t, 1, user.ID)
 	})
@@ -64,7 +64,7 @@ func TestUsersService_CreateUser(t *testing.T) {
 			Return("", errors.New("hashing error"))
 
 		user, err := svc.CreateUser(ctx, userCreate, rawPassword)
-		assert.Error(t, err)
+		require.Error(t, err)
 		assert.Nil(t, user)
 	})
 }

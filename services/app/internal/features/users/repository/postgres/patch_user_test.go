@@ -289,7 +289,7 @@ func TestUsersRepository_PatchUser_UserNotFound(t *testing.T) {
 
 	actualUser, err := usersRepository.PatchUser(context.Background(), userID, &patchUserRequest)
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
-	require.False(t, errors.Is(err, core_errors.ErrConflict))
+	require.NotErrorIs(t, err, core_errors.ErrConflict)
 	require.Nil(t, actualUser)
 }
 
