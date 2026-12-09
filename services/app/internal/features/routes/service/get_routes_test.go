@@ -15,6 +15,8 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/routes/service/mocks"
 )
 
+var errRepoErrorGetRoutes = errors.New("database error")
+
 func TestRoutesService_GetRoutes_InvalidTripID(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -82,7 +84,7 @@ func TestRoutesService_GetRoutes_RepositoryError(t *testing.T) {
 	mockRoutesRepository := mocks.NewMockRoutesRepository(ctrl)
 	routesService := NewRoutesService(mockRoutesRepository, nil, nil)
 
-	repoError := errors.New("database error")
+	repoError := errRepoErrorGetRoutes
 	mockRoutesRepository.
 		EXPECT().
 		GetRoutes(context.Background(), 1).
