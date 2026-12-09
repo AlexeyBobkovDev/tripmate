@@ -1,7 +1,7 @@
 package core_http_request
 
 import (
-	"errors"
+	"context"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -17,9 +17,9 @@ type innerDTO struct {
 
 type testDTO struct {
 	Name  string   `json:"name" validate:"required,min=2,max=32"`
-	Age   int      `json:"age" validate:"required,min=1,max=120"`
-	Tags  []string `json:"tags" validate:"omitempty,max=3,dive,required"`
 	Inner innerDTO `json:"inner" validate:"required"`
+	Tags  []string `json:"tags" validate:"omitempty,max=3,dive,required"`
+	Age   int      `json:"age" validate:"required,min=1,max=120"`
 }
 
 func (d *testDTO) Validate() error {
@@ -33,7 +33,7 @@ func (d *testDTO) Validate() error {
 func decodeBody(t *testing.T, body string) error {
 	t.Helper()
 
-	req := httptest.NewRequest("POST", "/test", strings.NewReader(body))
+	req := httptest.NewRequestWithContext(context.Background(), "POST", "/test", strings.NewReader(body))
 
 	return DecodeAndValidate(req, &testDTO{})
 }
@@ -102,13 +102,13 @@ func TestDecodeAndValidate(t *testing.T) {
 	t.Run("duplicate json keys - last value wins", func(t *testing.T) {
 		// encoding/json silently overwrites duplicate keys, so the last value
 		// wins and the decoded destination reflects only the final value.
-		req := httptest.NewRequest("POST", "/test", strings.NewReader(
+		req := httptest.NewRequestWithContext(context.Background(), "POST", "/test", strings.NewReader(
 			`{"name":"trip","age":30,"inner":{"city":"Moscow"},"age":30}`))
 		dest := &testDTO{}
 		require.NoError(t, DecodeAndValidate(req, dest))
 		require.Equal(t, 30, dest.Age)
 
-		req = httptest.NewRequest("POST", "/test", strings.NewReader(
+		req = httptest.NewRequestWithContext(context.Background(), "POST", "/test", strings.NewReader(
 			`{"name":"trip","age":30,"inner":{"city":"Moscow"},"age":5}`))
 		dest = &testDTO{}
 		require.NoError(t, DecodeAndValidate(req, dest))
@@ -159,6 +159,6 @@ func TestValidate_DiscardsSpecificError(t *testing.T) {
 	err := Validate(&testDTO{Name: "forbidden", Age: 30, Inner: innerDTO{City: "Moscow"}})
 
 	require.ErrorIs(t, err, core_errors.ErrInvalidArgument)
-	require.False(t, errors.Is(err, core_errors.ErrInvalidTripName),
+	require.NotErrorIs(t, err, core_errors.ErrInvalidTripName,
 		"the specific domain error should be propagated to the caller but is discarded")
 }
