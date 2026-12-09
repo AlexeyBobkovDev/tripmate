@@ -3,8 +3,8 @@ package domain
 import core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 
 type Money struct {
-	AmountMinorUnits int64
 	Currency         string
+	AmountMinorUnits int64
 }
 
 func (m Money) Validate() error {

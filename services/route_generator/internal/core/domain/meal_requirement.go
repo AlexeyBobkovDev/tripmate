@@ -17,8 +17,8 @@ const (
 type MealRequirement struct {
 	Type     MealType      `json:"meal_type"`
 	Window   TimeWindow    `json:"window"`
-	Duration time.Duration `json:"duration_minutes"`
 	Budget   Money         `json:"budget"`
+	Duration time.Duration `json:"duration_minutes"`
 }
 
 func (ml *MealRequirement) Validate() error {

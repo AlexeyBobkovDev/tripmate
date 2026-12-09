@@ -3,27 +3,26 @@ package domain
 import "time"
 
 type RouteStop struct {
-	PlaceID int
-
-	Position int
-
-	Name                 string
-	Description          string
-	Categories           []Category
-	Interests            []Interest
-	Address              string
-	WebsiteURL           *string
-	Phone                *string
-	VisitDurationMinutes int
+	Name        string
+	Description string
+	Categories  []Category
+	Interests   []Interest
+	Address     string
+	WebsiteURL  *string
+	Phone       *string
 
 	OpeningHoursStatus OpeningHoursStatus
 
-	WorkingHours []WorkingHours
-
-	Coordinates Coordinates
-
 	ArrivalTime   time.Time
 	DepartureTime time.Time
+
+	WorkingHours []WorkingHours
+
+	PlaceID int
+
+	Position             int
+	VisitDurationMinutes int
+	Coordinates          Coordinates
 }
 
 func (s *RouteStop) Validate() error {

@@ -12,8 +12,8 @@ import (
 func TestMoney_Validate(t *testing.T) {
 	tests := []struct {
 		wantErr error
-		money   Money
 		name    string
+		money   Money
 	}{
 		{
 			name: "valid minimum positive amount",

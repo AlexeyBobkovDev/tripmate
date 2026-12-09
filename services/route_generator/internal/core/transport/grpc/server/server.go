@@ -16,9 +16,9 @@ import (
 
 type GRPCServer struct {
 	*grpc.Server
-	config       Config
 	logger       *core_logger.Logger
 	Interceptors *[]grpc.UnaryServerInterceptor
+	config       Config
 }
 
 func (s *GRPCServer) Run(ctx context.Context) error {
@@ -31,15 +31,14 @@ func (s *GRPCServer) Run(ctx context.Context) error {
 
 	errCh := make(chan error, 1)
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+
+	wg.Go(func() {
 		s.logger.Debug("start gRPC server", zap.String("addr", s.config.Addr))
 		if err := server.Serve(listener); err != nil {
 			s.logger.Debug("failed to start gRPC server", zap.Error(err))
 			errCh <- err
 		}
-	}()
+	})
 
 	select {
 	case <-ctx.Done():

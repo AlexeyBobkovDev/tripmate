@@ -12,9 +12,9 @@ type Config struct {
 	User      string        `envconfig:"USER" required:"true"`
 	Password  string        `envconfig:"PASSWORD" required:"true"`
 	Host      string        `envconfig:"ROUTE_GENERATOR_POSTGRES_HOST" required:"true"`
-	Port      int           `envconfig:"ROUTE_GENERATOR_POSTGRES_PORT" default:"5432"`
 	DB        string        `envconfig:"DB" required:"true"`
 	SSLMode   string        `envconfig:"SSLMODE" required:"true"`
+	Port      int           `envconfig:"ROUTE_GENERATOR_POSTGRES_PORT" default:"5432"`
 	OpTimeout time.Duration `envconfig:"OPTIMEOUT" required:"true"`
 }
 

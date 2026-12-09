@@ -3,14 +3,15 @@ package domain
 import "time"
 
 type RouteLeg struct {
+	TravelMode TravelMode
+
 	ID int
 
 	FromStopID int
 	ToStopID   int
 
-	TravelMode TravelMode
-	Distance   int
-	Duration   time.Duration
+	Distance int
+	Duration time.Duration
 }
 
 func (l *RouteLeg) Validate() error {

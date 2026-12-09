@@ -5,9 +5,8 @@ import (
 )
 
 type Trip struct {
-	Name             string
-	PlanningArea     string
-	StartCoordinates Coordinates
+	Name         string
+	PlanningArea string
 
 	StartDate time.Time
 	EndDate   time.Time
@@ -15,9 +14,12 @@ type Trip struct {
 	DailySchedule    DailySchedule
 	MealRequirements []MealRequirement
 
-	Budget    Money
+	Budget   Money
+	TimeZone string
+
 	Interests []Interest
-	TimeZone  string
+
+	StartCoordinates Coordinates
 }
 
 func (t *Trip) Validate() error {

@@ -7,13 +7,13 @@ import (
 )
 
 type RouteDay struct {
-	ID int
-
-	Date      time.Time
-	DayNumber int
+	Date time.Time
 
 	Stops []RouteStop
 	Legs  []RouteLeg
+
+	ID        int
+	DayNumber int
 }
 
 func (d *RouteDay) Validate() error {

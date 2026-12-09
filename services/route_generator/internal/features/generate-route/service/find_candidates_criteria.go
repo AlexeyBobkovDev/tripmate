@@ -7,7 +7,7 @@ import (
 )
 
 type FindCandidatesCriteria struct {
+	Date      time.Time
 	CityName  string
 	Interests []domain.Interest
-	Date      time.Time
 }
