@@ -83,6 +83,48 @@ func TestTripsRepository_CreateTrip_Success(t *testing.T) {
 	assert.Equal(t, expectedTrip, *actualTrip)
 }
 
+// A failed commit must not be reported as success: the caller would treat an
+// uncommitted trip as persisted.
+func TestTripsRepository_CreateTrip_CommitErrorIsReturned(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockTx := mocks.NewMockTx(ctrl)
+	mockRow := mocks.NewMockRow(ctrl)
+	tripsRepository := NewTripsRepository(mockPool)
+
+	tripCreate := testTripCreateFixture(42)
+	expectedTrip := testTripFixture()
+	commitErr := errors.New("commit failed")
+
+	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
+	mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
+	mockTx.EXPECT().QueryRow(
+		gomock.Any(),
+		createTripQuery,
+		tripCreate.OwnerID,
+		tripCreate.Name,
+		tripCreate.PlanningArea,
+		tripCreate.StartCoordinates.Latitude,
+		tripCreate.StartCoordinates.Longitude,
+		tripCreate.StartDate,
+		tripCreate.EndDate,
+		gomock.Any(),
+		gomock.Any(),
+		tripCreate.Budget.AmountMinorUnits,
+		tripCreate.Budget.Currency,
+		tripCreate.Interests,
+		tripCreate.TimeZone,
+	).Return(mockRow)
+	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(fillTripScan(t, expectedTrip))
+	mockTx.EXPECT().Commit(gomock.Any()).Return(commitErr)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+
+	actualTrip, err := tripsRepository.CreateTrip(context.Background(), tripCreate.OwnerID, tripCreate)
+
+	require.ErrorIs(t, err, commitErr)
+	assert.Nil(t, actualTrip)
+}
+
 func TestTripsRepository_CreateTrip_ScanError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
@@ -214,10 +256,10 @@ func TestTripsRepository_CreateTrip_BeginError(t *testing.T) {
 
 func TestTripsRepository_CreateTrip_InvalidDailyScheduleTime(t *testing.T) {
 	tests := []struct {
+		expectedError error
 		name          string
 		startTime     string
 		endTime       string
-		expectedError error
 	}{
 		{
 			name:          "invalid start time",

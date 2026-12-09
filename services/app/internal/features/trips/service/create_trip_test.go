@@ -78,9 +78,9 @@ func TestTripsService_CreateTrip_ValidationError(t *testing.T) {
 	tripsService := NewTripsService(mockTripsRepository)
 
 	tests := []struct {
+		trip    domain.TripCreate
 		name    string
 		ownerID int
-		trip    domain.TripCreate
 	}{
 		{
 			name:    "invalid owner ID",
@@ -105,7 +105,7 @@ func TestTripsService_CreateTrip_ValidationError(t *testing.T) {
 
 			returnedTrip, err := tripsService.CreateTrip(context.Background(), tt.ownerID, &tt.trip)
 			require.Nil(t, returnedTrip)
-			assert.Error(t, err)
+			require.Error(t, err)
 		})
 	}
 }
@@ -148,5 +148,5 @@ func TestTripsService_CreateTrip_RepositoryError(t *testing.T) {
 
 	returnedTrip, err := tripsService.CreateTrip(context.Background(), tripCreate.OwnerID, &tripCreate)
 	require.Nil(t, returnedTrip)
-	assert.ErrorIs(t, err, repoError)
+	require.ErrorIs(t, err, repoError)
 }

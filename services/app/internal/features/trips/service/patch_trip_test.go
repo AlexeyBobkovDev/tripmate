@@ -244,9 +244,65 @@ func TestTripsService_PatchTrip_ApplyPatchError(t *testing.T) {
 	assert.Nil(t, res)
 }
 
+func TestTripsService_PatchTrip_RejectsMultiDayDates(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockRepo := mocks.NewMockTripsRepository(ctrl)
+	srv := NewTripsService(mockRepo)
+
+	startDate := time.Now().UTC().AddDate(0, 0, 2).Truncate(24 * time.Hour)
+	existingTrip := &domain.Trip{
+		ID:               1,
+		OwnerID:          1,
+		Version:          1,
+		Name:             "Single-day trip",
+		PlanningArea:     "Moscow",
+		StartCoordinates: domain.Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+		StartDate:        startDate,
+		EndDate:          startDate,
+		DailySchedule:    domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"},
+		MealRequirements: []domain.MealRequirement{},
+		Budget:           domain.Money{AmountMinorUnits: 100000, Currency: "RUB"},
+		Interests:        []domain.Interest{domain.InterestHistory},
+		TimeZone:         "Europe/Moscow",
+		CreatedAt:        startDate.AddDate(0, 0, -2),
+		UpdatedAt:        startDate.AddDate(0, 0, -2),
+	}
+
+	// Changing only the start date while keeping the original end date turns a
+	// one-day trip into a multi-day trip, which the product does not support.
+	newStartDate := startDate.AddDate(0, 0, 1)
+	tripPatch := domain.NewTripPatch(
+		1,
+		1,
+		domain.Nullable[string]{Value: nil, Set: false},
+		domain.Nullable[string]{Value: nil, Set: false},
+		domain.Nullable[domain.Coordinates]{Value: nil, Set: false},
+		domain.Nullable[time.Time]{Value: &newStartDate, Set: true},
+		domain.Nullable[time.Time]{Value: nil, Set: false},
+		domain.Nullable[domain.DailySchedule]{Value: nil, Set: false},
+		domain.Nullable[[]domain.MealRequirement]{Value: nil, Set: false},
+		domain.Nullable[domain.Money]{Value: nil, Set: false},
+		domain.Nullable[[]domain.Interest]{Value: nil, Set: false},
+		domain.Nullable[string]{Value: nil, Set: false},
+	)
+
+	mockRepo.EXPECT().
+		GetTrip(context.Background(), 1, 1).
+		Return(existingTrip, nil)
+	mockRepo.EXPECT().
+		PatchTrip(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+		Times(0)
+
+	res, err := srv.PatchTrip(context.Background(), 1, 1, tripPatch)
+	require.ErrorIs(t, err, core_errors.ErrInvalidTripEndDate)
+	require.ErrorIs(t, err, core_errors.ErrBadRequest)
+	assert.Nil(t, res)
+	assert.True(t, existingTrip.StartDate.Equal(startDate), "a rejected patch must not mutate the loaded trip")
+	assert.True(t, existingTrip.EndDate.Equal(startDate))
+}
+
 func TestTripsService_PatchTrip_RepositoryError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockRepo := mocks.NewMockTripsRepository(ctrl)
 	srv := NewTripsService(mockRepo)
@@ -268,13 +324,12 @@ func TestTripsService_PatchTrip_RepositoryError(t *testing.T) {
 
 func TestTripsService_PatchTrip_TransactionCommitError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockRepo := mocks.NewMockTripsRepository(ctrl)
 	srv := NewTripsService(mockRepo)
 
 	tripPatch := domain.TripPatch{
-		Name: domain.Nullable[string]{Value: stringPtr("Updated Trip"), Set: true},
+		Name: domain.Nullable[string]{Value: new("Updated Trip"), Set: true},
 	}
 
 	commitError := errors.New("commit error")
@@ -285,8 +340,4 @@ func TestTripsService_PatchTrip_TransactionCommitError(t *testing.T) {
 
 	_, err := srv.PatchTrip(context.Background(), 1, 1, &tripPatch)
 	require.ErrorIs(t, err, commitError)
-}
-
-func stringPtr(s string) *string {
-	return &s
 }

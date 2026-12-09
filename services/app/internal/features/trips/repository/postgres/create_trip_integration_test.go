@@ -107,7 +107,7 @@ func TestTripsRepository_CreateTrip_Integration_InvalidMealType_NoPartialTripCre
 
 	createdTrip, err := tripsRepository.CreateTrip(ctx, ownerID, tripCreate)
 
-	assert.Error(t, err, "creating a trip with an invalid meal type must fail")
+	require.Error(t, err, "creating a trip with an invalid meal type must fail")
 	assert.Nil(t, createdTrip)
 
 	var tripCounter int

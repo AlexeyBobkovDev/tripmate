@@ -57,7 +57,7 @@ func TestTripsTransportHTTP_CreateTrip_Success(t *testing.T) {
 
 	var trip TripResponse
 	if err := json.NewDecoder(rec.Body).Decode(&trip); err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 	assert.Equal(t, testExpectedTripResponse().ID, trip.ID)
 	assert.Equal(t, testExpectedTripResponse().OwnerID, trip.OwnerID)
@@ -110,7 +110,7 @@ func TestTripsTransportHTTP_CreateTrip_ServiceError(t *testing.T) {
 
 	var returnedServiceError core_http_response.ErrorResponse
 	if err := json.NewDecoder(rec.Body).Decode(&returnedServiceError); err != nil {
-		t.Fatal(err)
+		require.NoError(t, err)
 	}
 
 	assert.Equal(t, "failed to create trip", returnedServiceError.Message)
@@ -428,7 +428,6 @@ func TestTripsTransportHTTP_CreateTrip_InvalidTripDates(t *testing.T) {
 
 func TestTripsTransportHTTP_CreateTrip_InvalidBirthdate(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockService := mocks.NewMockTripsService(ctrl)
 	tripsTransport := NewTripsHTTPHandler(mockService)
@@ -460,7 +459,6 @@ func TestTripsTransportHTTP_CreateTrip_InvalidBirthdate(t *testing.T) {
 
 func TestTripsTransportHTTP_CreateTrip_TransactionCommitError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockService := mocks.NewMockTripsService(ctrl)
 	tripsTransport := NewTripsHTTPHandler(mockService)
@@ -503,7 +501,6 @@ func TestTripsTransportHTTP_CreateTrip_TransactionCommitError(t *testing.T) {
 
 func TestTripsTransportHTTP_CreateTrip_ParseError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	mockService := mocks.NewMockTripsService(ctrl)
 	tripsTransport := NewTripsHTTPHandler(mockService)

@@ -1,6 +1,7 @@
 package trips_transport_http
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -30,7 +31,7 @@ func createTripRequestBody(mealRequirements string) string {
 func decodeCreateTripRequest(t *testing.T, body string) error {
 	t.Helper()
 
-	request := httptest.NewRequest(
+	request := httptest.NewRequestWithContext(context.Background(),
 		http.MethodPost,
 		"/trips/1",
 		strings.NewReader(body),

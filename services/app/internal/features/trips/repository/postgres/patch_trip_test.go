@@ -108,6 +108,62 @@ func TestTripsRepository_PatchTrip_Success(t *testing.T) {
 	assert.Equal(t, expectedTrip, *actualTrip)
 }
 
+// A failed commit must not be reported as success: the caller would treat an
+// uncommitted patch as persisted.
+func TestTripsRepository_PatchTrip_CommitErrorIsReturned(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockTx := mocks.NewMockTx(ctrl)
+	mockRow := mocks.NewMockRow(ctrl)
+	tripsRepository := NewTripsRepository(mockPool)
+
+	ownerID := 1
+	tripID := 1
+	tripPatch := testTripFixture()
+	tripPatch.ID = tripID
+	tripPatch.OwnerID = ownerID
+	tripPatch.Version = 2
+
+	expectedTrip := tripPatch
+	expectedTrip.Version = 3
+	commitErr := errors.New("commit failed")
+
+	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
+	mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
+	mockTx.EXPECT().
+		QueryRow(
+			gomock.Any(),
+			patchTripQuery,
+			ownerID,
+			tripID,
+			tripPatch.Version,
+			tripPatch.Name,
+			tripPatch.PlanningArea,
+			tripPatch.StartCoordinates.Latitude,
+			tripPatch.StartCoordinates.Longitude,
+			tripPatch.StartDate,
+			tripPatch.EndDate,
+			gomock.Any(),
+			gomock.Any(),
+			tripPatch.Budget.AmountMinorUnits,
+			tripPatch.Budget.Currency,
+			tripPatch.Interests,
+			tripPatch.TimeZone,
+		).
+		Return(mockRow)
+	mockRow.EXPECT().
+		Scan(anyArgs(tripScanDestinationsAmount)...).
+		DoAndReturn(fillTripScan(t, expectedTrip))
+	mockTx.EXPECT().Exec(gomock.Any(), deleteTripMealRequirementsQuery, tripID).Return(pgconn.CommandTag{}, nil)
+	mockTx.EXPECT().Commit(gomock.Any()).Return(commitErr)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+
+	actualTrip, err := tripsRepository.PatchTrip(context.Background(), ownerID, tripID, &tripPatch)
+
+	require.ErrorIs(t, err, commitErr)
+	assert.Nil(t, actualTrip)
+}
+
 func TestTripsRepository_PatchTrip_ScanError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
@@ -377,10 +433,10 @@ func TestTripsRepository_PatchTrip_BeginError(t *testing.T) {
 
 func TestTripsRepository_PatchTrip_InvalidDailyScheduleTime(t *testing.T) {
 	tests := []struct {
+		expectedError error
 		name          string
 		startTime     string
 		endTime       string
-		expectedError error
 	}{
 		{
 			name:          "invalid start time",
