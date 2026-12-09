@@ -22,11 +22,13 @@ func RouteGeneratorResponseTest(
 		time.UTC,
 	)
 
+	// TripMate only supports one-day trips, so the generated route fixture is
+	// intentionally a single day. Tests that need a multi-day response must
+	// construct it explicitly (see the one-day-rule regression tests).
 	return &route_generator_api_v1.GenerateRouteResponse{
 		Status: route_generator_api_v1.RouteStatus_ROUTE_STATUS_GENERATED,
 		Days: []*route_generator_api_v1.RouteDay{
 			routeGeneratorDayTest(1, firstDayDate, 100),
-			routeGeneratorDayTest(2, firstDayDate.AddDate(0, 0, 1), 200),
 		},
 	}
 }
@@ -57,6 +59,7 @@ func routeGeneratorDayTest(
 			Latitude:  55.7539 + float64(dayNumber)/1000,
 			Longitude: 37.6208 + float64(dayNumber)/1000,
 		},
+		OpeningHoursStatus:   route_generator_api_v1.OpeningHoursStatus_OPENING_HOURS_STATUS_KNOWN,
 		ArrivalTime:          timestamppb.New(date.Add(9 * time.Hour)),
 		DepartureTime:        timestamppb.New(date.Add(11 * time.Hour)),
 		VisitDurationMinutes: 90,
@@ -80,6 +83,7 @@ func routeGeneratorDayTest(
 			Latitude:  55.7639 + float64(dayNumber)/1000,
 			Longitude: 37.6308 + float64(dayNumber)/1000,
 		},
+		OpeningHoursStatus:   route_generator_api_v1.OpeningHoursStatus_OPENING_HOURS_STATUS_KNOWN,
 		ArrivalTime:          timestamppb.New(date.Add(12 * time.Hour)),
 		DepartureTime:        timestamppb.New(date.Add(13*time.Hour + 30*time.Minute)),
 		VisitDurationMinutes: 45,
@@ -93,8 +97,8 @@ func routeGeneratorDayTest(
 		Legs: []*route_generator_api_v1.RouteLeg{
 			{
 				Id:         int64(dayNumber),
-				FromStopId: int32(firstStop.Position),
-				ToStopId:   int32(secondStop.Position),
+				FromStopId: firstStop.Position,
+				ToStopId:   secondStop.Position,
 				TravelMode: route_generator_api_v1.TravelMode_TRAVEL_MODE_WALKING,
 				Distance:   1500,
 				Duration:   durationpb.New(15 * time.Minute),
