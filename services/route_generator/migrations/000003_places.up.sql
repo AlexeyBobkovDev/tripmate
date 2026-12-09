@@ -5,6 +5,46 @@ CREATE TYPE route_generator.place_type AS ENUM (
     'event'
     );
 
+CREATE TYPE route_generator.opening_hours_status AS ENUM (
+    'known',
+    'unrestricted',
+    'unknown'
+);
+
+CREATE TYPE route_generator.place_category AS ENUM(
+    'museum',
+    'art_gallery',
+    'theater',
+    'cinema',
+    'monument',
+    'historical_site',
+    'religious_site',
+    'park',
+    'garden',
+    'square',
+    'street',
+    'architecture',
+    'observation_deck',
+    'entertainment',
+    'restaurant',
+    'cafe',
+    'bar',
+    'shopping',
+    'market',
+    'nature',
+    'zoo',
+    'aquarium',
+    'sports',
+    'event_venue'
+);
+
+CREATE TYPE route_generator.place_interest AS ENUM(
+    'history',
+    'nature',
+    'food',
+    'architecture'
+);
+
 CREATE TABLE IF NOT EXISTS route_generator.places
 (
     id                     BIGSERIAL PRIMARY KEY,
@@ -12,14 +52,15 @@ CREATE TABLE IF NOT EXISTS route_generator.places
     name                   VARCHAR(255)               NOT NULL,
     description            TEXT                       NOT NULL,
     place_type             route_generator.place_type NOT NULL,
-    categories             TEXT[]                     NOT NULL,
-    interests              TEXT[]                     NOT NULL,
+    categories             route_generator.place_category[]                     NOT NULL,
+    interests              route_generator.place_interest[]                     NOT NULL,
     location               GEOGRAPHY(POINT, 4326)     NOT NULL,
     address                TEXT                       NOT NULL,
     website_url            TEXT UNIQUE,
     phone                  VARCHAR(32),
     visit_duration_minutes SMALLINT                   NOT NULL,
     status                 VARCHAR(30)                NOT NULL,
+    opening_hours_status route_generator.opening_hours_status NOT NULL,
     created_at             TIMESTAMPTZ                NOT NULL DEFAULT NOW(),
     updated_at             TIMESTAMPTZ                NOT NULL DEFAULT NOW(),
 
