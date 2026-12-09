@@ -7,13 +7,14 @@ import (
 )
 
 type RouteDay struct {
-	ID int `json:"id"    example:"1"`
-
-	Date      time.Time `json:"date"         example:"2026-10-28T12:00:00Z"`
-	DayNumber int       `json:"day_number"   example:"1"`
+	Date time.Time `json:"date"         example:"2026-10-28T12:00:00Z"`
 
 	Stops []RouteStop
 	Legs  []RouteLeg
+
+	ID int `json:"id"    example:"1"`
+
+	DayNumber int `json:"day_number"   example:"1"`
 }
 
 func (d *RouteDay) Validate() error {

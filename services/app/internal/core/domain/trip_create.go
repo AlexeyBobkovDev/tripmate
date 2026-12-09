@@ -14,13 +14,15 @@ type TripCreate struct {
 
 	Budget Money
 
-	Name             string
-	PlanningArea     string
-	StartCoordinates Coordinates
+	Name         string
+	PlanningArea string
+
+	TimeZone string
 
 	Interests []Interest
-	TimeZone  string
-	OwnerID   int
+
+	StartCoordinates Coordinates
+	OwnerID          int
 }
 
 func (t *TripCreate) Validate() error {

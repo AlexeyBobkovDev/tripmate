@@ -11,13 +11,13 @@ type User struct {
 	BirthDate   time.Time
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
+	DeletedAt   *time.Time
 	Name        string
 	Surname     string
 	Username    string
 	Description string
 	Email       string
 	PhoneNumber string
-	DeletedAt   *time.Time
 	ID          int
 	Version     int
 }

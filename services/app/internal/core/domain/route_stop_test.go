@@ -13,9 +13,9 @@ func TestRouteStop_Validate(t *testing.T) {
 	websiteURL := "https://stop.example.com"
 
 	tests := []struct {
-		stop    RouteStop
 		wantErr error
 		name    string
+		stop    RouteStop
 	}{
 		{
 			name: "valid stop",

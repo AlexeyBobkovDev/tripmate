@@ -40,9 +40,9 @@ func TestTrip_Validate(t *testing.T) {
 	}
 
 	tests := []struct {
-		trip    Trip
 		wantErr error
 		name    string
+		trip    Trip
 	}{
 		{
 			name: "valid trip",

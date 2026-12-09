@@ -16,21 +16,22 @@ type Trip struct {
 
 	CreatedAt time.Time
 	UpdatedAt time.Time
+	DeletedAt *time.Time
 
 	Budget Money
 
-	Name             string
-	PlanningArea     string
-	StartCoordinates Coordinates
+	Name         string
+	PlanningArea string
+
+	TimeZone string
 
 	Interests []Interest
-	TimeZone  string
+
+	StartCoordinates Coordinates
 
 	ID      int
 	OwnerID int
 	Version int
-
-	DeletedAt *time.Time
 }
 
 func (t *Trip) Validate() error {

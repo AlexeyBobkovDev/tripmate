@@ -18,8 +18,7 @@ import (
 type CreateTripRequest struct {
 	Name string `json:"name"           validate:"required,min=1,max=100"       example:"Walk around Moscow"`
 
-	PlanningArea     string             `json:"planning_area"  validate:"required,min=1,max=100"       example:"Moscow"`
-	StartCoordinates domain.Coordinates `json:"start_location" validate:"required"`
+	PlanningArea string `json:"planning_area"  validate:"required,min=1,max=100"       example:"Moscow"`
 
 	StartDate string `json:"start_date"     validate:"required,datetime=2006-01-02" example:"2027-03-04"`
 	EndDate   string `json:"end_date"       validate:"required,datetime=2006-01-02" example:"2027-03-04"`
@@ -27,9 +26,13 @@ type CreateTripRequest struct {
 	DailySchedule    domain.DailySchedule        `json:"daily_schedule"       validate:"required"`
 	MealRequirements []MealRequirementRequestDTO `json:"meal_requirements"    validate:"required,dive"`
 
-	Budget    domain.Money      `json:"budget"         validate:"required"`
 	Interests []domain.Interest `json:"interests"      validate:"required,min=1"`
-	TimeZone  string            `json:"time_zone"      validate:"required"                     example:"Europe/Moscow"`
+
+	TimeZone string `json:"time_zone"      validate:"required"                     example:"Europe/Moscow"`
+
+	Budget domain.Money `json:"budget"         validate:"required"`
+
+	StartCoordinates domain.Coordinates `json:"start_location" validate:"required"`
 }
 
 func (request *CreateTripRequest) Validate() error {

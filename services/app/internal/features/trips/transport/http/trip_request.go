@@ -9,8 +9,8 @@ import (
 type MealRequirementRequestDTO struct {
 	Type     domain.MealType   `json:"meal_type"  validate:"required,oneof=breakfast lunch dinner"  example:"breakfast"`
 	Window   domain.TimeWindow `json:"window"`
-	Duration int               `json:"duration_minutes"  validate:"required,min=1,max=1440" example:"60"`
 	Budget   domain.Money      `json:"budget"`
+	Duration int               `json:"duration_minutes"  validate:"required,min=1,max=1440" example:"60"`
 }
 
 func (mr *MealRequirementRequestDTO) ToDomain() domain.MealRequirement {

@@ -78,8 +78,8 @@ func TestTripsService_CreateTrip_ValidationError(t *testing.T) {
 	tripsService := NewTripsService(mockTripsRepository)
 
 	tests := []struct {
-		trip    domain.TripCreate
 		name    string
+		trip    domain.TripCreate
 		ownerID int
 	}{
 		{

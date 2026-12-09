@@ -16,9 +16,9 @@ func TestTripPatch_Validate(t *testing.T) {
 	laterDate := now.Add(48 * time.Hour)
 
 	tests := []struct {
-		patch   TripPatch
 		wantErr error
 		name    string
+		patch   TripPatch
 	}{
 		{
 			name: "valid patch - all fields set",

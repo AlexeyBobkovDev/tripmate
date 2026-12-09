@@ -80,8 +80,8 @@ func (l *RateLimiter) Reset() {
 }
 
 type RateLimiterStore struct {
-	mu           sync.RWMutex
 	users        map[string]*RateLimiter
+	mu           sync.RWMutex
 	WindowSize   time.Duration
 	MaxReqAmount int
 }

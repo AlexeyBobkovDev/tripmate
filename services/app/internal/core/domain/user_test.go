@@ -15,9 +15,9 @@ func TestUser_Validate(t *testing.T) {
 	now := time.Now()
 
 	tests := []struct {
-		user    User
 		wantErr error
 		name    string
+		user    User
 	}{
 		{
 			name: "valid user",

@@ -3,14 +3,15 @@ package domain
 import "time"
 
 type RouteLeg struct {
+	TravelMode TravelMode `json:"travel_mode"                              example:"walking"`
+
 	ID int `json:"id"    example:"1"`
 
 	FromStopID int `json:"from_stop_id"   example:"1"`
 	ToStopID   int `json:"to_stop_id"     example:"1"`
 
-	TravelMode TravelMode    `json:"travel_mode"                              example:"walking"`
-	Distance   int           `json:"distance"                                 example:"100"`
-	Duration   time.Duration `json:"duration"      swaggertype:"integer"      example:"800"`
+	Distance int           `json:"distance"                                 example:"100"`
+	Duration time.Duration `json:"duration"      swaggertype:"integer"      example:"800"`
 }
 
 func (l *RouteLeg) Validate() error {

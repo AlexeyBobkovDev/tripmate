@@ -16,8 +16,8 @@ const (
 
 type MealRequirement struct {
 	Window   TimeWindow    `json:"window"`
-	Budget   Money         `json:"budget"`
 	Type     MealType      `json:"meal_type"                               example:"breakfast"`
+	Budget   Money         `json:"budget"`
 	Duration time.Duration `json:"duration_minutes"  swaggertype:"integer" example:"60"`
 }
 

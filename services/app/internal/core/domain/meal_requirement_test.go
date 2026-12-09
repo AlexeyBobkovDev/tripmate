@@ -12,8 +12,8 @@ import (
 func TestMealRequirement_Validate(t *testing.T) {
 	tests := []struct {
 		wantErr     error
-		requirement MealRequirement
 		name        string
+		requirement MealRequirement
 	}{
 		{
 			name: "valid breakfast requirement",

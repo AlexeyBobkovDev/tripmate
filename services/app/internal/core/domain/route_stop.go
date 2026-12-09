@@ -8,14 +8,13 @@ type RouteStop struct {
 	ArrivalTime   time.Time `json:"arrival_time"          example:"2026-10-28T12:00:00Z"`
 	DepartureTime time.Time `json:"departure_time"        example:"2026-10-28T14:00:00Z"`
 
-	Name                 string     `json:"name"            example:"Name"`
-	Description          string     `json:"description"     example:"Description"`
-	Categories           []Category `json:"categories"`
-	Interests            []Interest `json:"interests"       example:"[history]"`
-	Address              string     `json:"address"         example:"Russia, Nizhny Novgorod, Upper Volga Embankment, 7"`
-	WebsiteURL           *string    `json:"website_url"`
-	Phone                *string    `json:"phone"`
-	VisitDurationMinutes int        `json:"visit_duration_minutes"   example:"60"`
+	Name        string     `json:"name"            example:"Name"`
+	Description string     `json:"description"     example:"Description"`
+	Categories  []Category `json:"categories"`
+	Interests   []Interest `json:"interests"       example:"[history]"`
+	Address     string     `json:"address"         example:"Russia, Nizhny Novgorod, Upper Volga Embankment, 7"`
+	WebsiteURL  *string    `json:"website_url"`
+	Phone       *string    `json:"phone"`
 
 	OpeningHoursStatus OpeningHoursStatus `json:"opening_hours_status"      example:"unrestricted"`
 
@@ -27,6 +26,8 @@ type RouteStop struct {
 	PlaceID int `json:"place_id"     example:"1"`
 
 	Position int `json:"position"         example:"1"`
+
+	VisitDurationMinutes int `json:"visit_duration_minutes"   example:"60"`
 }
 
 func (s *RouteStop) Validate() error {

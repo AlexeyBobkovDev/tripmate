@@ -17,21 +17,24 @@ import (
 )
 
 type PatchTripRequest struct {
-	Version int `json:"version"        validate:"min=1"                  example:"5"`
-
-	Name             core_http_types.Nullable[string]             `json:"name"              swaggertype:"string"    example:"Walk around NYC"`
-	PlanningArea     core_http_types.Nullable[string]             `json:"planning_area"     swaggertype:"string"    example:"NYC"`
-	StartCoordinates core_http_types.Nullable[domain.Coordinates] `json:"start_location"`
+	Name         core_http_types.Nullable[string] `json:"name"              swaggertype:"string"    example:"Walk around NYC"`
+	PlanningArea core_http_types.Nullable[string] `json:"planning_area"     swaggertype:"string"    example:"NYC"`
 
 	StartDate core_http_types.Nullable[string] `json:"start_date"   swaggertype:"string"   example:"2026-11-14"`
 	EndDate   core_http_types.Nullable[string] `json:"end_date"     swaggertype:"string"   example:"2026-11-14"`
 
-	DailySchedule    core_http_types.Nullable[domain.DailySchedule]        `json:"daily_schedule"`
-	MealRequirements core_http_types.Nullable[[]MealRequirementRequestDTO] `json:"meal_requirements"`
+	DailySchedule core_http_types.Nullable[domain.DailySchedule] `json:"daily_schedule"`
 
-	Budget    core_http_types.Nullable[domain.Money]      `json:"budget"`
 	Interests core_http_types.Nullable[[]domain.Interest] `json:"interests"`
 	TimeZone  core_http_types.Nullable[string]            `json:"time_zone"        swaggertype:"string"        example:"Europe/Moscow"`
+
+	Budget core_http_types.Nullable[domain.Money] `json:"budget"`
+
+	MealRequirements core_http_types.Nullable[[]MealRequirementRequestDTO] `json:"meal_requirements"`
+
+	StartCoordinates core_http_types.Nullable[domain.Coordinates] `json:"start_location"`
+
+	Version int `json:"version"        validate:"min=1"                  example:"5"`
 }
 
 func (request *PatchTripRequest) Validate() error {

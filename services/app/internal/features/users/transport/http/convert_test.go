@@ -21,9 +21,9 @@ func mustParseDate(date string) time.Time {
 func TestUserDTOFromDomain(t *testing.T) {
 	createdAt, updatedAt, deletedAt := time.Now(), time.Now(), time.Now()
 	tests := []struct {
-		expectedOutput UserResponse
 		input          *domain.User
 		name           string
+		expectedOutput UserResponse
 	}{
 		{
 			name: "active user",

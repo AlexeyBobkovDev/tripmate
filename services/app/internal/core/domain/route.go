@@ -3,17 +3,18 @@ package domain
 import "time"
 
 type Route struct {
+	Status RouteStatus
+
+	CreatedAt time.Time
+	UpdatedAt time.Time
+
+	Days []RouteDay
+
 	ID     int
 	TripID int
 
 	TripVersion int
 	Version     int
-
-	Status RouteStatus
-	Days   []RouteDay
-
-	CreatedAt time.Time
-	UpdatedAt time.Time
 }
 
 func (r *Route) Validate() error {

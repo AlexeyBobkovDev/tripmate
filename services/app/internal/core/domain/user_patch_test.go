@@ -29,9 +29,9 @@ func TestUserPatchValidate(t *testing.T) {
 	invalidBirthDate := now.AddDate(-10, 0, 0)
 
 	tests := []struct {
-		patch   UserPatch
 		wantErr error
 		name    string
+		patch   UserPatch
 	}{
 		{
 			name: "valid patch with no fields set",
