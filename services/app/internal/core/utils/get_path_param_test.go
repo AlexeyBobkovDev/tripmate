@@ -101,7 +101,7 @@ func TestGetPathParam_WithMultipleParams(t *testing.T) {
 	assert.Empty(t, core_utils.GetPathParam(r, "nonexistent"))
 }
 
-func newRequestWithPathParam(name string, value string) *http.Request {
+func newRequestWithPathParam(name, value string) *http.Request {
 	r, err := http.NewRequestWithContext(
 		context.Background(),
 		http.MethodGet,

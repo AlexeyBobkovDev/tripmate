@@ -126,7 +126,7 @@ func TestGetQueryParam_WithComplexQuery(t *testing.T) {
 	assert.Empty(t, core_utils.GetQueryParam(r, "nonexistent"))
 }
 
-func newRequestWithQueryParam(name string, value string) *http.Request {
+func newRequestWithQueryParam(name, value string) *http.Request {
 	r, err := http.NewRequestWithContext(
 		context.Background(),
 		http.MethodGet,
