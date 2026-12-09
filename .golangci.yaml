@@ -8,6 +8,11 @@ run:
   timeout: 5m
   tests: true
   allow-parallel-runners: true
+  # Tagged suites (integration/e2e) are not linted by default because they
+  # carry a large backlog of test-only findings. Lint them explicitly with:
+  #   golangci-lint run --build-tags integration,e2e ./...
+  # Never let linting rewrite go.mod/go.sum; a dirty module is a CI failure.
+  modules-download-mode: readonly
 
 # ============================================================
 # LINTERS
@@ -35,6 +40,7 @@ linters:
     - errorlint
     - errname
     - nilerr
+    - nilnesserr
     - err113
 
     # -------------------------
@@ -58,7 +64,6 @@ linters:
     - gocritic
     - revive
     - gocyclo
-    - cyclop
     - goconst
     - dupl
     - unconvert
@@ -70,6 +75,9 @@ linters:
     - nakedret
     - predeclared
     - whitespace
+    - musttag
+    - usestdlibvars
+    - gocheckcompilerdirectives
 
     # -------------------------
     # Security
@@ -110,10 +118,6 @@ linters:
 
     gocyclo:
       min-complexity: 15
-
-    cyclop:
-      max-complexity: 15
-      package-average: 0
 
     goconst:
       min-len: 3
@@ -158,11 +162,12 @@ linters:
           - dupl
           - goconst
           - gocyclo
-          - cyclop
           - gosec
           - err113
           - errcheck
           - godox
+          - musttag
+          - usestdlibvars
 
 # ============================================================
 # FORMATTERS
