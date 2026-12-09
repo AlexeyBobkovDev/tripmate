@@ -1,6 +1,7 @@
 package core_utils_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 
@@ -66,7 +67,8 @@ func TestGetQueryParam(t *testing.T) {
 }
 
 func TestGetQueryParam_WithMultipleParams(t *testing.T) {
-	r, err := http.NewRequest(
+	r, err := http.NewRequestWithContext(
+		context.Background(),
 		http.MethodGet,
 		"http://example.com?name=Alexey&age=15&city=Dunkirk",
 		nil,
@@ -79,11 +81,12 @@ func TestGetQueryParam_WithMultipleParams(t *testing.T) {
 	assert.Equal(t, "Alexey", core_utils.GetQueryParam(r, "name"))
 	assert.Equal(t, "15", core_utils.GetQueryParam(r, "age"))
 	assert.Equal(t, "Dunkirk", core_utils.GetQueryParam(r, "city"))
-	assert.Equal(t, "", core_utils.GetQueryParam(r, "nonexistent"))
+	assert.Empty(t, core_utils.GetQueryParam(r, "nonexistent"))
 }
 
 func TestGetQueryParam_WithEncodedValues(t *testing.T) {
-	r, err := http.NewRequest(
+	r, err := http.NewRequestWithContext(
+		context.Background(),
 		http.MethodGet,
 		"http://example.com?search=hello%20world&query=test%26example",
 		nil,
@@ -105,7 +108,8 @@ func TestGetQueryParam_WithEmptyRequest(t *testing.T) {
 }
 
 func TestGetQueryParam_WithComplexQuery(t *testing.T) {
-	r, err := http.NewRequest(
+	r, err := http.NewRequestWithContext(
+		context.Background(),
 		http.MethodGet,
 		"http://example.com?filter=active&sort=asc&page=1&limit=20&search=test+query",
 		nil,
@@ -119,11 +123,12 @@ func TestGetQueryParam_WithComplexQuery(t *testing.T) {
 	assert.Equal(t, "1", core_utils.GetQueryParam(r, "page"))
 	assert.Equal(t, "20", core_utils.GetQueryParam(r, "limit"))
 	assert.Equal(t, "test query", core_utils.GetQueryParam(r, "search"))
-	assert.Equal(t, "", core_utils.GetQueryParam(r, "nonexistent"))
+	assert.Empty(t, core_utils.GetQueryParam(r, "nonexistent"))
 }
 
 func newRequestWithQueryParam(name string, value string) *http.Request {
-	r, err := http.NewRequest(
+	r, err := http.NewRequestWithContext(
+		context.Background(),
 		http.MethodGet,
 		"http://example.com",
 		nil,
@@ -140,7 +145,8 @@ func newRequestWithQueryParam(name string, value string) *http.Request {
 }
 
 func BenchmarkGetQueryParam_OneParam(b *testing.B) {
-	r, err := http.NewRequest(
+	r, err := http.NewRequestWithContext(
+		context.Background(),
 		http.MethodGet,
 		"http://example.com?name=Alexey",
 		nil,
@@ -157,7 +163,8 @@ func BenchmarkGetQueryParam_OneParam(b *testing.B) {
 }
 
 func BenchmarkGetQueryParam_ManyParams(b *testing.B) {
-	r, err := http.NewRequest(
+	r, err := http.NewRequestWithContext(
+		context.Background(),
 		http.MethodGet,
 		"http://example.com?name=Alexey&age=15&city=Dunkirk&empty=&query=param",
 		nil,

@@ -1,6 +1,7 @@
 package core_utils_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 
@@ -78,7 +79,8 @@ func TestGetPathParam_EmptyRequest(t *testing.T) {
 }
 
 func TestGetPathParam_WithMultipleParams(t *testing.T) {
-	r, err := http.NewRequest(
+	r, err := http.NewRequestWithContext(
+		context.Background(),
 		http.MethodGet,
 		"http://example.com",
 		nil,
@@ -96,11 +98,12 @@ func TestGetPathParam_WithMultipleParams(t *testing.T) {
 	assert.Equal(t, "123", core_utils.GetPathParam(r, "id"))
 	assert.Equal(t, "test", core_utils.GetPathParam(r, "name"))
 	assert.Equal(t, "general", core_utils.GetPathParam(r, "category"))
-	assert.Equal(t, "", core_utils.GetPathParam(r, "nonexistent"))
+	assert.Empty(t, core_utils.GetPathParam(r, "nonexistent"))
 }
 
 func newRequestWithPathParam(name string, value string) *http.Request {
-	r, err := http.NewRequest(
+	r, err := http.NewRequestWithContext(
+		context.Background(),
 		http.MethodGet,
 		"http://example.com",
 		nil,
@@ -115,7 +118,8 @@ func newRequestWithPathParam(name string, value string) *http.Request {
 }
 
 func BenchmarkGetPathParam_OneParam(b *testing.B) {
-	r, err := http.NewRequest(
+	r, err := http.NewRequestWithContext(
+		context.Background(),
 		http.MethodGet,
 		"http://example.com",
 		nil,
@@ -133,7 +137,8 @@ func BenchmarkGetPathParam_OneParam(b *testing.B) {
 }
 
 func BenchmarkGetPathParam_ManyParams(b *testing.B) {
-	r, err := http.NewRequest(
+	r, err := http.NewRequestWithContext(
+		context.Background(),
 		http.MethodGet,
 		"http://example.com",
 		nil,
