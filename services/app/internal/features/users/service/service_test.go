@@ -55,7 +55,7 @@ func TestUsersService_CreateUser(t *testing.T) {
 		user, err := svc.CreateUser(ctx, userCreate, rawPassword)
 		require.NoError(t, err)
 		assert.NotNil(t, user)
-		assert.Equal(t, 1, user.ID)
+		assert.Equal(t, int64(1), user.ID)
 	})
 
 	t.Run("should return error if password hashing fails", func(t *testing.T) {

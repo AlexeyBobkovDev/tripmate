@@ -25,7 +25,7 @@ type PatchUserRequest struct {
 	BirthDate   core_http_types.Nullable[string] `json:"birth_date"                       swaggertype:"string"     example:"2006-01-02"`
 	Email       core_http_types.Nullable[string] `json:"email"                            swaggertype:"string"     example:"checkemail@gmail.com"`
 	PhoneNumber core_http_types.Nullable[string] `json:"phone_number"                     swaggertype:"string"     example:"+79990746978"`
-	Version     int                              `json:"version"        validate:"min=1"                           example:"1"`
+	Version     int64                            `json:"version"        validate:"min=1"                           example:"1"`
 }
 
 func (request *PatchUserRequest) Validate() error {
@@ -65,7 +65,7 @@ func (h *UsersHTTPHandler) PatchUser(w http.ResponseWriter, r *http.Request) {
 	logger := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
-	userID, err := strconv.Atoi(core_utils.GetPathParam(r, UserIDParam))
+	userID, err := strconv.ParseInt(core_utils.GetPathParam(r, UserIDParam), 10, 64)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			errors.Join(err, core_errors.ErrBadRequest),

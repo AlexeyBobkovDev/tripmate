@@ -136,8 +136,8 @@ type tripRequestBudget struct {
 }
 
 type tripRequestBody struct {
-	OwnerID          int                                              `json:"owner_id"`
-	Version          int                                              `json:"version,omitempty"`
+	OwnerID          int64                                            `json:"owner_id"`
+	Version          int64                                            `json:"version,omitempty"`
 	Name             string                                           `json:"name"`
 	PlanningArea     string                                           `json:"planning_area"`
 	StartCoordinates tripRequestCoordinates                           `json:"start_location"`
@@ -150,7 +150,7 @@ type tripRequestBody struct {
 	TimeZone         string                                           `json:"time_zone"`
 }
 
-func newTripRequestBody(ownerID int, name string) tripRequestBody {
+func newTripRequestBody(ownerID int64, name string) tripRequestBody {
 	startDate := time.Now().Add(48 * time.Hour)
 	endDate := startDate
 
@@ -197,7 +197,7 @@ func marshalJSON(t *testing.T, value any) *bytes.Reader {
 func createTrip(
 	t *testing.T,
 	ctx context.Context,
-	ownerID int,
+	ownerID int64,
 	name string,
 ) *trips_transport_http.TripResponse {
 	t.Helper()
@@ -233,8 +233,8 @@ func createTrip(
 func createRoute(
 	t *testing.T,
 	ctx context.Context,
-	ownerID int,
-	tripID int,
+	ownerID int64,
+	tripID int64,
 ) *routes_transport_http.RouteResponse {
 	t.Helper()
 
@@ -260,8 +260,8 @@ func createRoute(
 func getRoute(
 	t *testing.T,
 	ctx context.Context,
-	tripID int,
-	routeID int,
+	tripID int64,
+	routeID int64,
 ) (*routes_transport_http.RouteResponse, int) {
 	t.Helper()
 
@@ -287,7 +287,7 @@ func getRoute(
 func getRoutes(
 	t *testing.T,
 	ctx context.Context,
-	tripID int,
+	tripID int64,
 ) ([]routes_transport_http.RouteResponse, int) {
 	t.Helper()
 
@@ -313,8 +313,8 @@ func getRoutes(
 func deleteRoute(
 	t *testing.T,
 	ctx context.Context,
-	tripID int,
-	routeID int,
+	tripID int64,
+	routeID int64,
 ) int {
 	t.Helper()
 
@@ -387,7 +387,7 @@ func assertRouteResponseMatchesGenerated(
 		assert.Equal(t, int(generatedDay.DayNumber), actualDay.DayNumber)
 		require.Len(t, actualDay.Stops, len(generatedDay.Stops))
 
-		stopIDsMapping := make(map[int64]int, len(generatedDay.Stops))
+		stopIDsMapping := make(map[int64]int64, len(generatedDay.Stops))
 
 		for _, generatedStop := range generatedDay.Stops {
 			actualStop, stopFound := routeStopByPosition(actualDay, int(generatedStop.Position))
@@ -466,8 +466,8 @@ func routeStopByPosition(day domain.RouteDay, position int) (domain.RouteStop, b
 
 func routeLegByStopIDs(
 	day domain.RouteDay,
-	fromStopID int,
-	toStopID int,
+	fromStopID int64,
+	toStopID int64,
 ) (domain.RouteLeg, bool) {
 	for _, leg := range day.Legs {
 		if leg.FromStopID == fromStopID && leg.ToStopID == toStopID {

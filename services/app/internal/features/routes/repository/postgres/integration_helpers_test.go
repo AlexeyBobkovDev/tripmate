@@ -122,7 +122,7 @@ func routeCreateFixture(daysAmount int) *domain.RouteCreate {
 		days[ind] = routeDayFixture(
 			ind+1,
 			futureRouteDayDate(ind+2),
-			100*(ind+1),
+			int64(100*(ind+1)),
 		)
 	}
 
@@ -147,7 +147,7 @@ func futureRouteDayDate(offsetDays int) time.Time {
 func routeDayFixture(
 	dayNumber int,
 	date time.Time,
-	stopIDBase int,
+	stopIDBase int64,
 ) domain.RouteDay {
 	websiteURL := "https://stop.example.com"
 	phone := "+79990000000"
@@ -193,15 +193,15 @@ func routeDayFixture(
 	}
 
 	return domain.RouteDay{
-		ID:        dayNumber,
+		ID:        int64(dayNumber),
 		Date:      date,
 		DayNumber: dayNumber,
 		Stops:     []domain.RouteStop{firstStop, secondStop},
 		Legs: []domain.RouteLeg{
 			{
-				ID:         dayNumber*10 + 1,
-				FromStopID: firstStop.Position,
-				ToStopID:   secondStop.Position,
+				ID:         int64(dayNumber*10 + 1),
+				FromStopID: int64(firstStop.Position),
+				ToStopID:   int64(secondStop.Position),
 				TravelMode: domain.TravelModeWalking,
 				Distance:   1500,
 				Duration:   15 * time.Minute,
@@ -239,7 +239,7 @@ func assertRouteMatchesCreate(
 		assert.Equal(t, generatedDay.DayNumber, actualDay.DayNumber)
 		require.Len(t, actualDay.Stops, len(generatedDay.Stops))
 
-		stopIDsMapping := make(map[int]int, len(generatedDay.Stops))
+		stopIDsMapping := make(map[int64]int64, len(generatedDay.Stops))
 
 		for _, generatedStop := range generatedDay.Stops {
 			actualStop, stopFound := routeStopByPosition(actualDay, generatedStop.Position)
@@ -266,7 +266,7 @@ func assertRouteMatchesCreate(
 			assertSameInstant(t, generatedStop.ArrivalTime, actualStop.ArrivalTime)
 			assertSameInstant(t, generatedStop.DepartureTime, actualStop.DepartureTime)
 
-			stopIDsMapping[generatedStop.Position] = actualStop.ID
+			stopIDsMapping[int64(generatedStop.Position)] = actualStop.ID
 		}
 
 		require.Len(t, actualDay.Legs, len(generatedDay.Legs))
@@ -377,7 +377,7 @@ func assertRouteRowsPersisted(t *testing.T, route *domain.Route) {
 
 // assertNoRouteDataForTrip verifies that no route, day, stop or leg rows remain
 // for the given trip.
-func assertNoRouteDataForTrip(t *testing.T, tripID int) {
+func assertNoRouteDataForTrip(t *testing.T, tripID int64) {
 	t.Helper()
 
 	queries := map[string]string{
@@ -471,8 +471,8 @@ func routeStopByPosition(day domain.RouteDay, position int) (domain.RouteStop, b
 
 func routeLegByStopIDs(
 	day domain.RouteDay,
-	fromStopID int,
-	toStopID int,
+	fromStopID int64,
+	toStopID int64,
 ) (domain.RouteLeg, bool) {
 	for _, leg := range day.Legs {
 		if leg.FromStopID == fromStopID && leg.ToStopID == toStopID {

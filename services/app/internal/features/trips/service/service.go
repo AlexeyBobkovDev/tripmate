@@ -10,27 +10,27 @@ import (
 type TripsRepository interface {
 	CreateTrip(
 		ctx context.Context,
-		ownerID int,
+		ownerID int64,
 		trip *domain.TripCreate,
 	) (*domain.Trip, error)
 	GetTrip(
 		ctx context.Context,
-		ownerID int,
-		tripID int,
+		ownerID int64,
+		tripID int64,
 	) (*domain.Trip, error)
 	GetTrips(
 		ctx context.Context,
-		ownerID int,
+		ownerID int64,
 	) (*[]domain.Trip, error)
 	DeleteTrip(
 		ctx context.Context,
-		ownerID int,
-		tripID int,
+		ownerID int64,
+		tripID int64,
 	) error
 	PatchTrip(
 		ctx context.Context,
-		ownerID int,
-		tripID int,
+		ownerID int64,
+		tripID int64,
 		trip *domain.Trip,
 	) (*domain.Trip, error)
 }

@@ -14,14 +14,14 @@ func TestValidateID(t *testing.T) {
 	tests := []struct {
 		want error
 		name string
-		id   int
+		id   int64
 	}{
 		{name: "minimum invalid", id: 0, want: core_errors.ErrInvalidID},
 		{name: "negative", id: -1, want: core_errors.ErrInvalidID},
-		{name: "minimum integer", id: math.MinInt, want: core_errors.ErrInvalidID},
+		{name: "minimum integer", id: math.MinInt64, want: core_errors.ErrInvalidID},
 		{name: "one", id: 1},
 		{name: "positive", id: 42},
-		{name: "maximum integer", id: math.MaxInt},
+		{name: "maximum integer", id: math.MaxInt64},
 	}
 
 	for _, tt := range tests {
@@ -40,7 +40,7 @@ func TestValidateVersion(t *testing.T) {
 	tests := []struct {
 		want    error
 		name    string
-		version int
+		version int64
 	}{
 		{name: "zero", version: 0, want: core_errors.ErrInvalidVersion},
 		{name: "negative", version: -1, want: core_errors.ErrInvalidVersion},
@@ -123,7 +123,7 @@ func TestValidateID_EdgeCases(t *testing.T) {
 	tests := []struct {
 		want error
 		name string
-		id   int
+		id   int64
 	}{
 		{name: "minimum integer", id: math.MinInt, want: core_errors.ErrInvalidID},
 		{name: "maximum integer", id: math.MaxInt},
@@ -150,7 +150,7 @@ func TestValidateVersion_EdgeCases(t *testing.T) {
 	tests := []struct {
 		want    error
 		name    string
-		version int
+		version int64
 	}{
 		{name: "minimum integer", version: math.MinInt, want: core_errors.ErrInvalidVersion},
 		{name: "maximum integer", version: math.MaxInt},

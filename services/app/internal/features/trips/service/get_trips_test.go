@@ -17,7 +17,7 @@ import (
 func TestTripsService_GetTrips_InvalidOwnerID(t *testing.T) {
 	tests := []struct {
 		name    string
-		ownerID int
+		ownerID int64
 	}{
 		{
 			name:    "zero ownerID",
@@ -54,10 +54,10 @@ func TestTripsService_GetTrips_Success(t *testing.T) {
 	}
 
 	mockRepo.EXPECT().
-		GetTrips(context.Background(), 1).
+		GetTrips(context.Background(), int64(1)).
 		Return(&expectedTrips, nil)
 
-	res, err := srv.GetTrips(context.Background(), 1)
+	res, err := srv.GetTrips(context.Background(), int64(1))
 	require.NoError(t, err)
 	assert.Equal(t, &expectedTrips, res)
 }
@@ -69,10 +69,10 @@ func TestTripsService_GetTrips_RepositoryError(t *testing.T) {
 
 	repoErr := errors.New("database error")
 	mockRepo.EXPECT().
-		GetTrips(context.Background(), 1).
+		GetTrips(context.Background(), int64(1)).
 		Return(nil, repoErr)
 
-	res, err := srv.GetTrips(context.Background(), 1)
+	res, err := srv.GetTrips(context.Background(), int64(1))
 	require.ErrorIs(t, err, repoErr)
 	assert.Nil(t, res)
 }

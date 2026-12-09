@@ -113,7 +113,7 @@ RETURNING opens_at,
 
 func (r *RoutesRepository) CreateRoute(
 	ctx context.Context,
-	ownerID int,
+	ownerID int64,
 	trip *domain.Trip,
 	generatedRoute *domain.RouteCreate,
 ) (route *domain.Route, err error) {
@@ -164,7 +164,7 @@ func (r *RoutesRepository) CreateRoute(
 			return nil, fmt.Errorf("failed to create route day: %w", err)
 		}
 
-		mapStopIDInTripToStopIDInDB := map[int]int{}
+		mapStopIDInTripToStopIDInDB := map[int64]int64{}
 
 		for stop_ind, stop := range day.Stops {
 			routeResponse.Days[day_ind].Stops = append(routeResponse.Days[day_ind].Stops, domain.RouteStop{})
@@ -209,7 +209,7 @@ func (r *RoutesRepository) CreateRoute(
 				_ = tx.Rollback(ctx)
 				return nil, fmt.Errorf("failed to create route stop: %w", err)
 			}
-			mapStopIDInTripToStopIDInDB[generatedRoute.Days[day_ind].Stops[stop_ind].Position] = routeResponse.Days[day_ind].Stops[stop_ind].ID
+			mapStopIDInTripToStopIDInDB[int64(generatedRoute.Days[day_ind].Stops[stop_ind].Position)] = routeResponse.Days[day_ind].Stops[stop_ind].ID
 
 			for _, openingHour := range stop.WorkingHours {
 				var scannedOpeningHour domain.WorkingHours

@@ -18,7 +18,7 @@ import (
 func TestUsersService_GetUser_InvalidID(t *testing.T) {
 	tests := []struct {
 		name string
-		id   int
+		id   int64
 	}{
 		{
 			name: "negative ID",
@@ -65,7 +65,7 @@ func TestUsersService_GetUser_Success(t *testing.T) {
 		mockPasswordManager,
 	)
 
-	userID := 1
+	userID := int64(1)
 	expectedUser := testutils.UserTest()
 
 	mockUsersRepository.EXPECT().
@@ -92,7 +92,7 @@ func TestUsersService_GetUser_RepositoryError(t *testing.T) {
 		mockPasswordManager,
 	)
 
-	userID := 1
+	userID := int64(1)
 
 	mockUsersRepository.EXPECT().
 		GetUser(context.Background(), userID).

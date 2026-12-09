@@ -28,7 +28,7 @@ func daysDomainFromDTO(days []*route_generator_api_v1.RouteDay) []domain.RouteDa
 	convertedDays := make([]domain.RouteDay, len(days))
 	for ind, day := range days {
 		convertedDays[ind] = domain.RouteDay{
-			ID:        int(day.Id),
+			ID:        day.Id,
 			Date:      day.Date.AsTime(),
 			DayNumber: int(day.DayNumber),
 			Stops:     stopsDomainFromDTO(day.Stops),
@@ -42,9 +42,9 @@ func legsDomainFromDTO(legs []*route_generator_api_v1.RouteLeg) []domain.RouteLe
 	convertedDays := make([]domain.RouteLeg, len(legs))
 	for ind, leg := range legs {
 		convertedDays[ind] = domain.RouteLeg{
-			ID:         int(leg.Id),
-			FromStopID: int(leg.FromStopId),
-			ToStopID:   int(leg.ToStopId),
+			ID:         leg.Id,
+			FromStopID: leg.FromStopId,
+			ToStopID:   leg.ToStopId,
 			TravelMode: travelModeDTOToDomain(leg.TravelMode),
 			Distance:   int(leg.Distance),
 			Duration:   leg.Duration.AsDuration(),
@@ -76,7 +76,7 @@ func stopsDomainFromDTO(stops []*route_generator_api_v1.RouteStop) []domain.Rout
 		openingHoursStatus, _ := mapOpeningHoursStatusGRPCToDomain[stop.OpeningHoursStatus]
 
 		convertedDays[ind] = domain.RouteStop{
-			PlaceID:              int(stop.PlaceId),
+			PlaceID:              stop.PlaceId,
 			Position:             int(stop.Position),
 			Name:                 stop.Name,
 			Description:          stop.Description,

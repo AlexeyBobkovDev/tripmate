@@ -19,7 +19,7 @@ func TestRoutesRepository_GetRoute_ReturnsNotFoundOnNoRows(t *testing.T) {
 	mockRow := mocks.NewMockRow(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID, routeID := 1, 42
+	tripID, routeID := int64(1), int64(42)
 
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockRow.EXPECT().
@@ -49,7 +49,7 @@ func TestRoutesRepository_GetRoute_WrapsOtherScanErrors(t *testing.T) {
 		Return(errors.New("connection reset"))
 	mockPool.EXPECT().QueryRow(gomock.Any(), getRouteQuery, 1, 1).Return(mockRow)
 
-	_, err := routesRepository.GetRoute(context.Background(), 1, 1)
+	_, err := routesRepository.GetRoute(context.Background(), int64(1), int64(1))
 
 	if err == nil || errors.Is(err, core_errors.ErrNotFound) {
 		t.Fatalf("err = %v, want a wrapped non-NotFound error", err)

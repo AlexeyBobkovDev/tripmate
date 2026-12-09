@@ -867,9 +867,9 @@ func TestNewTrip(t *testing.T) {
 	)
 
 	require.NotNil(t, trip)
-	assert.Equal(t, 7, trip.ID)
-	assert.Equal(t, 3, trip.OwnerID)
-	assert.Equal(t, 2, trip.Version)
+	assert.Equal(t, int64(7), trip.ID)
+	assert.Equal(t, int64(3), trip.OwnerID)
+	assert.Equal(t, int64(2), trip.Version)
 	assert.Equal(t, "Trip to Moscow", trip.Name)
 	assert.Equal(t, "Moscow", trip.PlanningArea)
 	assert.InDelta(t, 55.7539, trip.StartCoordinates.Latitude, 1e-6)

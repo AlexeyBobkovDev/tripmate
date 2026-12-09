@@ -103,7 +103,7 @@ func createTestUser(t *testing.T, ctx context.Context) *domain.User {
 func createTestTrip(
 	t *testing.T,
 	ctx context.Context,
-	ownerID int,
+	ownerID int64,
 	name string,
 ) *domain.Trip {
 	t.Helper()
@@ -172,7 +172,7 @@ func assertRouteMatchesGenerated(
 		assert.Equal(t, int(generatedDay.DayNumber), actualDay.DayNumber)
 		require.Len(t, actualDay.Stops, len(generatedDay.Stops))
 
-		stopIDsMapping := make(map[int64]int, len(generatedDay.Stops))
+		stopIDsMapping := make(map[int64]int64, len(generatedDay.Stops))
 
 		for _, generatedStop := range generatedDay.Stops {
 			actualStop, stopFound := routeStopByPosition(actualDay, int(generatedStop.Position))
@@ -251,8 +251,8 @@ func routeStopByPosition(day domain.RouteDay, position int) (domain.RouteStop, b
 
 func routeLegByStopIDs(
 	day domain.RouteDay,
-	fromStopID int,
-	toStopID int,
+	fromStopID int64,
+	toStopID int64,
 ) (domain.RouteLeg, bool) {
 	for _, leg := range day.Legs {
 		if leg.FromStopID == fromStopID && leg.ToStopID == toStopID {

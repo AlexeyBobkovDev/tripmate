@@ -65,7 +65,7 @@ func createTestUser(t *testing.T, ctx context.Context) *domain.User {
 // deleteTripRows removes a trip and everything that references it. Meal
 // requirements reference app.trips without ON DELETE CASCADE, so they must be
 // deleted first.
-func deleteTripRows(ctx context.Context, ownerID int, tripID int) error {
+func deleteTripRows(ctx context.Context, ownerID int64, tripID int64) error {
 	if _, err := testDeps.pool.Exec(
 		ctx,
 		`DELETE FROM app.meal_requirements WHERE id = $1;`,
@@ -83,7 +83,7 @@ func deleteTripRows(ctx context.Context, ownerID int, tripID int) error {
 	return err
 }
 
-func createTestTrip(t *testing.T, ctx context.Context, ownerID int) *domain.Trip {
+func createTestTrip(t *testing.T, ctx context.Context, ownerID int64) *domain.Trip {
 	t.Helper()
 
 	trip, err := testDeps.tripsService.CreateTrip(

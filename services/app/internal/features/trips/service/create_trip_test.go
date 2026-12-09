@@ -80,7 +80,7 @@ func TestTripsService_CreateTrip_ValidationError(t *testing.T) {
 	tests := []struct {
 		name    string
 		trip    domain.TripCreate
-		ownerID int
+		ownerID int64
 	}{
 		{
 			name:    "invalid owner ID",

@@ -53,8 +53,8 @@ WHERE trip_id=$1;
 
 func (r *TripsRepository) GetTrip(
 	ctx context.Context,
-	ownerID int,
-	tripID int,
+	ownerID int64,
+	tripID int64,
 ) (*domain.Trip, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
@@ -65,8 +65,8 @@ func (r *TripsRepository) GetTrip(
 func getTrip(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
-	ownerID int,
-	tripID int,
+	ownerID int64,
+	tripID int64,
 ) (*domain.Trip, error) {
 	var tripResponse domain.Trip
 	var startTime, endTime time.Time

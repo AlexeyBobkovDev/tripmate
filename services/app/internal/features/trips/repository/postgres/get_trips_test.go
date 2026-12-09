@@ -22,7 +22,7 @@ func TestTripsRepository_GetTrips_Success(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	tripsRepository := NewTripsRepository(mockPool)
 
-	ownerID := 1
+	ownerID := int64(1)
 	expectedTrip := testTripFixture()
 	expectedTrip.OwnerID = ownerID
 	expectedTrip.ID = 1
@@ -38,7 +38,7 @@ func TestTripsRepository_GetTrips_Success(t *testing.T) {
 		mockRows.EXPECT().Scan(gomock.Any()).DoAndReturn(
 			func(dest ...any) error {
 				if len(dest) > 0 {
-					if id, ok := dest[0].(*int); ok {
+					if id, ok := dest[0].(*int64); ok {
 						*id = expectedTrip.ID
 					}
 				}
@@ -88,7 +88,7 @@ func TestTripsRepository_GetTrips_Empty(t *testing.T) {
 		Query(gomock.Any(), getTripsQuery, 1).
 		Return(nil, core_postgres_pool_errors.ErrNoRows)
 
-	trips, err := tripsRepository.GetTrips(context.Background(), 1)
+	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
 
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 	assert.Nil(t, trips)
@@ -106,7 +106,7 @@ func TestTripsRepository_GetTrips_QueryError(t *testing.T) {
 		Query(gomock.Any(), getTripsQuery, 1).
 		Return(nil, queryError)
 
-	trips, err := tripsRepository.GetTrips(context.Background(), 1)
+	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
 
 	require.ErrorIs(t, err, queryError)
 	assert.Nil(t, trips)
@@ -133,7 +133,7 @@ func TestTripsRepository_GetTrips_ScanError(t *testing.T) {
 	)
 	mockRows.EXPECT().Close()
 
-	trips, err := tripsRepository.GetTrips(context.Background(), 1)
+	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
 
 	require.ErrorIs(t, err, scanError)
 	assert.Nil(t, trips)
@@ -158,7 +158,7 @@ func TestTripsRepository_GetTrips_NoRowsError(t *testing.T) {
 	)
 	mockRows.EXPECT().Close()
 
-	trips, err := tripsRepository.GetTrips(context.Background(), 1)
+	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
 
 	var codedErr *core_errors.CodedError
 	require.ErrorAs(t, err, &codedErr)
@@ -177,7 +177,7 @@ func TestTripsRepository_GetTrips_TripsQueryNoRows(t *testing.T) {
 		Query(gomock.Any(), getTripsQuery, 1).
 		Return(nil, core_postgres_pool_errors.ErrNoRows)
 
-	trips, err := tripsRepository.GetTrips(context.Background(), 1)
+	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
 
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 	assert.Nil(t, trips)
@@ -199,7 +199,7 @@ func TestTripsRepository_GetTrips_MealRequirementsQueryError(t *testing.T) {
 		mockRows.EXPECT().Scan(gomock.Any()).DoAndReturn(
 			func(dest ...any) error {
 				if len(dest) > 0 {
-					if id, ok := dest[0].(*int); ok {
+					if id, ok := dest[0].(*int64); ok {
 						*id = 1
 					}
 				}
@@ -226,7 +226,7 @@ func TestTripsRepository_GetTrips_MealRequirementsQueryError(t *testing.T) {
 			return fillTripScan(t, testTripFixture())(dest...)
 		})
 
-	trips, err := tripsRepository.GetTrips(context.Background(), 1)
+	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
 
 	require.Error(t, err)
 	assert.Nil(t, trips)
@@ -253,7 +253,7 @@ func TestTripsRepository_GetTrips_MealRequirements_Success(t *testing.T) {
 		mockRows.EXPECT().Scan(gomock.Any()).DoAndReturn(
 			func(dest ...any) error {
 				if len(dest) > 0 {
-					if id, ok := dest[0].(*int); ok {
+					if id, ok := dest[0].(*int64); ok {
 						*id = expectedTrip.ID
 					}
 				}
@@ -301,7 +301,7 @@ func TestTripsRepository_GetTrips_MealRequirements_Success(t *testing.T) {
 	)
 	mockMealRows.EXPECT().Close()
 
-	trips, err := tripsRepository.GetTrips(context.Background(), 1)
+	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
 
 	require.NoError(t, err)
 	require.NotNil(t, trips)
@@ -331,7 +331,7 @@ func TestTripsRepository_GetTrips_MealRequirementsScanError(t *testing.T) {
 		mockRows.EXPECT().Scan(gomock.Any()).DoAndReturn(
 			func(dest ...any) error {
 				if len(dest) > 0 {
-					if id, ok := dest[0].(*int); ok {
+					if id, ok := dest[0].(*int64); ok {
 						*id = expectedTrip.ID
 					}
 				}
@@ -362,7 +362,7 @@ func TestTripsRepository_GetTrips_MealRequirementsScanError(t *testing.T) {
 		mockMealRows.EXPECT().Close(),
 	)
 
-	trips, err := tripsRepository.GetTrips(context.Background(), 1)
+	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
 
 	require.Error(t, err)
 	assert.Nil(t, trips)
@@ -389,7 +389,7 @@ func TestTripsRepository_GetTrips_MealRequirementsErrCheck(t *testing.T) {
 		mockRows.EXPECT().Scan(gomock.Any()).DoAndReturn(
 			func(dest ...any) error {
 				if len(dest) > 0 {
-					if id, ok := dest[0].(*int); ok {
+					if id, ok := dest[0].(*int64); ok {
 						*id = expectedTrip.ID
 					}
 				}
@@ -437,7 +437,7 @@ func TestTripsRepository_GetTrips_MealRequirementsErrCheck(t *testing.T) {
 	)
 	mockMealRows.EXPECT().Close()
 
-	trips, err := tripsRepository.GetTrips(context.Background(), 1)
+	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
 
 	require.Error(t, err)
 	assert.Nil(t, trips)

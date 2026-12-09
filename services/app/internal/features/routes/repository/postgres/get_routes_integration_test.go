@@ -99,7 +99,7 @@ func TestRoutesRepository_GetRoutes_Integration_NonExistentTrip_Empty(t *testing
 
 	routesRepository := NewRoutesRepository(poolForIntegrationTesting)
 
-	routes, err := routesRepository.GetRoutes(ctx, 999999)
+	routes, err := routesRepository.GetRoutes(ctx, int64(999999))
 	require.NoError(t, err)
 	assert.Empty(t, routes)
 }

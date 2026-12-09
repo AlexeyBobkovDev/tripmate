@@ -18,8 +18,8 @@ type User struct {
 	Description string
 	Email       string
 	PhoneNumber string
-	ID          int
-	Version     int
+	ID          int64
+	Version     int64
 }
 
 func (u *User) Validate() error {
@@ -109,8 +109,8 @@ func (u *User) ApplyPatch(patch *UserPatch) error {
 }
 
 func NewUser(
-	id int,
-	version int,
+	id int64,
+	version int64,
 	name string,
 	surname string,
 	username string,

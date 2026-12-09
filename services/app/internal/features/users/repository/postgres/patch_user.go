@@ -47,7 +47,7 @@ SELECT EXISTS(
 
 func (r *UsersRepository) PatchUser(
 	ctx context.Context,
-	userID int,
+	userID int64,
 	user *domain.User,
 ) (*domain.User, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())

@@ -20,8 +20,8 @@ func TestRoutesRepository_DeleteRoute_Success(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
-	routeID := 1
+	tripID := int64(1)
+	routeID := int64(1)
 
 	mockPool.EXPECT().
 		OpTimeout().
@@ -73,8 +73,8 @@ func TestRoutesRepository_DeleteRoute_BeginTxError(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
-	routeID := 1
+	tripID := int64(1)
+	routeID := int64(1)
 	beginTxError := errors.New("begin Tx error")
 
 	mockPool.
@@ -100,8 +100,8 @@ func TestRoutesRepository_DeleteRoute_ExecError(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
-	routeID := 1
+	tripID := int64(1)
+	routeID := int64(1)
 	txExecError := errors.New("Tx exec error")
 
 	mockPool.
@@ -144,8 +144,8 @@ func TestRoutesRepository_DeleteRoute_NotFound(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
-	routeID := 1
+	tripID := int64(1)
+	routeID := int64(1)
 
 	mockPool.
 		EXPECT().

@@ -28,7 +28,7 @@ func (h *RoutesHTTPHandler) GetRoutes(w http.ResponseWriter, r *http.Request) {
 	logger := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
-	tripID, err := strconv.Atoi(core_utils.GetPathParam(r, TripIDParam))
+	tripID, err := strconv.ParseInt(core_utils.GetPathParam(r, TripIDParam), 10, 64)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			errors.Join(err, core_errors.ErrBadRequest),

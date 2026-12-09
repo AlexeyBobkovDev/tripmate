@@ -69,7 +69,7 @@ func TestTripsRepository_DeleteTrip_Integration_NotFound(t *testing.T) {
 	defer cancel()
 	tripsRepository := NewTripsRepository(poolForIntegrationTesting)
 
-	err := tripsRepository.DeleteTrip(ctx, 1, 999999)
+	err := tripsRepository.DeleteTrip(ctx, int64(1), int64(999999))
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 }
 

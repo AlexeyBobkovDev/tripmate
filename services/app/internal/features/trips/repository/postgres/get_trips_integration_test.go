@@ -50,7 +50,7 @@ func TestTripsRepository_GetTrips_Integration_Success(t *testing.T) {
 		return (*trips)[i].ID < (*trips)[j].ID
 	})
 
-	expectedTrips := map[int]*domain.TripCreate{
+	expectedTrips := map[int64]*domain.TripCreate{
 		firstCreatedTrip.ID:  firstTripCreate,
 		secondCreatedTrip.ID: secondTripCreate,
 	}

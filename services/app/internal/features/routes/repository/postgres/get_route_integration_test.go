@@ -47,7 +47,7 @@ func TestRoutesRepository_GetRoute_Integration_NotFound(t *testing.T) {
 
 	routesRepository := NewRoutesRepository(poolForIntegrationTesting)
 
-	retrievedRoute, err := routesRepository.GetRoute(ctx, 1, 999999)
+	retrievedRoute, err := routesRepository.GetRoute(ctx, int64(1), int64(999999))
 	require.Error(t, err)
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 	require.Nil(t, retrievedRoute)

@@ -43,7 +43,7 @@ func (m *MockTripsService) EXPECT() *MockTripsServiceMockRecorder {
 }
 
 // CreateTrip mocks base method.
-func (m *MockTripsService) CreateTrip(ctx context.Context, ownerID int, trip *domain.TripCreate) (*domain.Trip, error) {
+func (m *MockTripsService) CreateTrip(ctx context.Context, ownerID int64, trip *domain.TripCreate) (*domain.Trip, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CreateTrip", ctx, ownerID, trip)
 	ret0, _ := ret[0].(*domain.Trip)
@@ -58,7 +58,7 @@ func (mr *MockTripsServiceMockRecorder) CreateTrip(ctx, ownerID, trip any) *gomo
 }
 
 // DeleteTrip mocks base method.
-func (m *MockTripsService) DeleteTrip(ctx context.Context, ownerID, tripID int) error {
+func (m *MockTripsService) DeleteTrip(ctx context.Context, ownerID, tripID int64) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "DeleteTrip", ctx, ownerID, tripID)
 	ret0, _ := ret[0].(error)
@@ -72,7 +72,7 @@ func (mr *MockTripsServiceMockRecorder) DeleteTrip(ctx, ownerID, tripID any) *go
 }
 
 // GetTrip mocks base method.
-func (m *MockTripsService) GetTrip(ctx context.Context, ownerID, tripID int) (*domain.Trip, error) {
+func (m *MockTripsService) GetTrip(ctx context.Context, ownerID, tripID int64) (*domain.Trip, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetTrip", ctx, ownerID, tripID)
 	ret0, _ := ret[0].(*domain.Trip)
@@ -87,7 +87,7 @@ func (mr *MockTripsServiceMockRecorder) GetTrip(ctx, ownerID, tripID any) *gomoc
 }
 
 // GetTrips mocks base method.
-func (m *MockTripsService) GetTrips(ctx context.Context, ownerID int) (*[]domain.Trip, error) {
+func (m *MockTripsService) GetTrips(ctx context.Context, ownerID int64) (*[]domain.Trip, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetTrips", ctx, ownerID)
 	ret0, _ := ret[0].(*[]domain.Trip)
@@ -102,7 +102,7 @@ func (mr *MockTripsServiceMockRecorder) GetTrips(ctx, ownerID any) *gomock.Call 
 }
 
 // PatchTrip mocks base method.
-func (m *MockTripsService) PatchTrip(ctx context.Context, ownerID, tripID int, tripPatch *domain.TripPatch) (*domain.Trip, error) {
+func (m *MockTripsService) PatchTrip(ctx context.Context, ownerID, tripID int64, tripPatch *domain.TripPatch) (*domain.Trip, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "PatchTrip", ctx, ownerID, tripID, tripPatch)
 	ret0, _ := ret[0].(*domain.Trip)

@@ -22,8 +22,8 @@ type RouteStop struct {
 
 	Coordinates Coordinates `json:"coordinates"`
 
-	ID      int `json:"id"           example:"1"`
-	PlaceID int `json:"place_id"     example:"1"`
+	ID      int64 `json:"id"           example:"1"`
+	PlaceID int64 `json:"place_id"     example:"1"`
 
 	Position int `json:"position"         example:"1"`
 

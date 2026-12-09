@@ -43,7 +43,7 @@ func (m *MockRoutesRepository) EXPECT() *MockRoutesRepositoryMockRecorder {
 }
 
 // CreateRoute mocks base method.
-func (m *MockRoutesRepository) CreateRoute(ctx context.Context, ownerID int, trip *domain.Trip, generatedRoute *domain.RouteCreate) (*domain.Route, error) {
+func (m *MockRoutesRepository) CreateRoute(ctx context.Context, ownerID int64, trip *domain.Trip, generatedRoute *domain.RouteCreate) (*domain.Route, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CreateRoute", ctx, ownerID, trip, generatedRoute)
 	ret0, _ := ret[0].(*domain.Route)
@@ -58,7 +58,7 @@ func (mr *MockRoutesRepositoryMockRecorder) CreateRoute(ctx, ownerID, trip, gene
 }
 
 // DeleteRoute mocks base method.
-func (m *MockRoutesRepository) DeleteRoute(ctx context.Context, tripID, routeID int) error {
+func (m *MockRoutesRepository) DeleteRoute(ctx context.Context, tripID, routeID int64) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "DeleteRoute", ctx, tripID, routeID)
 	ret0, _ := ret[0].(error)
@@ -72,7 +72,7 @@ func (mr *MockRoutesRepositoryMockRecorder) DeleteRoute(ctx, tripID, routeID any
 }
 
 // GetRoute mocks base method.
-func (m *MockRoutesRepository) GetRoute(ctx context.Context, tripID, routeID int) (*domain.Route, error) {
+func (m *MockRoutesRepository) GetRoute(ctx context.Context, tripID, routeID int64) (*domain.Route, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetRoute", ctx, tripID, routeID)
 	ret0, _ := ret[0].(*domain.Route)
@@ -87,7 +87,7 @@ func (mr *MockRoutesRepositoryMockRecorder) GetRoute(ctx, tripID, routeID any) *
 }
 
 // GetRoutes mocks base method.
-func (m *MockRoutesRepository) GetRoutes(ctx context.Context, tripID int) ([]*domain.Route, error) {
+func (m *MockRoutesRepository) GetRoutes(ctx context.Context, tripID int64) ([]*domain.Route, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetRoutes", ctx, tripID)
 	ret0, _ := ret[0].([]*domain.Route)

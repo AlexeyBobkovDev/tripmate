@@ -14,8 +14,8 @@ WHERE trip_id=$1 AND id=$2;
 
 func (r *RoutesRepository) DeleteRoute(
 	ctx context.Context,
-	tripID int,
-	routeID int,
+	tripID int64,
+	routeID int64,
 ) error {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()

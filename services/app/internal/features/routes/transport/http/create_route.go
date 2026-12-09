@@ -31,7 +31,7 @@ func (h *RoutesHTTPHandler) CreateRoute(rw http.ResponseWriter, r *http.Request)
 	logger := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(rw, logger)
 
-	ownerID, err := strconv.Atoi(core_utils.GetPathParam(r, OwnerIDParam))
+	ownerID, err := strconv.ParseInt(core_utils.GetPathParam(r, OwnerIDParam), 10, 64)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			errors.Join(err, core_errors.ErrBadRequest),
@@ -47,7 +47,7 @@ func (h *RoutesHTTPHandler) CreateRoute(rw http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	tripID, err := strconv.Atoi(core_utils.GetPathParam(r, TripIDParam))
+	tripID, err := strconv.ParseInt(core_utils.GetPathParam(r, TripIDParam), 10, 64)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			errors.Join(err, core_errors.ErrBadRequest),

@@ -16,8 +16,8 @@ WHERE owner_id=$1
 
 func (s *TripsRepository) DeleteTrip(
 	ctx context.Context,
-	ownerID int,
-	tripID int,
+	ownerID int64,
+	tripID int64,
 ) error {
 	ctx, cancel := context.WithTimeout(ctx, s.pool.OpTimeout())
 	defer cancel()

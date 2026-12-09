@@ -169,8 +169,8 @@ func TestRoutesService_CreateRoute_Integration_PersistsOpenWorkingHours(t *testi
 	user := createTestUser(t, ctx)
 	trip := createTestTrip(t, ctx, user.ID, "Route open working hours integration test")
 
-	opensAt := int32(9 * 60)
-	closesAt := int32(18 * 60)
+	opensAt := int64(9 * 60)
+	closesAt := int64(18 * 60)
 	setGenerateRouteFunc(t, func(
 		ctx context.Context,
 		in *route_generator_api_v1.GenerateRouteRequest,

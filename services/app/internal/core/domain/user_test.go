@@ -417,8 +417,8 @@ func TestNewUser(t *testing.T) {
 	)
 
 	require.NotNil(t, user)
-	assert.Equal(t, 7, user.ID)
-	assert.Equal(t, 2, user.Version)
+	assert.Equal(t, int64(7), user.ID)
+	assert.Equal(t, int64(2), user.Version)
 	assert.Equal(t, "John", user.Name)
 	assert.Equal(t, "Doe", user.Surname)
 	assert.Equal(t, "johndoe", user.Username)

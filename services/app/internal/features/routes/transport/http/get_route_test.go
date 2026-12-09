@@ -103,8 +103,8 @@ func TestRoutesTransportHTTP_GetRoute_Success(t *testing.T) {
 		EXPECT().
 		GetRoute(
 			gomock.Any(),
-			1,
-			1,
+			int64(1),
+			int64(1),
 		).
 		Return(&expectedRoute, nil)
 
@@ -137,8 +137,8 @@ func TestRoutesTransportHTTP_GetRoute_NotFound(t *testing.T) {
 		EXPECT().
 		GetRoute(
 			gomock.Any(),
-			1,
-			1,
+			int64(1),
+			int64(1),
 		).
 		Return(nil, errors.Join(pgx.ErrNoRows, core_errors.ErrNotFound))
 

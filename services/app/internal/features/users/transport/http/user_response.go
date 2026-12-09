@@ -13,6 +13,6 @@ type UserResponse struct {
 	BirthDate   string     `json:"birth_date"     example:"2006-01-02"`
 	Email       string     `json:"email"          example:"checkemail@gmail.com"`
 	PhoneNumber string     `json:"phone_number"   example:"+79990746978"`
-	ID          int        `json:"id"             example:"1"`
-	Version     int        `json:"version"        example:"5"`
+	ID          int64      `json:"id"             example:"1"`
+	Version     int64      `json:"version"        example:"5"`
 }

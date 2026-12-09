@@ -48,7 +48,7 @@ func TestUsersService_DeleteUser_Integration_InvalidUserID(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
-	userID := -1
+	userID := int64(-1)
 
 	err := testDeps.usersService.DeleteUser(ctx, userID)
 	require.ErrorIs(t, err, core_errors.ErrBadRequest)

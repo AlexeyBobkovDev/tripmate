@@ -110,8 +110,8 @@ type tripRequestBudget struct {
 }
 
 type tripRequestBody struct {
-	OwnerID          int                                              `json:"owner_id"`
-	Version          int                                              `json:"version,omitempty"`
+	OwnerID          int64                                            `json:"owner_id"`
+	Version          int64                                            `json:"version,omitempty"`
 	Name             string                                           `json:"name"`
 	PlanningArea     string                                           `json:"planning_area"`
 	StartCoordinates tripRequestCoordinates                           `json:"start_location"`
@@ -124,7 +124,7 @@ type tripRequestBody struct {
 	TimeZone         string                                           `json:"time_zone"`
 }
 
-func newTripRequestBody(ownerID int, name string) tripRequestBody {
+func newTripRequestBody(ownerID int64, name string) tripRequestBody {
 	startDate := time.Now().Add(48 * time.Hour)
 	endDate := startDate
 
@@ -171,7 +171,7 @@ func marshalJSON(t *testing.T, value any) *bytes.Reader {
 func createTrip(
 	t *testing.T,
 	ctx context.Context,
-	ownerID int,
+	ownerID int64,
 	name string,
 ) *trips_transport_http.TripResponse {
 	t.Helper()
@@ -222,8 +222,8 @@ func decodeErrorResponse(
 
 func newTripPatchBody(
 	t *testing.T,
-	ownerID int,
-	version int,
+	ownerID int64,
+	version int64,
 	name string,
 ) *bytes.Reader {
 	t.Helper()

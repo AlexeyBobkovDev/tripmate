@@ -11,7 +11,7 @@ type UserPatch struct {
 	Email       Nullable[string]
 	PhoneNumber Nullable[string]
 
-	Version int
+	Version int64
 }
 
 func (u *UserPatch) Validate() error {
@@ -58,7 +58,7 @@ func (u *UserPatch) Validate() error {
 }
 
 func NewUserPatch(
-	version int,
+	version int64,
 	name Nullable[string],
 	surname Nullable[string],
 	username Nullable[string],

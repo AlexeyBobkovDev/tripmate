@@ -371,7 +371,7 @@ func TestValidateRouteDayDayNumber(t *testing.T) {
 func TestValidateStopsAndLegs(t *testing.T) {
 	futureDate := time.Now().Add(24 * time.Hour)
 
-	newStop := func(id int) RouteStop {
+	newStop := func(id int64) RouteStop {
 		websiteURL := "https://stop.example.com"
 
 		return RouteStop{
@@ -388,7 +388,7 @@ func TestValidateStopsAndLegs(t *testing.T) {
 		}
 	}
 
-	newLeg := func(id, fromStopID, toStopID int) RouteLeg {
+	newLeg := func(id, fromStopID, toStopID int64) RouteLeg {
 		return RouteLeg{
 			ID:         id,
 			FromStopID: fromStopID,

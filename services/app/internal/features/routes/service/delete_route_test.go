@@ -15,8 +15,8 @@ import (
 func TestRoutesService_DeleteRoute_InvalidIDs(t *testing.T) {
 	tests := []struct {
 		name    string
-		tripID  int
-		routeID int
+		tripID  int64
+		routeID int64
 	}{
 		{
 			name:    "zero tripID",
@@ -64,10 +64,10 @@ func TestRoutesService_DeleteRoute_Success(t *testing.T) {
 
 	mockRoutesRepository.
 		EXPECT().
-		DeleteRoute(context.Background(), 1, 1).
+		DeleteRoute(context.Background(), int64(1), int64(1)).
 		Return(nil)
 
-	err := routesService.DeleteRoute(context.Background(), 1, 1)
+	err := routesService.DeleteRoute(context.Background(), int64(1), int64(1))
 	require.NoError(t, err)
 }
 
@@ -78,9 +78,9 @@ func TestRoutesService_DeleteRoute_RepositoryError(t *testing.T) {
 
 	mockRoutesRepository.
 		EXPECT().
-		DeleteRoute(context.Background(), 1, 1).
+		DeleteRoute(context.Background(), int64(1), int64(1)).
 		Return(core_postgres_pool_errors.ErrViolatedForeignKey)
 
-	err := routesService.DeleteRoute(context.Background(), 1, 1)
+	err := routesService.DeleteRoute(context.Background(), int64(1), int64(1))
 	require.ErrorIs(t, err, core_postgres_pool_errors.ErrViolatedForeignKey)
 }

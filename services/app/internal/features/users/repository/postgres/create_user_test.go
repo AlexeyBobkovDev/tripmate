@@ -38,8 +38,8 @@ func TestUsersRepository_CreateUser_Success(t *testing.T) {
 			gomock.Any(),
 			gomock.Any(),
 		).DoAndReturn(func(scanDestination ...any) error {
-		*scanDestination[0].(*int) = expectedCreatedUser.ID
-		*scanDestination[1].(*int) = expectedCreatedUser.Version
+		*scanDestination[0].(*int64) = expectedCreatedUser.ID
+		*scanDestination[1].(*int64) = expectedCreatedUser.Version
 		*scanDestination[2].(*string) = expectedCreatedUser.Name
 		*scanDestination[3].(*string) = expectedCreatedUser.Surname
 		*scanDestination[4].(*string) = expectedCreatedUser.Username

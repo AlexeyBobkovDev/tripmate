@@ -79,7 +79,7 @@ func TestPatchTripDomainFromDTO(t *testing.T) {
 
 		require.NoError(t, err)
 		require.NotNil(t, tripPatch)
-		assert.Equal(t, 1, tripPatch.OwnerID)
+		assert.Equal(t, int64(1), tripPatch.OwnerID)
 		assert.False(t, tripPatch.Name.Set)
 		assert.False(t, tripPatch.StartDate.Set)
 		assert.False(t, tripPatch.EndDate.Set)

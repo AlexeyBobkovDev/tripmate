@@ -31,8 +31,8 @@ func TestRoutesRepository_CreateRoute_Success(t *testing.T) {
 	mockRow := mocks.NewMockRow(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
-	tripVersion := 1
+	tripID := int64(1)
+	tripVersion := int64(1)
 	status := domain.RouteStatus(domain.RouteStatusGenerated)
 
 	expectedRoute := &domain.Route{
@@ -49,10 +49,10 @@ func TestRoutesRepository_CreateRoute_Success(t *testing.T) {
 	mockRow.EXPECT().
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = expectedRoute.ID
-			*destinations[1].(*int) = expectedRoute.TripID
-			*destinations[2].(*int) = expectedRoute.TripVersion
-			*destinations[3].(*int) = expectedRoute.Version
+			*destinations[0].(*int64) = expectedRoute.ID
+			*destinations[1].(*int64) = expectedRoute.TripID
+			*destinations[2].(*int64) = expectedRoute.TripVersion
+			*destinations[3].(*int64) = expectedRoute.Version
 			*destinations[4].(*domain.RouteStatus) = expectedRoute.Status
 			*destinations[5].(*time.Time) = expectedRoute.CreatedAt
 			*destinations[6].(*time.Time) = expectedRoute.UpdatedAt
@@ -102,8 +102,8 @@ func TestRoutesRepository_CreateRoute_Error(t *testing.T) {
 	mockRow := mocks.NewMockRow(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
-	tripVersion := 1
+	tripID := int64(1)
+	tripVersion := int64(1)
 	status := domain.RouteStatus(domain.RouteStatusGenerated)
 	scanError := errScanError
 
@@ -162,8 +162,8 @@ func TestRoutesRepository_CreateRoute_RouteDayError(t *testing.T) {
 	mockRouteDayRow := mocks.NewMockRow(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
-	tripVersion := 1
+	tripID := int64(1)
+	tripVersion := int64(1)
 	status := domain.RouteStatus(domain.RouteStatusGenerated)
 	routeDayError := errRouteDayError
 
@@ -171,10 +171,10 @@ func TestRoutesRepository_CreateRoute_RouteDayError(t *testing.T) {
 	mockRow.EXPECT().
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[1].(*int) = tripID
-			*destinations[2].(*int) = tripVersion
-			*destinations[3].(*int) = 1
+			*destinations[0].(*int64) = 1
+			*destinations[1].(*int64) = tripID
+			*destinations[2].(*int64) = tripVersion
+			*destinations[3].(*int64) = 1
 			*destinations[4].(*domain.RouteStatus) = status
 			*destinations[5].(*time.Time) = time.Now()
 			*destinations[6].(*time.Time) = time.Now()
@@ -257,8 +257,8 @@ func TestRoutesRepository_CreateRoute_RouteStopError(t *testing.T) {
 	mockRouteStopRow := mocks.NewMockRow(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
-	tripVersion := 1
+	tripID := int64(1)
+	tripVersion := int64(1)
 	status := domain.RouteStatus(domain.RouteStatusGenerated)
 	routeStopError := errRouteStopError
 
@@ -266,10 +266,10 @@ func TestRoutesRepository_CreateRoute_RouteStopError(t *testing.T) {
 	mockRow.EXPECT().
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[1].(*int) = tripID
-			*destinations[2].(*int) = tripVersion
-			*destinations[3].(*int) = 1
+			*destinations[0].(*int64) = 1
+			*destinations[1].(*int64) = tripID
+			*destinations[2].(*int64) = tripVersion
+			*destinations[3].(*int64) = 1
 			*destinations[4].(*domain.RouteStatus) = status
 			*destinations[5].(*time.Time) = time.Now()
 			*destinations[6].(*time.Time) = time.Now()
@@ -280,9 +280,9 @@ func TestRoutesRepository_CreateRoute_RouteStopError(t *testing.T) {
 	mockRouteDayRow.EXPECT().
 		Scan(anyArgs(3)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1 // route day ID
+			*destinations[0].(*int64) = 1 // route day ID
 			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int) = 1 // day number
+			*destinations[2].(*int64) = 1 // day number
 			return nil
 		})
 
@@ -396,8 +396,8 @@ func TestRoutesRepository_CreateRoute_RouteLegError(t *testing.T) {
 	mockRouteLegRow := mocks.NewMockRow(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
-	tripVersion := 1
+	tripID := int64(1)
+	tripVersion := int64(1)
 	status := domain.RouteStatus(domain.RouteStatusGenerated)
 	routeLegError := errRouteLegError
 
@@ -405,10 +405,10 @@ func TestRoutesRepository_CreateRoute_RouteLegError(t *testing.T) {
 	mockRow.EXPECT().
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[1].(*int) = tripID
-			*destinations[2].(*int) = tripVersion
-			*destinations[3].(*int) = 1
+			*destinations[0].(*int64) = 1
+			*destinations[1].(*int64) = tripID
+			*destinations[2].(*int64) = tripVersion
+			*destinations[3].(*int64) = 1
 			*destinations[4].(*domain.RouteStatus) = status
 			*destinations[5].(*time.Time) = time.Now()
 			*destinations[6].(*time.Time) = time.Now()
@@ -419,9 +419,9 @@ func TestRoutesRepository_CreateRoute_RouteLegError(t *testing.T) {
 	mockRouteDayRow.EXPECT().
 		Scan(anyArgs(3)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1 // route day ID
+			*destinations[0].(*int64) = 1 // route day ID
 			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int) = 1 // day number
+			*destinations[2].(*int64) = 1 // day number
 			return nil
 		})
 
@@ -429,9 +429,9 @@ func TestRoutesRepository_CreateRoute_RouteLegError(t *testing.T) {
 	mockRouteStopRow.EXPECT().
 		Scan(anyArgs(16)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1 // stop ID
-			*destinations[1].(*int) = 1 // place ID
-			*destinations[2].(*int) = 1 // position
+			*destinations[0].(*int64) = 1 // stop ID
+			*destinations[1].(*int64) = 1 // place ID
+			*destinations[2].(*int64) = 1 // position
 			*destinations[3].(*string) = "Test Stop"
 			*destinations[4].(*string) = "Test Description"
 			*destinations[5].(*[]domain.Category) = []domain.Category{}
@@ -532,9 +532,9 @@ func TestRoutesRepository_CreateRoute_RouteLegError(t *testing.T) {
 	mockRouteStopRow2.EXPECT().
 		Scan(anyArgs(16)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 2 // stop ID
-			*destinations[1].(*int) = 2 // place ID
-			*destinations[2].(*int) = 2 // position
+			*destinations[0].(*int64) = 2 // stop ID
+			*destinations[1].(*int64) = 2 // place ID
+			*destinations[2].(*int64) = 2 // position
 			*destinations[3].(*string) = "Test Stop 2"
 			*destinations[4].(*string) = "Test Description 2"
 			*destinations[5].(*[]domain.Category) = []domain.Category{}
@@ -642,18 +642,18 @@ func TestRoutesRepository_CreateRoute_WithMultipleDaysAndStops(t *testing.T) {
 	}
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
-	tripVersion := 1
+	tripID := int64(1)
+	tripVersion := int64(1)
 	status := domain.RouteStatus(domain.RouteStatusGenerated)
 
 	// First, the route is created successfully
 	mockRow.EXPECT().
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[1].(*int) = tripID
-			*destinations[2].(*int) = tripVersion
-			*destinations[3].(*int) = 1
+			*destinations[0].(*int64) = 1
+			*destinations[1].(*int64) = tripID
+			*destinations[2].(*int64) = tripVersion
+			*destinations[3].(*int64) = 1
 			*destinations[4].(*domain.RouteStatus) = status
 			*destinations[5].(*time.Time) = time.Now()
 			*destinations[6].(*time.Time) = time.Now()
@@ -693,7 +693,7 @@ func TestRoutesRepository_CreateRoute_WithMultipleDaysAndStops(t *testing.T) {
 		mockRouteDayRows[dayInd].EXPECT().
 			Scan(anyArgs(3)...).
 			DoAndReturn(func(destinations ...any) error {
-				*destinations[0].(*int) = dayInd + 1 // route day ID
+				*destinations[0].(*int64) = int64(dayInd + 1) // route day ID
 				*destinations[1].(*time.Time) = time.Date(2026, time.November, 14+dayInd, 0, 0, 0, 0, time.UTC)
 				*destinations[2].(*int) = dayInd + 1 // day number
 				return nil
@@ -726,9 +726,9 @@ func TestRoutesRepository_CreateRoute_WithMultipleDaysAndStops(t *testing.T) {
 				Scan(anyArgs(16)...).
 				DoAndReturn(func(destinations ...any) error {
 					stopID := dayInd*2 + stopInd
-					*destinations[0].(*int) = stopID + 1  // stop ID
-					*destinations[1].(*int) = stopID + 1  // place ID
-					*destinations[2].(*int) = stopInd + 1 // position within the day
+					*destinations[0].(*int64) = int64(stopID + 1) // stop ID
+					*destinations[1].(*int64) = int64(stopID + 1) // place ID
+					*destinations[2].(*int) = stopInd + 1         // position within the day
 					*destinations[3].(*string) = fmt.Sprintf("Test Stop %d", stopID+1)
 					*destinations[4].(*string) = fmt.Sprintf("Test Description %d", stopID+1)
 					*destinations[5].(*[]domain.Category) = []domain.Category{}
@@ -779,9 +779,9 @@ func TestRoutesRepository_CreateRoute_WithMultipleDaysAndStops(t *testing.T) {
 		mockRouteLegRows[dayInd].EXPECT().
 			Scan(anyArgs(6)...).
 			DoAndReturn(func(destinations ...any) error {
-				*destinations[0].(*int) = dayInd + 1 // leg ID
-				*destinations[1].(*int) = 1          // from stop ID
-				*destinations[2].(*int) = 2          // to stop ID
+				*destinations[0].(*int64) = int64(dayInd + 1) // leg ID
+				*destinations[1].(*int64) = 1                 // from stop ID
+				*destinations[2].(*int64) = 2                 // to stop ID
 				*destinations[3].(*domain.TravelMode) = domain.TravelModeWalking
 				*destinations[4].(*int) = 1000 + dayInd*500       // distance
 				*destinations[5].(*int64) = int64(60 + dayInd*30) // duration in seconds
@@ -942,12 +942,12 @@ func TestRoutesRepository_CreateRoute_BeginError(t *testing.T) {
 	mockTx := mocks.NewMockTx(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
+	tripID := int64(1)
 
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, errBeginError)
 
-	route, err := routesRepository.CreateRoute(context.Background(), 1, &domain.Trip{ID: tripID}, &domain.RouteCreate{
+	route, err := routesRepository.CreateRoute(context.Background(), int64(1), &domain.Trip{ID: tripID}, &domain.RouteCreate{
 		Status: domain.RouteStatusGenerated,
 	})
 
@@ -972,10 +972,10 @@ func TestRoutesRepository_CreateRoute_CommitError_Bug2(t *testing.T) {
 	mockRow.EXPECT().
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[1].(*int) = 1
-			*destinations[2].(*int) = 1
-			*destinations[3].(*int) = 1
+			*destinations[0].(*int64) = 1
+			*destinations[1].(*int64) = 1
+			*destinations[2].(*int64) = 1
+			*destinations[3].(*int64) = 1
 			*destinations[4].(*domain.RouteStatus) = domain.RouteStatusGenerated
 			*destinations[5].(*time.Time) = time.Now()
 			*destinations[6].(*time.Time) = time.Now()
@@ -1014,10 +1014,10 @@ func TestRoutesRepository_CreateRoute_UnknownLegStopPosition_Bug3(t *testing.T) 
 	mockRouteRow.EXPECT().
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[1].(*int) = 1
-			*destinations[2].(*int) = 1
-			*destinations[3].(*int) = 1
+			*destinations[0].(*int64) = 1
+			*destinations[1].(*int64) = 1
+			*destinations[2].(*int64) = 1
+			*destinations[3].(*int64) = 1
 			*destinations[4].(*domain.RouteStatus) = domain.RouteStatusGenerated
 			*destinations[5].(*time.Time) = time.Now()
 			*destinations[6].(*time.Time) = time.Now()
@@ -1030,9 +1030,9 @@ func TestRoutesRepository_CreateRoute_UnknownLegStopPosition_Bug3(t *testing.T) 
 	mockDayRow.EXPECT().
 		Scan(anyArgs(3)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
+			*destinations[0].(*int64) = 1
 			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int) = 1
+			*destinations[2].(*int64) = 1
 			return nil
 		})
 
@@ -1042,9 +1042,9 @@ func TestRoutesRepository_CreateRoute_UnknownLegStopPosition_Bug3(t *testing.T) 
 	mockStopRow.EXPECT().
 		Scan(anyArgs(16)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[1].(*int) = 1
-			*destinations[2].(*int) = 1
+			*destinations[0].(*int64) = 1
+			*destinations[1].(*int64) = 1
+			*destinations[2].(*int64) = 1
 			*destinations[3].(*string) = "Test Stop"
 			*destinations[4].(*string) = "Test Description"
 			*destinations[5].(*[]domain.Category) = []domain.Category{domain.CategoryMuseum}
@@ -1127,10 +1127,10 @@ func TestRoutesRepository_CreateRoute_UnknownFromStopPosition_Bug3b(t *testing.T
 	mockRouteRow.EXPECT().
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[1].(*int) = 1
-			*destinations[2].(*int) = 1
-			*destinations[3].(*int) = 1
+			*destinations[0].(*int64) = 1
+			*destinations[1].(*int64) = 1
+			*destinations[2].(*int64) = 1
+			*destinations[3].(*int64) = 1
 			*destinations[4].(*domain.RouteStatus) = domain.RouteStatusGenerated
 			*destinations[5].(*time.Time) = time.Now()
 			*destinations[6].(*time.Time) = time.Now()
@@ -1143,9 +1143,9 @@ func TestRoutesRepository_CreateRoute_UnknownFromStopPosition_Bug3b(t *testing.T
 	mockDayRow.EXPECT().
 		Scan(anyArgs(3)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
+			*destinations[0].(*int64) = 1
 			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int) = 1
+			*destinations[2].(*int64) = 1
 			return nil
 		})
 
@@ -1155,8 +1155,8 @@ func TestRoutesRepository_CreateRoute_UnknownFromStopPosition_Bug3b(t *testing.T
 	mockStopRow.EXPECT().
 		Scan(anyArgs(16)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[2].(*int) = 1
+			*destinations[0].(*int64) = 1
+			*destinations[2].(*int64) = 1
 			return nil
 		})
 
@@ -1218,10 +1218,10 @@ func TestRoutesRepository_CreateRoute_MapsLegPositionsToDatabaseStopIDs(t *testi
 	mockRouteRow.EXPECT().
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[1].(*int) = 1
-			*destinations[2].(*int) = 1
-			*destinations[3].(*int) = 1
+			*destinations[0].(*int64) = 1
+			*destinations[1].(*int64) = 1
+			*destinations[2].(*int64) = 1
+			*destinations[3].(*int64) = 1
 			*destinations[4].(*domain.RouteStatus) = domain.RouteStatusGenerated
 			*destinations[5].(*time.Time) = time.Now()
 			*destinations[6].(*time.Time) = time.Now()
@@ -1234,9 +1234,9 @@ func TestRoutesRepository_CreateRoute_MapsLegPositionsToDatabaseStopIDs(t *testi
 	mockDayRow.EXPECT().
 		Scan(anyArgs(3)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
+			*destinations[0].(*int64) = 1
 			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int) = 1
+			*destinations[2].(*int64) = 1
 			return nil
 		})
 
@@ -1255,12 +1255,12 @@ func TestRoutesRepository_CreateRoute_MapsLegPositionsToDatabaseStopIDs(t *testi
 			return stopRows[position]
 		})
 
-	for position, databaseStopID := range map[int]int{1: 10, 2: 20} {
+	for position, databaseStopID := range map[int]int64{1: 10, 2: 20} {
 		stopRows[position].EXPECT().
 			Scan(anyArgs(16)...).
 			DoAndReturn(func(destinations ...any) error {
-				*destinations[0].(*int) = databaseStopID
-				*destinations[1].(*int) = position
+				*destinations[0].(*int64) = databaseStopID
+				*destinations[1].(*int64) = int64(position)
 				*destinations[2].(*int) = position
 				*destinations[3].(*string) = "Stop"
 				*destinations[4].(*string) = "Description"
@@ -1298,11 +1298,11 @@ func TestRoutesRepository_CreateRoute_MapsLegPositionsToDatabaseStopIDs(t *testi
 	mockLegRow.EXPECT().
 		Scan(anyArgs(6)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = 1
-			*destinations[1].(*int) = 10
-			*destinations[2].(*int) = 20
+			*destinations[0].(*int64) = 1
+			*destinations[1].(*int64) = 10
+			*destinations[2].(*int64) = 20
 			*destinations[3].(*domain.TravelMode) = domain.TravelModeWalking
-			*destinations[4].(*int) = 1000
+			*destinations[4].(*int64) = 1000
 			*destinations[5].(*int64) = 60
 			return nil
 		})

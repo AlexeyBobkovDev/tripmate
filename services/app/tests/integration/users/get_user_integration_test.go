@@ -63,7 +63,7 @@ func TestUsersService_GetUser_Integration_InvalidUserID(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
-	userID := -1
+	userID := int64(-1)
 
 	createdUser, err := testDeps.usersService.GetUser(ctx, userID)
 	require.Nil(t, createdUser)

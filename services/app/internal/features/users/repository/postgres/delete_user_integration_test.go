@@ -148,7 +148,7 @@ func TestUsersRepository_DeleteUser_Integration_SoftDeletesUserTrips(t *testing.
 	assert.Equal(t, deletedUser.Version+1, userVersion)
 
 	var tripDeletedAt time.Time
-	var tripVersion int
+	var tripVersion int64
 	err = usersRepository.pool.QueryRow(
 		ctx,
 		`SELECT deleted_at, version FROM app.trips WHERE owner_id=$1 AND id=$2;`,

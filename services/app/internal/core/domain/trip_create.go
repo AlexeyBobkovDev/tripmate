@@ -22,7 +22,7 @@ type TripCreate struct {
 	Interests []Interest
 
 	StartCoordinates Coordinates
-	OwnerID          int
+	OwnerID          int64
 }
 
 func (t *TripCreate) Validate() error {

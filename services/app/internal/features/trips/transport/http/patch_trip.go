@@ -34,7 +34,7 @@ type PatchTripRequest struct {
 
 	StartCoordinates core_http_types.Nullable[domain.Coordinates] `json:"start_location"`
 
-	Version int `json:"version"        validate:"min=1"                  example:"5"`
+	Version int64 `json:"version"        validate:"min=1"                  example:"5"`
 }
 
 func (request *PatchTripRequest) Validate() error {
@@ -87,7 +87,7 @@ func (h *TripsHTTPHandler) PatchTrip(w http.ResponseWriter, r *http.Request) {
 	logger := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
-	ownerID, err := strconv.Atoi(core_utils.GetPathParam(r, OwnerIDParam))
+	ownerID, err := strconv.ParseInt(core_utils.GetPathParam(r, OwnerIDParam), 10, 64)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			errors.Join(err, core_errors.ErrBadRequest),
@@ -103,7 +103,7 @@ func (h *TripsHTTPHandler) PatchTrip(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tripID, err := strconv.Atoi(core_utils.GetPathParam(r, TripIDParam))
+	tripID, err := strconv.ParseInt(core_utils.GetPathParam(r, TripIDParam), 10, 64)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			errors.Join(err, core_errors.ErrBadRequest),
@@ -152,7 +152,7 @@ func (h *TripsHTTPHandler) PatchTrip(w http.ResponseWriter, r *http.Request) {
 }
 
 func patchTripDomainFromDTO(
-	ownerID int,
+	ownerID int64,
 	dto PatchTripRequest,
 ) (*domain.TripPatch, error) {
 	var startDate domain.Nullable[time.Time]

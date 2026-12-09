@@ -109,7 +109,7 @@ func TestTripsRepository_PatchTrip_Integration_NotFound(t *testing.T) {
 		},
 	}
 
-	patchedTrip, err := tripsRepository.PatchTrip(ctx, 1, 999999, trip)
+	patchedTrip, err := tripsRepository.PatchTrip(ctx, int64(1), int64(999999), trip)
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 	assert.Nil(t, patchedTrip)
 }

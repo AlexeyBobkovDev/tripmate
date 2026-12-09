@@ -15,7 +15,7 @@ import (
 func TestUsersService_DeleteUser_InvalidID(t *testing.T) {
 	tests := []struct {
 		name string
-		id   int
+		id   int64
 	}{
 		{
 			name: "negative ID",
@@ -57,7 +57,7 @@ func TestUsersService_DeleteUser_Success(t *testing.T) {
 	mockUsersRepository := mocks.NewMockUsersRepository(ctrl)
 	usersService := NewUsersService(mockUsersRepository, mockPasswordManager)
 
-	userID := 1
+	userID := int64(1)
 
 	mockUsersRepository.
 		EXPECT().
@@ -75,7 +75,7 @@ func TestUsersService_DeleteUser_RepositoryError_ErrViolatedForeignKey(t *testin
 	mockUsersRepository := mocks.NewMockUsersRepository(ctrl)
 	usersService := NewUsersService(mockUsersRepository, mockPasswordManager)
 
-	userID := 1
+	userID := int64(1)
 
 	mockUsersRepository.
 		EXPECT().
@@ -93,7 +93,7 @@ func TestUsersService_DeleteUser_RepositoryError_ErrNotFound(t *testing.T) {
 	mockUsersRepository := mocks.NewMockUsersRepository(ctrl)
 	usersService := NewUsersService(mockUsersRepository, mockPasswordManager)
 
-	userID := 1
+	userID := int64(1)
 
 	mockUsersRepository.
 		EXPECT().

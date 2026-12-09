@@ -52,8 +52,8 @@ func TestRoutesService_CreateRoute_InvalidIDs(t *testing.T) {
 
 	tests := []struct {
 		name    string
-		ownerID int
-		tripID  int
+		ownerID int64
+		tripID  int64
 	}{
 		{
 			name:    "zero ownerID",
@@ -164,15 +164,15 @@ func TestRoutesService_CreateRoute_Success(t *testing.T) {
 
 	mockTripsRepository.
 		EXPECT().
-		GetTrip(t.Context(), 1, 1).
+		GetTrip(t.Context(), int64(1), int64(1)).
 		Return(trip, nil)
 
 	mockRoutesRepository.
 		EXPECT().
-		CreateRoute(gomock.Any(), 1, trip, gomock.Any()).
+		CreateRoute(gomock.Any(), int64(1), trip, gomock.Any()).
 		Return(expectedRoute, nil)
 
-	returnedRoute, err := routesService.CreateRoute(t.Context(), 1, 1)
+	returnedRoute, err := routesService.CreateRoute(t.Context(), int64(1), int64(1))
 	require.NoError(t, err)
 	assert.Equal(t, expectedRoute, returnedRoute)
 
@@ -203,10 +203,10 @@ func TestRoutesService_CreateRoute_GetTripError(t *testing.T) {
 	getTripError := errGetTripError
 	mockTripsRepository.
 		EXPECT().
-		GetTrip(t.Context(), 1, 1).
+		GetTrip(t.Context(), int64(1), int64(1)).
 		Return(nil, getTripError)
 
-	returnedRoute, err := routesService.CreateRoute(t.Context(), 1, 1)
+	returnedRoute, err := routesService.CreateRoute(t.Context(), int64(1), int64(1))
 	require.Error(t, err)
 	assert.Nil(t, returnedRoute)
 }
@@ -221,10 +221,10 @@ func TestRoutesService_CreateRoute_GenerateRouteError(t *testing.T) {
 
 	mockTripsRepository.
 		EXPECT().
-		GetTrip(t.Context(), 1, 1).
+		GetTrip(t.Context(), int64(1), int64(1)).
 		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1}, nil)
 
-	returnedRoute, err := routesService.CreateRoute(t.Context(), 1, 1)
+	returnedRoute, err := routesService.CreateRoute(t.Context(), int64(1), int64(1))
 	require.Error(t, err)
 	assert.Nil(t, returnedRoute)
 }
@@ -246,7 +246,7 @@ func TestRoutesService_CreateRoute_RepositoryError(t *testing.T) {
 
 	mockTripsRepository.
 		EXPECT().
-		GetTrip(t.Context(), 1, 1).
+		GetTrip(t.Context(), int64(1), int64(1)).
 		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1}, nil)
 
 	repoError := errRepoError
@@ -255,7 +255,7 @@ func TestRoutesService_CreateRoute_RepositoryError(t *testing.T) {
 		CreateRoute(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Return(nil, repoError)
 
-	returnedRoute, err := routesService.CreateRoute(t.Context(), 1, 1)
+	returnedRoute, err := routesService.CreateRoute(t.Context(), int64(1), int64(1))
 	require.ErrorIs(t, err, repoError)
 	assert.Nil(t, returnedRoute)
 }
@@ -282,7 +282,7 @@ func TestRoutesService_CreateRoute_RejectsMultiDayGeneratedRoute_Bug5(t *testing
 	startDate := time.Now().Add(24 * time.Hour)
 	mockTripsRepository.
 		EXPECT().
-		GetTrip(t.Context(), 1, 1).
+		GetTrip(t.Context(), int64(1), int64(1)).
 		Return(&domain.Trip{
 			ID:        1,
 			OwnerID:   1,
@@ -297,7 +297,7 @@ func TestRoutesService_CreateRoute_RejectsMultiDayGeneratedRoute_Bug5(t *testing
 		CreateRoute(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Times(0)
 
-	returnedRoute, err := routesService.CreateRoute(t.Context(), 1, 1)
+	returnedRoute, err := routesService.CreateRoute(t.Context(), int64(1), int64(1))
 
 	require.Error(t, err, "a two-day generated route must be rejected for a one-day-trip product")
 	assert.Nil(t, returnedRoute)
@@ -317,7 +317,7 @@ func TestRoutesService_CreateRoute_RejectsNilGeneratedRoute_Bug6(t *testing.T) {
 
 	mockTripsRepository.
 		EXPECT().
-		GetTrip(t.Context(), 1, 1).
+		GetTrip(t.Context(), int64(1), int64(1)).
 		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1}, nil)
 
 	var (
@@ -325,7 +325,7 @@ func TestRoutesService_CreateRoute_RejectsNilGeneratedRoute_Bug6(t *testing.T) {
 		err           error
 	)
 	require.NotPanics(t, func() {
-		returnedRoute, err = routesService.CreateRoute(t.Context(), 1, 1)
+		returnedRoute, err = routesService.CreateRoute(t.Context(), int64(1), int64(1))
 	}, "a nil generator response must be an error, not a panic")
 
 	require.Error(t, err)
@@ -350,7 +350,7 @@ func TestRoutesService_CreateRoute_RejectsZeroDayGeneratedRoute_Bug15(t *testing
 	startDate := time.Now().Add(24 * time.Hour)
 	mockTripsRepository.
 		EXPECT().
-		GetTrip(t.Context(), 1, 1).
+		GetTrip(t.Context(), int64(1), int64(1)).
 		Return(&domain.Trip{
 			ID:        1,
 			OwnerID:   1,
@@ -364,7 +364,7 @@ func TestRoutesService_CreateRoute_RejectsZeroDayGeneratedRoute_Bug15(t *testing
 		CreateRoute(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Times(0)
 
-	returnedRoute, err := routesService.CreateRoute(t.Context(), 1, 1)
+	returnedRoute, err := routesService.CreateRoute(t.Context(), int64(1), int64(1))
 
 	require.Error(t, err, "a route without days must be rejected")
 	assert.Nil(t, returnedRoute)
@@ -390,7 +390,7 @@ func TestRoutesService_CreateRoute_RejectsDayWithoutStops(t *testing.T) {
 	startDate := time.Now().Add(24 * time.Hour)
 	mockTripsRepository.
 		EXPECT().
-		GetTrip(t.Context(), 1, 1).
+		GetTrip(t.Context(), int64(1), int64(1)).
 		Return(&domain.Trip{
 			ID:        1,
 			OwnerID:   1,
@@ -404,7 +404,7 @@ func TestRoutesService_CreateRoute_RejectsDayWithoutStops(t *testing.T) {
 		CreateRoute(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Times(0)
 
-	returnedRoute, err := routesService.CreateRoute(t.Context(), 1, 1)
+	returnedRoute, err := routesService.CreateRoute(t.Context(), int64(1), int64(1))
 
 	require.Error(t, err, "a day without stops must be rejected")
 	assert.Nil(t, returnedRoute)

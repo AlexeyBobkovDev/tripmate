@@ -74,7 +74,7 @@ func uniqueUserCreate(t *testing.T) domain.UserCreate {
 
 // userPatchFixture returns a patch with values that differ from
 // testutils.UserCreateTest, so a successful patch is observable.
-func userPatchFixture(version int) domain.UserPatch {
+func userPatchFixture(version int64) domain.UserPatch {
 	name := "Patchedname"
 	surname := "Patchedsurname"
 	username := "patched-username"

@@ -83,8 +83,8 @@ RETURNING meal_type,
 
 func (r *TripsRepository) PatchTrip(
 	ctx context.Context,
-	ownerID int,
-	tripID int,
+	ownerID int64,
+	tripID int64,
 	trip *domain.Trip,
 ) (*domain.Trip, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())

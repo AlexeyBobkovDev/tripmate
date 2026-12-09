@@ -63,7 +63,7 @@ func TestUsersTransportHTTP_GetUser_ServiceError(t *testing.T) {
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
 
-	userID := 999
+	userID := int64(999)
 	expectedError := errors.New("database error")
 
 	mockUsersService.
@@ -71,8 +71,8 @@ func TestUsersTransportHTTP_GetUser_ServiceError(t *testing.T) {
 		GetUser(gomock.Any(), userID).
 		Return(nil, expectedError)
 
-	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/users/"+strconv.Itoa(userID), nil)
-	req.SetPathValue("userID", strconv.Itoa(userID))
+	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/users/"+strconv.FormatInt(userID, 10), nil)
+	req.SetPathValue("userID", strconv.FormatInt(userID, 10))
 
 	handler.GetUser(rec, req)
 
@@ -85,15 +85,15 @@ func TestUsersTransportHTTP_GetUser_NotFound(t *testing.T) {
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
 
-	userID := 999
+	userID := int64(999)
 
 	mockUsersService.
 		EXPECT().
 		GetUser(gomock.Any(), userID).
 		Return(nil, core_errors.ErrNotFound)
 
-	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/users/"+strconv.Itoa(userID), nil)
-	req.SetPathValue("userID", strconv.Itoa(userID))
+	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/users/"+strconv.FormatInt(userID, 10), nil)
+	req.SetPathValue("userID", strconv.FormatInt(userID, 10))
 
 	handler.GetUser(rec, req)
 
@@ -106,7 +106,7 @@ func TestUsersTransportHTTP_GetUser_Success(t *testing.T) {
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
 
-	userID := 1
+	userID := int64(1)
 	expectedUser := testutils.UserTest()
 
 	mockUsersService.
@@ -114,8 +114,8 @@ func TestUsersTransportHTTP_GetUser_Success(t *testing.T) {
 		GetUser(gomock.Any(), userID).
 		Return(&expectedUser, nil)
 
-	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/users/"+strconv.Itoa(userID), nil)
-	req.SetPathValue("userID", strconv.Itoa(userID))
+	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/users/"+strconv.FormatInt(userID, 10), nil)
+	req.SetPathValue("userID", strconv.FormatInt(userID, 10))
 
 	handler.GetUser(rec, req)
 

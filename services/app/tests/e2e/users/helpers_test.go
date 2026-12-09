@@ -110,7 +110,7 @@ func testPatchRequestBody() *strings.Reader {
 	return strings.NewReader(body)
 }
 
-func testPatchRequestBodyWithIncreasedByOneVersion(version int) *strings.Reader {
+func testPatchRequestBodyWithIncreasedByOneVersion(version int64) *strings.Reader {
 	body := fmt.Sprintf(
 		`
 		{

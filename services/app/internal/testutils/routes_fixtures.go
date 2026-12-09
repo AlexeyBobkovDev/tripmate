@@ -92,7 +92,7 @@ func routeGeneratorDayTest(
 	return &route_generator_api_v1.RouteDay{
 		Id:        int64(dayNumber),
 		Date:      timestamppb.New(date),
-		DayNumber: int32(dayNumber),
+		DayNumber: int64(dayNumber),
 		Stops:     []*route_generator_api_v1.RouteStop{firstStop, secondStop},
 		Legs: []*route_generator_api_v1.RouteLeg{
 			{

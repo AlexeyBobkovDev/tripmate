@@ -28,7 +28,7 @@ type TripResponse struct {
 
 	StartCoordinates domain.Coordinates `json:"start_location"`
 
-	ID      int `json:"id" example:"1"`
-	OwnerID int `json:"owner_id" example:"1"`
-	Version int `json:"version" example:"1"`
+	ID      int64 `json:"id" example:"1"`
+	OwnerID int64 `json:"owner_id" example:"1"`
+	Version int64 `json:"version" example:"1"`
 }

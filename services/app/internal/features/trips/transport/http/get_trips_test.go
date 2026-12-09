@@ -73,7 +73,7 @@ func TestTripsTransportHTTP_GetTrips_Success(t *testing.T) {
 	expectedTrips := []domain.Trip{expectedTrip}
 
 	mockService.EXPECT().
-		GetTrips(gomock.Any(), 1).
+		GetTrips(gomock.Any(), int64(1)).
 		Return(&expectedTrips, nil)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/trips/1", nil)
@@ -102,7 +102,7 @@ func TestTripsTransportHTTP_GetTrips_ServiceError(t *testing.T) {
 	handler := NewTripsHTTPHandler(mockService)
 
 	mockService.EXPECT().
-		GetTrips(gomock.Any(), 1).
+		GetTrips(gomock.Any(), int64(1)).
 		Return(nil, errors.New("service error"))
 
 	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/trips/1", nil)

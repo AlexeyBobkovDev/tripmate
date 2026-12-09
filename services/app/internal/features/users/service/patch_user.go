@@ -11,7 +11,7 @@ import (
 
 func (s *UsersService) PatchUser(
 	ctx context.Context,
-	userID int,
+	userID int64,
 	userPatch *domain.UserPatch,
 ) (*domain.User, error) {
 	if userID <= 0 {

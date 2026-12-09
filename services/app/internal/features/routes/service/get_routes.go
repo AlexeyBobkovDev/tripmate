@@ -10,7 +10,7 @@ import (
 
 func (s *RoutesService) GetRoutes(
 	ctx context.Context,
-	tripID int,
+	tripID int64,
 ) ([]*domain.Route, error) {
 	if tripID <= 0 {
 		return nil, fmt.Errorf("invalid trip id: must be greater than 0, got %d: %w", tripID, core_errors.ErrBadRequest)

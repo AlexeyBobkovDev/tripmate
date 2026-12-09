@@ -25,7 +25,7 @@ func TestRoutesRepository_GetRoutes_Success(t *testing.T) {
 	mockRouteLegRows := mocks.NewMockRows(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
+	tripID := int64(1)
 	expectedRoutes := []*domain.Route{
 		{
 			ID:          1,
@@ -70,10 +70,10 @@ func TestRoutesRepository_GetRoutes_Success(t *testing.T) {
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
 			route := expectedRoutes[0]
-			*destinations[0].(*int) = route.ID
-			*destinations[1].(*int) = route.TripID
-			*destinations[2].(*int) = route.TripVersion
-			*destinations[3].(*int) = route.Version
+			*destinations[0].(*int64) = route.ID
+			*destinations[1].(*int64) = route.TripID
+			*destinations[2].(*int64) = route.TripVersion
+			*destinations[3].(*int64) = route.Version
 			*destinations[4].(*domain.RouteStatus) = route.Status
 			*destinations[5].(*time.Time) = route.CreatedAt
 			*destinations[6].(*time.Time) = route.UpdatedAt
@@ -90,10 +90,10 @@ func TestRoutesRepository_GetRoutes_Success(t *testing.T) {
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
 			route := expectedRoutes[0]
-			*destinations[0].(*int) = route.ID
-			*destinations[1].(*int) = route.TripID
-			*destinations[2].(*int) = route.TripVersion
-			*destinations[3].(*int) = route.Version
+			*destinations[0].(*int64) = route.ID
+			*destinations[1].(*int64) = route.TripID
+			*destinations[2].(*int64) = route.TripVersion
+			*destinations[3].(*int64) = route.Version
 			*destinations[4].(*domain.RouteStatus) = route.Status
 			*destinations[5].(*time.Time) = route.CreatedAt
 			*destinations[6].(*time.Time) = route.UpdatedAt
@@ -108,7 +108,7 @@ func TestRoutesRepository_GetRoutes_Success(t *testing.T) {
 		Scan(anyArgs(3)...).
 		DoAndReturn(func(destinations ...any) error {
 			day := expectedRoutes[0].Days[0]
-			*destinations[0].(*int) = day.ID
+			*destinations[0].(*int64) = day.ID
 			*destinations[1].(*time.Time) = day.Date
 			*destinations[2].(*int) = day.DayNumber
 			return nil
@@ -125,8 +125,8 @@ func TestRoutesRepository_GetRoutes_Success(t *testing.T) {
 		Scan(anyArgs(16)...).
 		DoAndReturn(func(destinations ...any) error {
 			stop := expectedRoutes[0].Days[0].Stops[0]
-			*destinations[0].(*int) = stop.ID
-			*destinations[1].(*int) = stop.PlaceID
+			*destinations[0].(*int64) = stop.ID
+			*destinations[1].(*int64) = stop.PlaceID
 			*destinations[2].(*int) = stop.Position
 			*destinations[3].(*string) = stop.Name
 			*destinations[4].(*string) = stop.Description
@@ -185,7 +185,7 @@ func TestRoutesRepository_GetRoutes_QueryError(t *testing.T) {
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.EXPECT().Query(gomock.Any(), getRoutesQuery, gomock.Any()).Return(nil, errors.New("connection refused"))
 
-	routes, err := routesRepository.GetRoutes(context.Background(), 1)
+	routes, err := routesRepository.GetRoutes(context.Background(), int64(1))
 
 	require.Error(t, err)
 	assert.Nil(t, routes)
@@ -204,7 +204,7 @@ func TestRoutesRepository_GetRoutes_RowsScanError(t *testing.T) {
 	mockRows.EXPECT().Scan(anyArgs(7)...).Return(errors.New("failed to scan route"))
 	mockRows.EXPECT().Close()
 
-	routes, err := routesRepository.GetRoutes(context.Background(), 1)
+	routes, err := routesRepository.GetRoutes(context.Background(), int64(1))
 
 	require.Error(t, err)
 	assert.Nil(t, routes)
@@ -223,7 +223,7 @@ func TestRoutesRepository_GetRoutes_RowsError(t *testing.T) {
 	mockRows.EXPECT().Err().Return(errors.New("rows iteration failed"))
 	mockRows.EXPECT().Close()
 
-	routes, err := routesRepository.GetRoutes(context.Background(), 1)
+	routes, err := routesRepository.GetRoutes(context.Background(), int64(1))
 
 	require.Error(t, err)
 	assert.Nil(t, routes)
@@ -240,7 +240,7 @@ func TestRoutesRepository_GetRoutes_RouteLegScanError(t *testing.T) {
 	mockRouteLegRows := mocks.NewMockRows(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID := 1
+	tripID := int64(1)
 	legScanError := errors.New("route leg scan error")
 
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)

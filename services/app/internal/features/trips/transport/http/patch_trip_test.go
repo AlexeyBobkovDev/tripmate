@@ -102,8 +102,8 @@ func TestTripsTransportHTTP_PatchTrip_Success(t *testing.T) {
 	mockService.EXPECT().
 		PatchTrip(
 			gomock.Any(),
-			1,
-			1,
+			int64(1),
+			int64(1),
 			gomock.Any(),
 		).
 		Return(&tripResp, nil)
@@ -138,8 +138,8 @@ func TestTripsTransportHTTP_PatchTrip_ServiceError(t *testing.T) {
 	mockService.EXPECT().
 		PatchTrip(
 			gomock.Any(),
-			1,
-			1,
+			int64(1),
+			int64(1),
 			gomock.Any(),
 		).
 		Return(nil, errors.New("some service error"))
@@ -171,8 +171,8 @@ func TestTripsTransportHTTP_PatchTrip_Conflict(t *testing.T) {
 	mockService.EXPECT().
 		PatchTrip(
 			gomock.Any(),
-			1,
-			1,
+			int64(1),
+			int64(1),
 			gomock.Any(),
 		).
 		Return(nil, conflictErr)
@@ -208,8 +208,8 @@ func TestTripsTransportHTTP_PatchTrip_NotFound(t *testing.T) {
 	mockService.EXPECT().
 		PatchTrip(
 			gomock.Any(),
-			1,
-			1,
+			int64(1),
+			int64(1),
 			gomock.Any(),
 		).
 		Return(nil, notFoundErr)

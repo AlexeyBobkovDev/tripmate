@@ -19,7 +19,7 @@ WHERE owner_id=$1
 
 func (r *TripsRepository) GetTrips(
 	ctx context.Context,
-	ownerID int,
+	ownerID int64,
 ) (*[]domain.Trip, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
@@ -44,9 +44,9 @@ func (r *TripsRepository) GetTrips(
 	}
 	defer tripRows.Close()
 
-	var tripsIDs []int
+	var tripsIDs []int64
 	for tripRows.Next() {
-		var tripID int
+		var tripID int64
 		if err := tripRows.Scan(&tripID); err != nil {
 			return nil, fmt.Errorf("scan trips ids: %w", err)
 		}

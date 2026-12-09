@@ -19,8 +19,8 @@ import (
 func TestRoutesService_GetRoute_InvalidIDs(t *testing.T) {
 	tests := []struct {
 		name    string
-		tripID  int
-		routeID int
+		tripID  int64
+		routeID int64
 	}{
 		{
 			name:    "zero tripID",
@@ -80,10 +80,10 @@ func TestRoutesService_GetRoute_Success(t *testing.T) {
 
 	mockRoutesRepository.
 		EXPECT().
-		GetRoute(context.Background(), 1, 1).
+		GetRoute(context.Background(), int64(1), int64(1)).
 		Return(expectedRoute, nil)
 
-	res, err := routesService.GetRoute(context.Background(), 1, 1)
+	res, err := routesService.GetRoute(context.Background(), int64(1), int64(1))
 	require.NoError(t, err)
 	assert.Equal(t, expectedRoute, res)
 }
@@ -95,10 +95,10 @@ func TestRoutesService_GetRoute_NotFound(t *testing.T) {
 
 	mockRoutesRepository.
 		EXPECT().
-		GetRoute(context.Background(), 1, 1).
+		GetRoute(context.Background(), int64(1), int64(1)).
 		Return(nil, errors.Join(pgx.ErrNoRows, core_errors.ErrNotFound))
 
-	res, err := routesService.GetRoute(context.Background(), 1, 1)
+	res, err := routesService.GetRoute(context.Background(), int64(1), int64(1))
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 	assert.Nil(t, res)
 }

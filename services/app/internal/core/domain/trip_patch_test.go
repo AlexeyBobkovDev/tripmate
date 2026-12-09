@@ -309,8 +309,8 @@ func TestNewTripPatch(t *testing.T) {
 	)
 
 	// Verify all fields are set
-	assert.Equal(t, 1, patch.OwnerID)
-	assert.Equal(t, 1, patch.Version)
+	assert.Equal(t, int64(1), patch.OwnerID)
+	assert.Equal(t, int64(1), patch.Version)
 	assert.True(t, patch.Name.Set)
 	assert.True(t, patch.PlanningArea.Set)
 	assert.True(t, patch.StartCoordinates.Set)

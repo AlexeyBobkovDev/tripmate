@@ -27,7 +27,7 @@ func TestRoutesRepository_DeleteRoute_Integration_Success(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, createdRoute)
 
-	routeDayIDs := make([]int, len(createdRoute.Days))
+	routeDayIDs := make([]int64, len(createdRoute.Days))
 	for ind, day := range createdRoute.Days {
 		routeDayIDs[ind] = day.ID
 	}
@@ -92,7 +92,7 @@ func TestRoutesRepository_DeleteRoute_Integration_NotFound(t *testing.T) {
 
 	routesRepository := NewRoutesRepository(poolForIntegrationTesting)
 
-	err := routesRepository.DeleteRoute(ctx, 1, 999999)
+	err := routesRepository.DeleteRoute(ctx, int64(1), int64(999999))
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 }
 

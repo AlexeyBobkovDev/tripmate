@@ -6,7 +6,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
-func validateID(id int) error {
+func validateID(id int64) error {
 	if id <= 0 {
 		return core_errors.ErrInvalidID
 	}
@@ -14,7 +14,7 @@ func validateID(id int) error {
 	return nil
 }
 
-func validateVersion(version int) error {
+func validateVersion(version int64) error {
 	if version <= 0 {
 		return core_errors.ErrInvalidVersion
 	}

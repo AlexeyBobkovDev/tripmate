@@ -77,8 +77,8 @@ WHERE route_stop_id=$1;
 
 func (r *RoutesRepository) GetRoute(
 	ctx context.Context,
-	tripID int,
-	routeID int,
+	tripID int64,
+	routeID int64,
 ) (*domain.Route, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
@@ -89,8 +89,8 @@ func (r *RoutesRepository) GetRoute(
 func getRoute(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
-	tripID int,
-	routeID int,
+	tripID int64,
+	routeID int64,
 ) (*domain.Route, error) {
 	var routeResponse domain.Route
 
@@ -178,7 +178,7 @@ func getRouteDay(
 func getRouteStops(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
-	routeDayID int,
+	routeDayID int64,
 ) ([]domain.RouteStop, error) {
 	routeStopRows, err := pool.Query(
 		ctx,
@@ -234,7 +234,7 @@ func getRouteStops(
 func getWorkingHours(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
-	stopID int,
+	stopID int64,
 ) ([]domain.WorkingHours, error) {
 	openingHoursRows, err := pool.Query(
 		ctx,
@@ -269,7 +269,7 @@ func getWorkingHours(
 func getRouteLegs(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
-	routeDayID int,
+	routeDayID int64,
 ) ([]domain.RouteLeg, error) {
 	routeLegRows, err := pool.Query(
 		ctx,

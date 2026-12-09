@@ -19,7 +19,7 @@ type testDTO struct {
 	Name  string   `json:"name" validate:"required,min=2,max=32"`
 	Inner innerDTO `json:"inner" validate:"required"`
 	Tags  []string `json:"tags" validate:"omitempty,max=3,dive,required"`
-	Age   int      `json:"age" validate:"required,min=1,max=120"`
+	Age   int64    `json:"age" validate:"required,min=1,max=120"`
 }
 
 func (d *testDTO) Validate() error {
@@ -107,14 +107,14 @@ func TestDecodeAndValidate(t *testing.T) {
 		))
 		dest := &testDTO{}
 		require.NoError(t, DecodeAndValidate(req, dest))
-		require.Equal(t, 30, dest.Age)
+		require.Equal(t, int64(30), dest.Age)
 
 		req = httptest.NewRequestWithContext(context.Background(), "POST", "/test", strings.NewReader(
 			`{"name":"trip","age":30,"inner":{"city":"Moscow"},"age":5}`,
 		))
 		dest = &testDTO{}
 		require.NoError(t, DecodeAndValidate(req, dest))
-		require.Equal(t, 5, dest.Age)
+		require.Equal(t, int64(5), dest.Age)
 	})
 
 	t.Run("trailing data after the json document is ignored", func(t *testing.T) {

@@ -41,7 +41,7 @@ func TestRoutesService_GetRoutes_Integration_Success(t *testing.T) {
 	require.NotNil(t, routes)
 	require.Len(t, routes, 2)
 
-	gotByID := make(map[int]bool, len(routes))
+	gotByID := make(map[int64]bool, len(routes))
 	for _, route := range routes {
 		gotByID[route.ID] = true
 		assert.Equal(t, trip.ID, route.TripID)

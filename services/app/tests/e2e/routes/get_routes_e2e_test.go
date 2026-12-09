@@ -60,7 +60,7 @@ func TestRoutesTransportHTTP_GetRoutes_E2E_Success(t *testing.T) {
 	require.Equal(t, http.StatusOK, statusCode)
 	require.Len(t, routes, 2)
 
-	gotByID := make(map[int]bool, len(routes))
+	gotByID := make(map[int64]bool, len(routes))
 	for _, route := range routes {
 		gotByID[route.ID] = true
 		assert.Equal(t, trip.ID, route.TripID)

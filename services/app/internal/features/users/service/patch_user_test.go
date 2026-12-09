@@ -18,7 +18,7 @@ import (
 func TestUsersService_PatchUser_InvalidID(t *testing.T) {
 	tests := []struct {
 		name string
-		id   int
+		id   int64
 	}{
 		{
 			name: "negative ID",
@@ -67,7 +67,7 @@ func TestUsersService_PatchUser_Success(t *testing.T) {
 	mockUsersRepository := mocks.NewMockUsersRepository(ctrl)
 	usersService := NewUsersService(mockUsersRepository, mockPasswordManager)
 
-	userID := 1
+	userID := int64(1)
 	userPatch := testutils.UserPatchTest()
 	user := testutils.UserTest()
 	patchedUser := testutils.UserTest()
@@ -95,7 +95,7 @@ func TestUsersService_PatchUser_GetUserError(t *testing.T) {
 	mockUsersRepository := mocks.NewMockUsersRepository(ctrl)
 	usersService := NewUsersService(mockUsersRepository, mockPasswordManager)
 
-	userID := 1
+	userID := int64(1)
 
 	userPatch := testutils.UserPatchTest()
 	getUserError := errors.New("get user error")
@@ -117,7 +117,7 @@ func TestUsersService_PatchUser_ApplyPatchError(t *testing.T) {
 	mockUsersRepository := mocks.NewMockUsersRepository(ctrl)
 	usersService := NewUsersService(mockUsersRepository, mockPasswordManager)
 
-	userID := 1
+	userID := int64(1)
 
 	userPatch := testutils.UserPatchTest()
 	// Make userPatch invalid
@@ -148,7 +148,7 @@ func TestUsersService_PatchUser_PatchUserError(t *testing.T) {
 	mockUsersRepository := mocks.NewMockUsersRepository(ctrl)
 	usersService := NewUsersService(mockUsersRepository, mockPasswordManager)
 
-	userID := 1
+	userID := int64(1)
 
 	patchUserRepositoryError := errors.New("patch user repository error")
 	userPatch := testutils.UserPatchTest()
@@ -178,7 +178,7 @@ func TestUsersService_PatchUser_Conflict(t *testing.T) {
 	mockUsersRepository := mocks.NewMockUsersRepository(ctrl)
 	usersService := NewUsersService(mockUsersRepository, mockPasswordManager)
 
-	userID := 1
+	userID := int64(1)
 
 	patchUserRepositoryError := errors.New("patch user repository error")
 
@@ -216,7 +216,7 @@ func TestUsersService_PatchUser_VersionMismatch(t *testing.T) {
 		mockPasswordManager,
 	)
 
-	userID := 1
+	userID := int64(1)
 	userPatch := testutils.UserPatchTest()
 	user := testutils.UserTest()
 	user.Version = userPatch.Version - 1

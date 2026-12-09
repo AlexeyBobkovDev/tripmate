@@ -133,7 +133,7 @@ func validateRouteDayDayNumber(dayNumber int) error {
 }
 
 func validateStopsAndLegs(stops []RouteStop, legs []RouteLeg) error {
-	existingStops := map[int]struct{}{}
+	existingStops := map[int64]struct{}{}
 
 	for _, stop := range stops {
 		if _, ok := existingStops[stop.ID]; ok {

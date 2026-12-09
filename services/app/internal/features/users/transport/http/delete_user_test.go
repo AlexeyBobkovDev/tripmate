@@ -79,7 +79,7 @@ func TestUsersTransportHTTP_DeleteUser_Success(t *testing.T) {
 	mockUsersService.EXPECT().
 		DeleteUser(
 			gomock.Any(),
-			1,
+			int64(1),
 		).
 		Return(
 			nil,
@@ -106,7 +106,7 @@ func TestUsersTransportHTTP_DeleteUser_ServiceError(t *testing.T) {
 	mockUsersService.EXPECT().
 		DeleteUser(
 			gomock.Any(),
-			1,
+			int64(1),
 		).
 		Return(
 			errors.New("service error"),
@@ -132,7 +132,7 @@ func TestUsersTransportHTTP_DeleteUser_NotFound(t *testing.T) {
 	mockUsersService.EXPECT().
 		DeleteUser(
 			gomock.Any(),
-			1,
+			int64(1),
 		).
 		Return(
 			core_errors.ErrNotFound,

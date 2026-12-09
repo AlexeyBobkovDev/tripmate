@@ -10,8 +10,8 @@ import (
 
 func (s *TripsService) GetTrip(
 	ctx context.Context,
-	ownerID int,
-	tripID int,
+	ownerID int64,
+	tripID int64,
 ) (*domain.Trip, error) {
 	if ownerID <= 0 {
 		return nil, fmt.Errorf("invalid owner id: must be greater than 0, got %d: %w", ownerID, core_errors.ErrBadRequest)

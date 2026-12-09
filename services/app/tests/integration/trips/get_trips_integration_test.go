@@ -57,7 +57,7 @@ func TestTripsService_GetTrips_Integration_Success(t *testing.T) {
 	require.NotNil(t, trips)
 	require.Len(t, *trips, 2)
 
-	gotByID := make(map[int]string, len(*trips))
+	gotByID := make(map[int64]string, len(*trips))
 	for _, trip := range *trips {
 		assert.Equal(t, user.ID, trip.OwnerID)
 		assert.Nil(t, trip.DeletedAt)

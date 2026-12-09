@@ -68,7 +68,7 @@ RETURNING meal_type,
 
 func (r *TripsRepository) CreateTrip(
 	ctx context.Context,
-	ownerID int,
+	ownerID int64,
 	trip *domain.TripCreate,
 ) (*domain.Trip, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())

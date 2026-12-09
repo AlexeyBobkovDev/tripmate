@@ -94,7 +94,7 @@ func TestTripsTransportHTTP_DeleteTrip_Success(t *testing.T) {
 	handler := NewTripsHTTPHandler(mockService)
 
 	mockService.EXPECT().
-		DeleteTrip(gomock.Any(), 1, 1).
+		DeleteTrip(gomock.Any(), int64(1), int64(1)).
 		Return(nil)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodDelete, "/trips/1/1", nil)
@@ -117,7 +117,7 @@ func TestTripsTransportHTTP_DeleteTrip_ServiceError(t *testing.T) {
 	handler := NewTripsHTTPHandler(mockService)
 
 	mockService.EXPECT().
-		DeleteTrip(gomock.Any(), 1, 1).
+		DeleteTrip(gomock.Any(), int64(1), int64(1)).
 		Return(errors.New("service error"))
 
 	rec, req := testutils.SetupHTTP(t, http.MethodDelete, "/trips/1/1", nil)
@@ -139,7 +139,7 @@ func TestTripsTransportHTTP_DeleteTrip_NotFound(t *testing.T) {
 	handler := NewTripsHTTPHandler(mockService)
 
 	mockService.EXPECT().
-		DeleteTrip(gomock.Any(), 1, 1).
+		DeleteTrip(gomock.Any(), int64(1), int64(1)).
 		Return(core_errors.ErrNotFound)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodDelete, "/trips/1/1", nil)

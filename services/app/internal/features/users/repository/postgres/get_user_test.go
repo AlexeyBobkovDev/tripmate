@@ -23,7 +23,7 @@ func TestUsersRepository_GetUser_Success(t *testing.T) {
 	repo := NewUsersRepository(mockPool)
 
 	ctx := context.Background()
-	userID := 1
+	userID := int64(1)
 
 	// Create a test user
 	testUser := testutils.UserTest()
@@ -51,8 +51,8 @@ func TestUsersRepository_GetUser_Success(t *testing.T) {
 			gomock.Any(),
 		).
 		DoAndReturn(func(scanDestination ...any) error {
-			*scanDestination[0].(*int) = testUser.ID
-			*scanDestination[1].(*int) = testUser.Version
+			*scanDestination[0].(*int64) = testUser.ID
+			*scanDestination[1].(*int64) = testUser.Version
 			*scanDestination[2].(*string) = testUser.Name
 			*scanDestination[3].(*string) = testUser.Surname
 			*scanDestination[4].(*string) = testUser.Username
@@ -90,7 +90,7 @@ func TestUsersRepository_GetUser_NotFound(t *testing.T) {
 	repo := NewUsersRepository(mockPool)
 
 	ctx := context.Background()
-	userID := 999
+	userID := int64(999)
 
 	// Mock the OpTimeout method
 	mockPool.
@@ -139,7 +139,7 @@ func TestUsersRepository_GetUser_Deleted(t *testing.T) {
 	repo := NewUsersRepository(mockPool)
 
 	ctx := context.Background()
-	userID := 1
+	userID := int64(1)
 
 	// Mock the OpTimeout method
 	mockPool.
@@ -188,7 +188,7 @@ func TestUsersRepository_GetUser_DatabaseError(t *testing.T) {
 	repo := NewUsersRepository(mockPool)
 
 	ctx := context.Background()
-	userID := 1
+	userID := int64(1)
 
 	// Mock the OpTimeout method
 	mockPool.
@@ -236,7 +236,7 @@ func TestUsersRepository_GetUser_SpecificDatabaseError(t *testing.T) {
 	repo := NewUsersRepository(mockPool)
 
 	ctx := context.Background()
-	userID := 1
+	userID := int64(1)
 
 	// Mock the OpTimeout method
 	mockPool.
@@ -286,7 +286,7 @@ func TestUsersRepository_GetUser_ContextTimeout(t *testing.T) {
 	repo := NewUsersRepository(mockPool)
 
 	ctx := context.Background()
-	userID := 1
+	userID := int64(1)
 
 	// Mock the OpTimeout method to return a very short timeout
 	mockPool.
@@ -335,7 +335,7 @@ func TestUsersRepository_Get_TransactionCommitError(t *testing.T) {
 	repo := NewUsersRepository(mockPool)
 
 	ctx := context.Background()
-	userID := 1
+	userID := int64(1)
 
 	// Mock the OpTimeout method to return a very short timeout
 	mockPool.
@@ -384,7 +384,7 @@ func TestUsersRepository_GetUser_ErrorHandling(t *testing.T) {
 	repo := NewUsersRepository(mockPool)
 
 	ctx := context.Background()
-	userID := 1
+	userID := int64(1)
 
 	// Mock the OpTimeout method
 	mockPool.

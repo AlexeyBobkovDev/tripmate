@@ -71,7 +71,7 @@ func TripPatchTest() domain.TripPatch {
 	return *tp
 }
 
-func TripCreateTest(ownerID int, name string) *domain.TripCreate {
+func TripCreateTest(ownerID int64, name string) *domain.TripCreate {
 	startDate := time.Date(time.Now().Year()+1, time.March, 10, 0, 0, 0, 0, time.UTC)
 	endDate := startDate
 

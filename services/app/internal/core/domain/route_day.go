@@ -12,7 +12,7 @@ type RouteDay struct {
 	Stops []RouteStop
 	Legs  []RouteLeg
 
-	ID int `json:"id"    example:"1"`
+	ID int64 `json:"id"    example:"1"`
 
 	DayNumber int `json:"day_number"   example:"1"`
 }

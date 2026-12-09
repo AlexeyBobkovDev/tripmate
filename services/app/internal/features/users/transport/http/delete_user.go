@@ -28,7 +28,7 @@ func (h *UsersHTTPHandler) DeleteUser(w http.ResponseWriter, r *http.Request) {
 	logger := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
-	userID, err := strconv.Atoi(core_utils.GetPathParam(r, UserIDParam))
+	userID, err := strconv.ParseInt(core_utils.GetPathParam(r, UserIDParam), 10, 64)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			errors.Join(err, core_errors.ErrBadRequest),

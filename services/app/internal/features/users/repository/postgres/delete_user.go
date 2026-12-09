@@ -27,7 +27,7 @@ WHERE owner_id=$1
 
 func (s *UsersRepository) DeleteUser(
 	ctx context.Context,
-	userID int,
+	userID int64,
 ) error {
 	ctx, cancel := context.WithTimeout(ctx, s.pool.OpTimeout())
 	defer cancel()

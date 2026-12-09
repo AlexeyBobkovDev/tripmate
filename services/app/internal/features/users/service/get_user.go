@@ -10,7 +10,7 @@ import (
 
 func (s *UsersService) GetUser(
 	ctx context.Context,
-	userID int,
+	userID int64,
 ) (*domain.User, error) {
 	if userID <= 0 {
 		return nil, fmt.Errorf("invalid user id: must be greater than 0, got %d: %w", userID, core_errors.ErrBadRequest)

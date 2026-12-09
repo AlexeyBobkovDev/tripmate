@@ -70,7 +70,7 @@ func TestPatchUserDTOToDomain(t *testing.T) {
 
 		require.NoError(t, err)
 		require.NotNil(t, userPatch)
-		assert.Equal(t, 0, userPatch.Version)
+		assert.Equal(t, int64(0), userPatch.Version)
 		assert.False(t, userPatch.Name.Set)
 		assert.False(t, userPatch.Surname.Set)
 		assert.False(t, userPatch.Username.Set)

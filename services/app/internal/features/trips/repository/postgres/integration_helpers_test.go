@@ -66,7 +66,7 @@ func checkIfDatabaseIsDirty(t *testing.T) {
 // insertOwner inserts a user directly (trips repository does not own users) and
 // returns its ID. Unique fields are generated per call so a single test can
 // create more than one owner.
-func insertOwner(t *testing.T, ctx context.Context) int {
+func insertOwner(t *testing.T, ctx context.Context) int64 {
 	t.Helper()
 
 	suffix := strconv.FormatInt(time.Now().UnixNano(), 10)
@@ -76,7 +76,7 @@ func insertOwner(t *testing.T, ctx context.Context) int {
 	userCreate.Email = fmt.Sprintf("trips-%s@example.com", suffix)
 	userCreate.PhoneNumber = "+7999" + suffix[len(suffix)-7:]
 
-	var ownerID int
+	var ownerID int64
 	require.NoError(t, poolForIntegrationTesting.QueryRow(
 		ctx,
 		insertOwnerQuery,
@@ -123,7 +123,7 @@ func insertOwner(t *testing.T, ctx context.Context) int {
 // tripCreateFixture builds a valid future single-day trip. DailySchedule is
 // required by the repository, and a missing schedule makes CreateTrip fail
 // before it ever reaches PostgreSQL.
-func tripCreateFixture(ownerID int) *domain.TripCreate {
+func tripCreateFixture(ownerID int64) *domain.TripCreate {
 	return testutils.TripCreateTest(ownerID, "Trip to Moscow")
 }
 
@@ -223,7 +223,7 @@ func mealRequirement(
 }
 
 // insertMealRequirement inserts a meal requirement directly for the given trip.
-func insertMealRequirement(t *testing.T, ctx context.Context, tripID int, meal domain.MealRequirement) {
+func insertMealRequirement(t *testing.T, ctx context.Context, tripID int64, meal domain.MealRequirement) {
 	t.Helper()
 
 	startTime, err := time.Parse("15:04", string(meal.Window.Start))
@@ -248,7 +248,7 @@ func insertMealRequirement(t *testing.T, ctx context.Context, tripID int, meal d
 }
 
 // fetchMealRequirements returns all meal requirements of a trip as persisted.
-func fetchMealRequirements(t *testing.T, ctx context.Context, tripID int) []domain.MealRequirement {
+func fetchMealRequirements(t *testing.T, ctx context.Context, tripID int64) []domain.MealRequirement {
 	t.Helper()
 
 	rows, err := poolForIntegrationTesting.Query(
@@ -295,7 +295,7 @@ func fetchMealRequirements(t *testing.T, ctx context.Context, tripID int) []doma
 // assertMealRequirementsPersisted checks that the persisted meal requirements
 // of a trip are exactly the expected set (order does not matter, a trip may have
 // several meals).
-func assertMealRequirementsPersisted(t *testing.T, ctx context.Context, tripID int, expected []domain.MealRequirement) {
+func assertMealRequirementsPersisted(t *testing.T, ctx context.Context, tripID int64, expected []domain.MealRequirement) {
 	t.Helper()
 
 	assert.ElementsMatch(

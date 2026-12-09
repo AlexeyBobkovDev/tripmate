@@ -22,7 +22,7 @@ ORDER BY id;
 
 func (r *RoutesRepository) GetRoutes(
 	ctx context.Context,
-	tripID int,
+	tripID int64,
 ) ([]*domain.Route, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()

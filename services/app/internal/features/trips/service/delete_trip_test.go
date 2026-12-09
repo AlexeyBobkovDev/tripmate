@@ -15,8 +15,8 @@ import (
 func TestTripsService_DeleteTrip_InvalidIDs(t *testing.T) {
 	tests := []struct {
 		name    string
-		ownerID int
-		tripID  int
+		ownerID int64
+		tripID  int64
 	}{
 		{
 			name:    "zero ownerID",
@@ -60,10 +60,10 @@ func TestTripsService_DeleteTrip_Success(t *testing.T) {
 	srv := NewTripsService(mockRepo)
 
 	mockRepo.EXPECT().
-		DeleteTrip(context.Background(), 1, 1).
+		DeleteTrip(context.Background(), int64(1), int64(1)).
 		Return(nil)
 
-	err := srv.DeleteTrip(context.Background(), 1, 1)
+	err := srv.DeleteTrip(context.Background(), int64(1), int64(1))
 	require.NoError(t, err)
 }
 
@@ -73,9 +73,9 @@ func TestTripsService_DeleteTrip_RepositoryError(t *testing.T) {
 	srv := NewTripsService(mockRepo)
 
 	mockRepo.EXPECT().
-		DeleteTrip(context.Background(), 1, 1).
+		DeleteTrip(context.Background(), int64(1), int64(1)).
 		Return(core_postgres_pool_errors.ErrViolatedForeignKey)
 
-	err := srv.DeleteTrip(context.Background(), 1, 1)
+	err := srv.DeleteTrip(context.Background(), int64(1), int64(1))
 	require.ErrorIs(t, err, core_postgres_pool_errors.ErrViolatedForeignKey)
 }

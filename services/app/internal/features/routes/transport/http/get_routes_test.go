@@ -78,7 +78,7 @@ func TestRoutesTransportHTTP_GetRoutes_Success(t *testing.T) {
 		EXPECT().
 		GetRoutes(
 			gomock.Any(),
-			1,
+			int64(1),
 		).
 		Return(expectedRoutes, nil)
 
@@ -111,7 +111,7 @@ func TestRoutesTransportHTTP_GetRoutes_ServiceError(t *testing.T) {
 		EXPECT().
 		GetRoutes(
 			gomock.Any(),
-			1,
+			int64(1),
 		).
 		Return(nil, errServiceErrorGetRoutes)
 

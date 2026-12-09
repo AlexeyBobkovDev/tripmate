@@ -42,7 +42,7 @@ func TestTripsRepository_GetTrip_Integration_NotFound(t *testing.T) {
 	defer cancel()
 	tripsRepository := NewTripsRepository(poolForIntegrationTesting)
 
-	retrievedTrip, err := tripsRepository.GetTrip(ctx, 1, 999999)
+	retrievedTrip, err := tripsRepository.GetTrip(ctx, int64(1), int64(999999))
 	require.Nil(t, retrievedTrip)
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 }

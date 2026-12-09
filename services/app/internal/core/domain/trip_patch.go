@@ -21,8 +21,8 @@ type TripPatch struct {
 	Interests Nullable[[]Interest]
 	TimeZone  Nullable[string]
 
-	OwnerID int
-	Version int
+	OwnerID int64
+	Version int64
 }
 
 func (t *TripPatch) Validate() error {
@@ -130,8 +130,8 @@ func (t *TripPatch) Validate() error {
 }
 
 func NewTripPatch(
-	ownerID int,
-	version int,
+	ownerID int64,
+	version int64,
 	name Nullable[string],
 	planningArea Nullable[string],
 	startCoordinates Nullable[Coordinates],

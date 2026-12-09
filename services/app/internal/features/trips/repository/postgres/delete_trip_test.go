@@ -20,8 +20,8 @@ func TestTripsRepository_DeleteTrip_Success(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	tripsRepository := NewTripsRepository(mockPool)
 
-	ownerID := 1
-	tripID := 1
+	ownerID := int64(1)
+	tripID := int64(1)
 
 	mockPool.
 		EXPECT().
@@ -68,8 +68,8 @@ func TestTripsRepository_DeleteTrip_BeginTxError(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	tripsRepository := NewTripsRepository(mockPool)
 
-	ownerID := 1
-	tripID := 1
+	ownerID := int64(1)
+	tripID := int64(1)
 	beginTxError := errors.New("begin Tx error")
 
 	mockPool.
@@ -95,8 +95,8 @@ func TestTripsRepository_DeleteTrip_ExecError(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	tripsRepository := NewTripsRepository(mockPool)
 
-	ownerID := 1
-	tripID := 1
+	ownerID := int64(1)
+	tripID := int64(1)
 	txExecError := errors.New("Tx exec error")
 
 	mockPool.
@@ -136,8 +136,8 @@ func TestTripsRepository_DeleteTrip_CommitError(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	tripsRepository := NewTripsRepository(mockPool)
 
-	ownerID := 1
-	tripID := 1
+	ownerID := int64(1)
+	tripID := int64(1)
 	txCommitError := errors.New("Tx commit error")
 
 	mockPool.
@@ -186,8 +186,8 @@ func TestTripsRepository_DeleteTrip_NotFound(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	tripsRepository := NewTripsRepository(mockPool)
 
-	ownerID := 1
-	tripID := 1
+	ownerID := int64(1)
+	tripID := int64(1)
 
 	mockPool.
 		EXPECT().

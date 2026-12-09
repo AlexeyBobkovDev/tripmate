@@ -29,9 +29,9 @@ type Trip struct {
 
 	StartCoordinates Coordinates
 
-	ID      int
-	OwnerID int
-	Version int
+	ID      int64
+	OwnerID int64
+	Version int64
 }
 
 func (t *Trip) Validate() error {
@@ -144,9 +144,9 @@ func (t *Trip) ApplyPatch(patch *TripPatch) error {
 }
 
 func NewTrip(
-	id int,
-	ownerID int,
-	version int,
+	id int64,
+	ownerID int64,
+	version int64,
 	name string,
 	planningArea string,
 	startCoordinates Coordinates,

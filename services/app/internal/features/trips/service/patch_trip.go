@@ -11,8 +11,8 @@ import (
 
 func (s *TripsService) PatchTrip(
 	ctx context.Context,
-	ownerID int,
-	tripID int,
+	ownerID int64,
+	tripID int64,
 	tripPatch *domain.TripPatch,
 ) (*domain.Trip, error) {
 	if ownerID <= 0 {

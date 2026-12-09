@@ -18,8 +18,8 @@ import (
 func TestTripsService_GetTrip_InvalidIDs(t *testing.T) {
 	tests := []struct {
 		name    string
-		ownerID int
-		tripID  int
+		ownerID int64
+		tripID  int64
 	}{
 		{
 			name:    "zero ownerID",
@@ -66,10 +66,10 @@ func TestTripsService_GetTrip_Success(t *testing.T) {
 	expectedTrip := domain.Trip{ID: 1, OwnerID: 1, Name: "Moscow Trip"}
 
 	mockRepo.EXPECT().
-		GetTrip(context.Background(), 1, 1).
+		GetTrip(context.Background(), int64(1), int64(1)).
 		Return(&expectedTrip, nil)
 
-	res, err := srv.GetTrip(context.Background(), 1, 1)
+	res, err := srv.GetTrip(context.Background(), int64(1), int64(1))
 	require.NoError(t, err)
 	assert.Equal(t, &expectedTrip, res)
 }
@@ -80,10 +80,10 @@ func TestTripsService_GetTrip_NotFound(t *testing.T) {
 	srv := NewTripsService(mockRepo)
 
 	mockRepo.EXPECT().
-		GetTrip(context.Background(), 1, 1).
+		GetTrip(context.Background(), int64(1), int64(1)).
 		Return(nil, errors.Join(pgx.ErrNoRows, core_errors.ErrNotFound))
 
-	res, err := srv.GetTrip(context.Background(), 1, 1)
+	res, err := srv.GetTrip(context.Background(), int64(1), int64(1))
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 	assert.Nil(t, res)
 }

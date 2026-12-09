@@ -14,15 +14,15 @@ type UsersRepository interface {
 	) (*domain.User, error)
 	GetUser(
 		ctx context.Context,
-		userID int,
+		userID int64,
 	) (*domain.User, error)
 	DeleteUser(
 		ctx context.Context,
-		userID int,
+		userID int64,
 	) error
 	PatchUser(
 		ctx context.Context,
-		userID int,
+		userID int64,
 		user *domain.User,
 	) (*domain.User, error)
 }

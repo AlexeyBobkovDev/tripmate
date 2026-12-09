@@ -198,8 +198,8 @@ func TestConvertDtoToDomain_OpeningHoursDomainFromDTO(t *testing.T) {
 			name: "Single opening hour",
 			input: []*route_generator_common_v1.WorkingHours{{
 				Date:     timestamppb.New(date),
-				OpensAt:  new(int32(9)),
-				ClosesAt: new(int32(18)),
+				OpensAt:  new(int64(9)),
+				ClosesAt: new(int64(18)),
 			}},
 			expected: []domain.WorkingHours{{
 				Date:     date,
@@ -210,8 +210,8 @@ func TestConvertDtoToDomain_OpeningHoursDomainFromDTO(t *testing.T) {
 		{
 			name: "Multiple opening hours",
 			input: []*route_generator_common_v1.WorkingHours{
-				{Date: timestamppb.New(date), OpensAt: new(int32(9)), ClosesAt: new(int32(18))},
-				{Date: timestamppb.New(date.AddDate(0, 0, 1)), OpensAt: new(int32(19)), ClosesAt: new(int32(22))},
+				{Date: timestamppb.New(date), OpensAt: new(int64(9)), ClosesAt: new(int64(18))},
+				{Date: timestamppb.New(date.AddDate(0, 0, 1)), OpensAt: new(int64(19)), ClosesAt: new(int64(22))},
 			},
 			expected: []domain.WorkingHours{
 				{Date: date, OpensAt: new(9), ClosesAt: new(18)},

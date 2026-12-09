@@ -19,8 +19,8 @@ import (
 func TestTripsService_PatchTrip_InvalidIDs(t *testing.T) {
 	tests := []struct {
 		name    string
-		ownerID int
-		tripID  int
+		ownerID int64
+		tripID  int64
 	}{
 		{
 			name:    "zero ownerID",
@@ -131,14 +131,14 @@ func TestTripsService_PatchTrip_Success(t *testing.T) {
 	patchedTrip.Name = newName
 
 	mockRepo.EXPECT().
-		GetTrip(context.Background(), 1, 1).
+		GetTrip(context.Background(), int64(1), int64(1)).
 		Return(existingTrip, nil)
 
 	mockRepo.EXPECT().
-		PatchTrip(context.Background(), 1, 1, gomock.Any()).
+		PatchTrip(context.Background(), int64(1), int64(1), gomock.Any()).
 		Return(&patchedTrip, nil)
 
-	res, err := srv.PatchTrip(context.Background(), 1, 1, tripPatch)
+	res, err := srv.PatchTrip(context.Background(), int64(1), int64(1), tripPatch)
 	require.NoError(t, err)
 	assert.Equal(t, &patchedTrip, res)
 }
@@ -165,10 +165,10 @@ func TestTripsService_PatchTrip_GetTripError(t *testing.T) {
 	)
 
 	mockRepo.EXPECT().
-		GetTrip(context.Background(), 1, 1).
+		GetTrip(context.Background(), int64(1), int64(1)).
 		Return(nil, getErr)
 
-	res, err := srv.PatchTrip(context.Background(), 1, 1, tripPatch)
+	res, err := srv.PatchTrip(context.Background(), int64(1), int64(1), tripPatch)
 	require.ErrorIs(t, err, getErr)
 	assert.Nil(t, res)
 }
@@ -200,10 +200,10 @@ func TestTripsService_PatchTrip_VersionMismatch(t *testing.T) {
 	)
 
 	mockRepo.EXPECT().
-		GetTrip(context.Background(), 1, 1).
+		GetTrip(context.Background(), int64(1), int64(1)).
 		Return(existingTrip, nil)
 
-	res, err := srv.PatchTrip(context.Background(), 1, 1, tripPatch)
+	res, err := srv.PatchTrip(context.Background(), int64(1), int64(1), tripPatch)
 	require.ErrorIs(t, err, core_errors.ErrConflict)
 	assert.Nil(t, res)
 }
@@ -236,10 +236,10 @@ func TestTripsService_PatchTrip_ApplyPatchError(t *testing.T) {
 	)
 
 	mockRepo.EXPECT().
-		GetTrip(context.Background(), 1, 1).
+		GetTrip(context.Background(), int64(1), int64(1)).
 		Return(existingTrip, nil)
 
-	res, err := srv.PatchTrip(context.Background(), 1, 1, tripPatch)
+	res, err := srv.PatchTrip(context.Background(), int64(1), int64(1), tripPatch)
 	require.ErrorIs(t, err, core_errors.ErrBadRequest)
 	assert.Nil(t, res)
 }
@@ -287,13 +287,13 @@ func TestTripsService_PatchTrip_RejectsMultiDayDates(t *testing.T) {
 	)
 
 	mockRepo.EXPECT().
-		GetTrip(context.Background(), 1, 1).
+		GetTrip(context.Background(), int64(1), int64(1)).
 		Return(existingTrip, nil)
 	mockRepo.EXPECT().
 		PatchTrip(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Times(0)
 
-	res, err := srv.PatchTrip(context.Background(), 1, 1, tripPatch)
+	res, err := srv.PatchTrip(context.Background(), int64(1), int64(1), tripPatch)
 	require.ErrorIs(t, err, core_errors.ErrInvalidTripEndDate)
 	require.ErrorIs(t, err, core_errors.ErrBadRequest)
 	assert.Nil(t, res)
@@ -315,10 +315,10 @@ func TestTripsService_PatchTrip_RepositoryError(t *testing.T) {
 	repoError := errors.New("repository error")
 
 	mockRepo.EXPECT().
-		GetTrip(context.Background(), 1, 1).
+		GetTrip(context.Background(), int64(1), int64(1)).
 		Return(nil, repoError)
 
-	_, err := srv.PatchTrip(context.Background(), 1, 1, &tripPatch)
+	_, err := srv.PatchTrip(context.Background(), int64(1), int64(1), &tripPatch)
 	require.ErrorIs(t, err, repoError)
 }
 
@@ -335,9 +335,9 @@ func TestTripsService_PatchTrip_TransactionCommitError(t *testing.T) {
 	commitError := errors.New("commit error")
 
 	mockRepo.EXPECT().
-		GetTrip(context.Background(), 1, 1).
+		GetTrip(context.Background(), int64(1), int64(1)).
 		Return(nil, commitError)
 
-	_, err := srv.PatchTrip(context.Background(), 1, 1, &tripPatch)
+	_, err := srv.PatchTrip(context.Background(), int64(1), int64(1), &tripPatch)
 	require.ErrorIs(t, err, commitError)
 }

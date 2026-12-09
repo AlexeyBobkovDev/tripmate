@@ -73,7 +73,7 @@ func TestUsersRepository_GetUser_Integration_UserNotFound(t *testing.T) {
 	defer cancel()
 	usersRepository := NewUsersRepository(poolForIntegrationTesting)
 
-	userID := -1
+	userID := int64(-1)
 
 	actualUser, err := usersRepository.GetUser(ctx, userID)
 	require.Nil(t, actualUser)

@@ -9,7 +9,7 @@ import (
 
 func (s *UsersService) DeleteUser(
 	ctx context.Context,
-	userID int,
+	userID int64,
 ) error {
 	if userID <= 0 {
 		return fmt.Errorf("invalid user id: must be greater than 0, got %d: %w", userID, core_errors.ErrBadRequest)

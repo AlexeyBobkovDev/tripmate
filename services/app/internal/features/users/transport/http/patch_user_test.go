@@ -147,13 +147,13 @@ func TestUsersTransportHTTP_PatchUser_ServiceError(t *testing.T) {
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
 
-	userID := 1
+	userID := int64(1)
 	body := `{
 		"version": 1,
 		"name": "Updated"
 	}`
-	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/users/"+strconv.Itoa(userID), strings.NewReader(body))
-	req.SetPathValue("userID", strconv.Itoa(userID))
+	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/users/"+strconv.FormatInt(userID, 10), strings.NewReader(body))
+	req.SetPathValue("userID", strconv.FormatInt(userID, 10))
 
 	expectedError := errors.New("service error")
 	mockUsersService.
@@ -172,13 +172,13 @@ func TestUsersTransportHTTP_PatchUser_Conflict(t *testing.T) {
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
 
-	userID := 1
+	userID := int64(1)
 	body := `{
 		"version": 1,
 		"name": "Updated"
 	}`
-	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/users/"+strconv.Itoa(userID), strings.NewReader(body))
-	req.SetPathValue("userID", strconv.Itoa(userID))
+	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/users/"+strconv.FormatInt(userID, 10), strings.NewReader(body))
+	req.SetPathValue("userID", strconv.FormatInt(userID, 10))
 
 	conflictError := errors.New("conflict")
 	mockUsersService.
@@ -197,14 +197,14 @@ func TestUsersTransportHTTP_PatchUser_Success(t *testing.T) {
 	mockUsersService := mocks.NewMockUsersService(ctrl)
 	handler := NewUsersHTTPHandler(mockUsersService)
 
-	userID := 1
+	userID := int64(1)
 	body := `{
 		"version": 1,
 		"name": "Updated",
 		"email": "updated@example.com"
 	}`
-	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/users/"+strconv.Itoa(userID), strings.NewReader(body))
-	req.SetPathValue("userID", strconv.Itoa(userID))
+	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/users/"+strconv.FormatInt(userID, 10), strings.NewReader(body))
+	req.SetPathValue("userID", strconv.FormatInt(userID, 10))
 
 	expectedUser := testutils.UserTest()
 	expectedUser.Name = "Updated"

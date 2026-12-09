@@ -9,8 +9,8 @@ import (
 
 func (s *RoutesService) DeleteRoute(
 	ctx context.Context,
-	tripID int,
-	routeID int,
+	tripID int64,
+	routeID int64,
 ) error {
 	if tripID <= 0 {
 		return fmt.Errorf("invalid trip id: must be greater than 0, got %d: %w", tripID, core_errors.ErrBadRequest)

@@ -20,7 +20,7 @@ var errRepoErrorGetRoutes = errors.New("database error")
 func TestRoutesService_GetRoutes_InvalidTripID(t *testing.T) {
 	tests := []struct {
 		name   string
-		tripID int
+		tripID int64
 	}{
 		{
 			name:   "zero tripID",
@@ -71,10 +71,10 @@ func TestRoutesService_GetRoutes_Success(t *testing.T) {
 
 	mockRoutesRepository.
 		EXPECT().
-		GetRoutes(context.Background(), 1).
+		GetRoutes(context.Background(), int64(1)).
 		Return(expectedRoutes, nil)
 
-	res, err := routesService.GetRoutes(context.Background(), 1)
+	res, err := routesService.GetRoutes(context.Background(), int64(1))
 	require.NoError(t, err)
 	assert.Equal(t, expectedRoutes, res)
 }
@@ -87,10 +87,10 @@ func TestRoutesService_GetRoutes_RepositoryError(t *testing.T) {
 	repoError := errRepoErrorGetRoutes
 	mockRoutesRepository.
 		EXPECT().
-		GetRoutes(context.Background(), 1).
+		GetRoutes(context.Background(), int64(1)).
 		Return(nil, repoError)
 
-	res, err := routesService.GetRoutes(context.Background(), 1)
+	res, err := routesService.GetRoutes(context.Background(), int64(1))
 	require.ErrorIs(t, err, repoError)
 	assert.Nil(t, res)
 }

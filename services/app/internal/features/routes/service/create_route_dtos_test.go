@@ -240,7 +240,7 @@ func TestDaysDomainFromDTO(t *testing.T) {
 
 	day := days[0]
 	require.NotNil(t, day)
-	assert.Equal(t, 1, day.ID)
+	assert.Equal(t, int64(1), day.ID)
 	assert.Equal(t, 1, day.DayNumber)
 	require.Len(t, day.Stops, 1)
 	require.Len(t, day.Legs, 1)
@@ -262,9 +262,9 @@ func TestLegsDomainFromDTO(t *testing.T) {
 
 	require.Len(t, legs, 1)
 
-	assert.Equal(t, 100, legs[0].ID)
-	assert.Equal(t, 1, legs[0].FromStopID)
-	assert.Equal(t, 2, legs[0].ToStopID)
+	assert.Equal(t, int64(100), legs[0].ID)
+	assert.Equal(t, int64(1), legs[0].FromStopID)
+	assert.Equal(t, int64(2), legs[0].ToStopID)
 	assert.Equal(t, domain.TravelModeWalking, legs[0].TravelMode)
 	assert.Equal(t, 100, legs[0].Distance)
 	assert.Equal(t, 800*time.Second, legs[0].Duration)
@@ -311,8 +311,8 @@ func TestStopsDomainFromDTO(t *testing.T) {
 
 	stop := stops[0]
 	require.NotNil(t, stop)
-	assert.Equal(t, 0, stop.ID) // ID is assigned by the database
-	assert.Equal(t, 10, stop.PlaceID)
+	assert.Equal(t, int64(0), stop.ID) // ID is assigned by the database
+	assert.Equal(t, int64(10), stop.PlaceID)
 	assert.Equal(t, 1, stop.Position)
 	assert.Equal(t, "Stop name", stop.Name)
 	assert.Equal(t, 120, stop.VisitDurationMinutes)

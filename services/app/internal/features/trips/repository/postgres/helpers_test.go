@@ -52,7 +52,7 @@ func testTripFixture() domain.Trip {
 	}
 }
 
-func testTripCreateFixture(ownerID int) *domain.TripCreate {
+func testTripCreateFixture(ownerID int64) *domain.TripCreate {
 	startDate := time.Date(2035, time.March, 10, 0, 0, 0, 0, time.UTC)
 
 	return &domain.TripCreate{
@@ -95,9 +95,9 @@ func fillTripScan(t *testing.T, trip domain.Trip) func(dest ...any) error {
 			)
 		}
 
-		*dest[0].(*int) = trip.ID
-		*dest[1].(*int) = trip.OwnerID
-		*dest[2].(*int) = trip.Version
+		*dest[0].(*int64) = trip.ID
+		*dest[1].(*int64) = trip.OwnerID
+		*dest[2].(*int64) = trip.Version
 		*dest[3].(*string) = trip.Name
 		*dest[4].(*string) = trip.PlanningArea
 		*dest[5].(*float64) = trip.StartCoordinates.Latitude

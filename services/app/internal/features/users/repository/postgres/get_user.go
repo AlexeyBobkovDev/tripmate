@@ -31,7 +31,7 @@ WHERE id=$1
 
 func (r *UsersRepository) GetUser(
 	ctx context.Context,
-	userID int,
+	userID int64,
 ) (*domain.User, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()

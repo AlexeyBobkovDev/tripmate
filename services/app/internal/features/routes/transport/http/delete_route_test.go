@@ -97,7 +97,7 @@ func TestRoutesTransportHTTP_DeleteRoute_Success(t *testing.T) {
 
 	mockRoutesService.
 		EXPECT().
-		DeleteRoute(gomock.Any(), 1, 1).
+		DeleteRoute(gomock.Any(), int64(1), int64(1)).
 		Return(nil)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodDelete, "/routes/1/1", nil)
@@ -121,7 +121,7 @@ func TestRoutesTransportHTTP_DeleteRoute_ServiceError(t *testing.T) {
 
 	mockRoutesService.
 		EXPECT().
-		DeleteRoute(gomock.Any(), 1, 1).
+		DeleteRoute(gomock.Any(), int64(1), int64(1)).
 		Return(errServiceErrorDeleteRoute)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodDelete, "/routes/1/1", nil)
@@ -144,7 +144,7 @@ func TestRoutesTransportHTTP_DeleteRoute_NotFound(t *testing.T) {
 
 	mockRoutesService.
 		EXPECT().
-		DeleteRoute(gomock.Any(), 1, 1).
+		DeleteRoute(gomock.Any(), int64(1), int64(1)).
 		Return(core_errors.ErrNotFound)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodDelete, "/routes/1/1", nil)

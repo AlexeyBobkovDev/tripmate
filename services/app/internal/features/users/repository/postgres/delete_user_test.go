@@ -20,7 +20,7 @@ func TestUsersRepository_DeleteUser_Success(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
+	userID := int64(1)
 
 	mockPool.
 		EXPECT().
@@ -75,7 +75,7 @@ func TestUsersRepository_DeleteUser_TripsUpdateError(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
+	userID := int64(1)
 	txExecError := errors.New("update trips error")
 
 	mockPool.
@@ -127,7 +127,7 @@ func TestUsersRepository_DeleteUser_BeginTxError(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
+	userID := int64(1)
 	beginTxError := errors.New("begin Tx error")
 
 	mockPool.
@@ -153,7 +153,7 @@ func TestUsersRepository_DeleteUser_ExecError(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
+	userID := int64(1)
 	txExecError := errors.New("Tx exec error")
 
 	mockPool.
@@ -192,7 +192,7 @@ func TestUsersRepository_DeleteUser_CommitError(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
+	userID := int64(1)
 	txCommitError := errors.New("Tx commit error")
 
 	mockPool.
@@ -248,7 +248,7 @@ func TestUsersRepository_DeleteUser_UserNotFound(t *testing.T) {
 	mockPool := mocks.NewMockPool(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
+	userID := int64(1)
 
 	mockPool.
 		EXPECT().

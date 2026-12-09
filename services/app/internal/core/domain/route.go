@@ -10,11 +10,11 @@ type Route struct {
 
 	Days []RouteDay
 
-	ID     int
-	TripID int
+	ID     int64
+	TripID int64
 
-	TripVersion int
-	Version     int
+	TripVersion int64
+	Version     int64
 }
 
 func (r *Route) Validate() error {

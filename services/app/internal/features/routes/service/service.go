@@ -12,28 +12,28 @@ import (
 type RoutesRepository interface {
 	CreateRoute(
 		ctx context.Context,
-		ownerID int,
+		ownerID int64,
 		trip *domain.Trip,
 		generatedRoute *domain.RouteCreate,
 	) (*domain.Route, error)
 	GetRoute(
 		ctx context.Context,
-		tripID int,
-		routeID int,
+		tripID int64,
+		routeID int64,
 	) (*domain.Route, error)
 	GetRoutes(
 		ctx context.Context,
-		tripID int,
+		tripID int64,
 	) ([]*domain.Route, error)
 	DeleteRoute(
 		ctx context.Context,
-		tripID int,
-		routeID int,
+		tripID int64,
+		routeID int64,
 	) error
 	// PatchRoute(
 	// 	ctx context.Context,
-	// 	ownerID int,
-	// 	routeID int,
+	// 	ownerID int64,
+	// 	routeID int64,
 	// 	route *domain.Route,
 	// ) (*domain.Route, error)
 }

@@ -24,7 +24,7 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 	mockRouteLegRows := mocks.NewMockRows(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID, routeID := 1, 1
+	tripID, routeID := int64(1), int64(1)
 	expectedRoute := &domain.Route{
 		ID:          1,
 		TripID:      1,
@@ -67,10 +67,10 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 	mockRow.EXPECT().
 		Scan(anyArgs(7)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = expectedRoute.ID
-			*destinations[1].(*int) = expectedRoute.TripID
-			*destinations[2].(*int) = expectedRoute.TripVersion
-			*destinations[3].(*int) = expectedRoute.Version
+			*destinations[0].(*int64) = expectedRoute.ID
+			*destinations[1].(*int64) = expectedRoute.TripID
+			*destinations[2].(*int64) = expectedRoute.TripVersion
+			*destinations[3].(*int64) = expectedRoute.Version
 			*destinations[4].(*domain.RouteStatus) = expectedRoute.Status
 			*destinations[5].(*time.Time) = expectedRoute.CreatedAt
 			*destinations[6].(*time.Time) = expectedRoute.UpdatedAt
@@ -84,7 +84,7 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 	mockRouteDayRows.EXPECT().
 		Scan(anyArgs(3)...).
 		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int) = expectedRoute.Days[0].ID
+			*destinations[0].(*int64) = expectedRoute.Days[0].ID
 			*destinations[1].(*time.Time) = expectedRoute.Days[0].Date
 			*destinations[2].(*int) = expectedRoute.Days[0].DayNumber
 			return nil
@@ -101,8 +101,8 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 		Scan(anyArgs(16)...).
 		DoAndReturn(func(destinations ...any) error {
 			stop := expectedRoute.Days[0].Stops[0]
-			*destinations[0].(*int) = stop.ID
-			*destinations[1].(*int) = stop.PlaceID
+			*destinations[0].(*int64) = stop.ID
+			*destinations[1].(*int64) = stop.PlaceID
 			*destinations[2].(*int) = stop.Position
 			*destinations[3].(*string) = stop.Name
 			*destinations[4].(*string) = stop.Description
@@ -157,7 +157,7 @@ func TestRoutesRepository_GetRoute_RouteLegScanError(t *testing.T) {
 	mockRouteLegRows := mocks.NewMockRows(ctrl)
 	routesRepository := NewRoutesRepository(mockPool)
 
-	tripID, routeID := 1, 1
+	tripID, routeID := int64(1), int64(1)
 	legScanError := errors.New("route leg scan error")
 
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)

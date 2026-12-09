@@ -14,8 +14,8 @@ type RouteResponse struct {
 
 	Days []domain.RouteDay `json:"days"`
 
-	ID          int `json:"id" example:"1"`
-	TripID      int `json:"owner_id" example:"1"`
-	TripVersion int `json:"trip_version" example:"1"`
-	Version     int `json:"version" example:"1"`
+	ID          int64 `json:"id" example:"1"`
+	TripID      int64 `json:"owner_id" example:"1"`
+	TripVersion int64 `json:"trip_version" example:"1"`
+	Version     int64 `json:"version" example:"1"`
 }

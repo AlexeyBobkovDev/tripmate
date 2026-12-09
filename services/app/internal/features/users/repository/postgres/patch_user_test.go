@@ -22,7 +22,7 @@ func TestUsersRepository_PatchUser_Success(t *testing.T) {
 	mockRow := mocks.NewMockRow(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
+	userID := int64(1)
 	patchUserRequest := testutils.UserTest()
 
 	mockRow.EXPECT().
@@ -40,8 +40,8 @@ func TestUsersRepository_PatchUser_Success(t *testing.T) {
 			gomock.Any(),
 			gomock.Any(),
 		).DoAndReturn(func(scanDestination ...any) error {
-		*scanDestination[0].(*int) = userID
-		*scanDestination[1].(*int) = patchUserRequest.Version + 1
+		*scanDestination[0].(*int64) = userID
+		*scanDestination[1].(*int64) = patchUserRequest.Version + 1
 		*scanDestination[2].(*string) = patchUserRequest.Name
 		*scanDestination[3].(*string) = patchUserRequest.Surname
 		*scanDestination[4].(*string) = patchUserRequest.Username
@@ -101,7 +101,7 @@ func TestUsersRepository_PatchUser_ScanError(t *testing.T) {
 	mockRow := mocks.NewMockRow(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
+	userID := int64(1)
 	scanError := errors.New("scan error")
 	patchUserRequest := testutils.UserTest()
 
@@ -155,8 +155,8 @@ func TestUsersRepository_PatchUser_ExistsCheckScanError(t *testing.T) {
 	mockUserExistsRow := mocks.NewMockRow(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
-	userVersion := 1
+	userID := int64(1)
+	userVersion := int64(1)
 	existsCheckError := errors.New("exists check scan error")
 	patchUserRequest := testutils.UserTest()
 	patchUserRequest.Version = userVersion + 1
@@ -226,8 +226,8 @@ func TestUsersRepository_PatchUser_UserNotFound(t *testing.T) {
 	mockUserExistsRow := mocks.NewMockRow(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
-	userVersion := 1
+	userID := int64(1)
+	userVersion := int64(1)
 	patchUserRequest := testutils.UserTest()
 	patchUserRequest.Version = userVersion + 1
 
@@ -300,8 +300,8 @@ func TestUsersRepository_PatchUser_ErrConflict(t *testing.T) {
 	mockUserExistsRow := mocks.NewMockRow(ctrl)
 	usersRepository := NewUsersRepository(mockPool)
 
-	userID := 1
-	userVersion := 1
+	userID := int64(1)
+	userVersion := int64(1)
 	patchUserRequest := testutils.UserTest()
 	patchUserRequest.Version = userVersion + 1
 

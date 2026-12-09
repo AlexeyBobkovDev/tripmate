@@ -10,7 +10,7 @@ import (
 
 func (s *TripsService) CreateTrip(
 	ctx context.Context,
-	ownerID int,
+	ownerID int64,
 	trip *domain.TripCreate,
 ) (*domain.Trip, error) {
 	if ownerID <= 0 {

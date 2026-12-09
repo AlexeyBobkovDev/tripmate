@@ -58,7 +58,7 @@ func (mr *MockUsersServiceMockRecorder) CreateUser(ctx, user, password any) *gom
 }
 
 // DeleteUser mocks base method.
-func (m *MockUsersService) DeleteUser(ctx context.Context, userID int) error {
+func (m *MockUsersService) DeleteUser(ctx context.Context, userID int64) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "DeleteUser", ctx, userID)
 	ret0, _ := ret[0].(error)
@@ -72,7 +72,7 @@ func (mr *MockUsersServiceMockRecorder) DeleteUser(ctx, userID any) *gomock.Call
 }
 
 // GetUser mocks base method.
-func (m *MockUsersService) GetUser(ctx context.Context, userID int) (*domain.User, error) {
+func (m *MockUsersService) GetUser(ctx context.Context, userID int64) (*domain.User, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetUser", ctx, userID)
 	ret0, _ := ret[0].(*domain.User)
@@ -87,7 +87,7 @@ func (mr *MockUsersServiceMockRecorder) GetUser(ctx, userID any) *gomock.Call {
 }
 
 // PatchUser mocks base method.
-func (m *MockUsersService) PatchUser(ctx context.Context, userID int, userPatch *domain.UserPatch) (*domain.User, error) {
+func (m *MockUsersService) PatchUser(ctx context.Context, userID int64, userPatch *domain.UserPatch) (*domain.User, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "PatchUser", ctx, userID, userPatch)
 	ret0, _ := ret[0].(*domain.User)
