@@ -34,7 +34,7 @@ func convertDayFromDomainToDTO(day domain.RouteDay) *route_generator_api_v1.Rout
 	return &route_generator_api_v1.RouteDay{
 		Id:        int64(day.ID),
 		Date:      timestamppb.New(day.Date),
-		DayNumber: int32(day.DayNumber),
+		DayNumber: int64(day.DayNumber),
 		Stops:     convertStopsFromDomainToDTO(day.Stops),
 		Legs:      convertLegsFromDomainToDTO(day.Legs),
 	}
@@ -68,7 +68,7 @@ func convertStopFromDomainToDTO(stop domain.RouteStop) *route_generator_api_v1.R
 
 	return &route_generator_api_v1.RouteStop{
 		PlaceId:              int64(stop.PlaceID),
-		Position:             int32(stop.Position),
+		Position:             int64(stop.Position),
 		Name:                 stop.Name,
 		Description:          stop.Description,
 		Categories:           categoriesDomainToDTO(stop.Categories),
@@ -76,7 +76,7 @@ func convertStopFromDomainToDTO(stop domain.RouteStop) *route_generator_api_v1.R
 		Address:              stop.Address,
 		WebsiteUrl:           websiteURL,
 		Phone:                phone,
-		VisitDurationMinutes: int32(stop.VisitDurationMinutes),
+		VisitDurationMinutes: int64(stop.VisitDurationMinutes),
 		OpeningHoursStatus:   openingHoursStatus,
 		WorkingHours:         workingHoursDomainToDTO(stop.WorkingHours),
 		Coordinates:          convertStartCoordinatesDomainToDTO(stop.Coordinates),
@@ -143,8 +143,8 @@ func workingHoursDomainToDTO(workingHours []domain.WorkingHours) []*route_genera
 			IsClosed: wh.IsClosed,
 		}
 		if wh.OpensAt != nil && wh.ClosesAt != nil {
-			dto.OpensAt = new(int32(*wh.OpensAt))
-			dto.ClosesAt = new(int32(*wh.ClosesAt))
+			dto.OpensAt = new(int64(*wh.OpensAt))
+			dto.ClosesAt = new(int64(*wh.ClosesAt))
 		}
 		convertedWorkingHours[ind] = &dto
 	}
@@ -170,10 +170,10 @@ func convertLegFromDomainToDTO(leg domain.RouteLeg) *route_generator_api_v1.Rout
 
 	return &route_generator_api_v1.RouteLeg{
 		Id:         int64(leg.ID),
-		FromStopId: int32(leg.FromStopID),
-		ToStopId:   int32(leg.ToStopID),
+		FromStopId: int64(leg.FromStopID),
+		ToStopId:   int64(leg.ToStopID),
 		TravelMode: travelMode,
-		Distance:   int32(leg.Distance),
+		Distance:   int64(leg.Distance),
 		Duration:   durationpb.New(leg.Duration),
 	}
 }

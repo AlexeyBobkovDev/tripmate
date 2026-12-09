@@ -65,7 +65,7 @@ func TestConvertRouteDomainToDTO(t *testing.T) {
 	require.NotNil(t, day)
 	assert.Equal(t, int64(1), day.GetId())
 	require.NotNil(t, day.GetDate())
-	assert.Equal(t, int32(1), day.GetDayNumber())
+	assert.Equal(t, int64(1), day.GetDayNumber())
 	require.Len(t, day.GetStops(), 2)
 	require.Len(t, day.GetLegs(), 1)
 
@@ -73,7 +73,7 @@ func TestConvertRouteDomainToDTO(t *testing.T) {
 	require.NotNil(t, stop)
 
 	assert.Equal(t, int64(1), stop.GetPlaceId())
-	assert.Equal(t, int32(1), stop.GetPosition())
+	assert.Equal(t, int64(1), stop.GetPosition())
 	assert.Equal(t, "Kremlin", stop.GetName())
 	assert.Equal(t, "Kremlin", stop.GetDescription())
 	require.NotNil(t, stop.GetCoordinates)
@@ -81,15 +81,15 @@ func TestConvertRouteDomainToDTO(t *testing.T) {
 	assert.InDelta(t, 46.192347, stop.GetCoordinates().GetLongitude(), 1e-6)
 	require.NotNil(t, stop.GetArrivalTime())
 	require.NotNil(t, stop.GetDepartureTime())
-	assert.Equal(t, int32(3600), stop.GetVisitDurationMinutes())
+	assert.Equal(t, int64(3600), stop.GetVisitDurationMinutes())
 
 	leg := day.GetLegs()[0]
 	require.NotNil(t, leg)
 	assert.Equal(t, int64(1), leg.GetId())
-	assert.Equal(t, int32(1), leg.GetFromStopId())
-	assert.Equal(t, int32(2), leg.GetToStopId())
+	assert.Equal(t, int64(1), leg.GetFromStopId())
+	assert.Equal(t, int64(2), leg.GetToStopId())
 	assert.Equal(t, route_generator_api_v1.TravelMode_TRAVEL_MODE_WALKING, leg.GetTravelMode())
-	assert.Equal(t, int32(1000), leg.GetDistance())
+	assert.Equal(t, int64(1000), leg.GetDistance())
 	require.NotNil(t, leg.GetDuration())
 	assert.InDelta(t, 7200.0, leg.GetDuration().AsDuration().Seconds(), 1e-3)
 }
@@ -122,7 +122,7 @@ func TestConvertDaysFromDomainToDTO(t *testing.T) {
 	require.Len(t, converted, 1)
 	require.NotNil(t, converted[0])
 	assert.Equal(t, int64(7), converted[0].GetId())
-	assert.Equal(t, int32(3), converted[0].GetDayNumber())
+	assert.Equal(t, int64(3), converted[0].GetDayNumber())
 	assert.Empty(t, converted[0].GetStops())
 	assert.Empty(t, converted[0].GetLegs())
 }
@@ -143,10 +143,10 @@ func TestConvertLegsFromDomainToDTO(t *testing.T) {
 	require.Len(t, converted, 1)
 	require.NotNil(t, converted[0])
 	assert.Equal(t, int64(5), converted[0].GetId())
-	assert.Equal(t, int32(1), converted[0].GetFromStopId())
-	assert.Equal(t, int32(2), converted[0].GetToStopId())
+	assert.Equal(t, int64(1), converted[0].GetFromStopId())
+	assert.Equal(t, int64(2), converted[0].GetToStopId())
 	assert.Equal(t, route_generator_api_v1.TravelMode_TRAVEL_MODE_CYCLING, converted[0].GetTravelMode())
-	assert.Equal(t, int32(1500), converted[0].GetDistance())
+	assert.Equal(t, int64(1500), converted[0].GetDistance())
 	require.NotNil(t, converted[0].GetDuration())
 	assert.InDelta(t, 1800.0, converted[0].GetDuration().AsDuration().Seconds(), 1e-3)
 }
@@ -171,7 +171,7 @@ func TestConvertStopsFromDomainToDTO(t *testing.T) {
 	stop := converted[0]
 
 	assert.Equal(t, int64(42), stop.GetPlaceId())
-	assert.Equal(t, int32(1), stop.GetPosition())
+	assert.Equal(t, int64(1), stop.GetPosition())
 	assert.Equal(t, "Moscow Kremlin", stop.GetName())
 	assert.Equal(t, "Kremlin", stop.GetDescription())
 	require.NotNil(t, stop.GetCoordinates)
@@ -179,7 +179,7 @@ func TestConvertStopsFromDomainToDTO(t *testing.T) {
 	assert.InDelta(t, 46.192347, stop.GetCoordinates().GetLongitude(), 1e-6)
 	require.NotNil(t, stop.GetArrivalTime())
 	require.NotNil(t, stop.GetDepartureTime())
-	assert.Equal(t, int32(3600), stop.GetVisitDurationMinutes())
+	assert.Equal(t, int64(3600), stop.GetVisitDurationMinutes())
 }
 
 func TestConvertStartCoordinatesDomainToDTO(t *testing.T) {
@@ -202,7 +202,7 @@ func TestConvertDayFromDomainToDTO(t *testing.T) {
 	require.NotNil(t, day)
 	assert.Equal(t, int64(3), day.GetId())
 	require.NotNil(t, day.GetDate())
-	assert.Equal(t, int32(2), day.GetDayNumber())
+	assert.Equal(t, int64(2), day.GetDayNumber())
 	assert.Empty(t, day.GetStops())
 	assert.Empty(t, day.GetLegs())
 }

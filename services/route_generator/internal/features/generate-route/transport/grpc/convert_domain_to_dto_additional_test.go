@@ -54,7 +54,7 @@ func TestConvertStopFromDomainToDTO_AllFields(t *testing.T) {
 
 	require.NotNil(t, converted)
 	assert.Equal(t, int64(5), converted.GetPlaceId())
-	assert.Equal(t, int32(2), converted.GetPosition())
+	assert.Equal(t, int64(2), converted.GetPosition())
 	assert.Equal(t, "Museum", converted.GetName())
 	assert.Equal(t, "Art museum", converted.GetDescription())
 	assert.Equal(t, []route_generator_api_v1.Category{
@@ -70,12 +70,12 @@ func TestConvertStopFromDomainToDTO_AllFields(t *testing.T) {
 	assert.Equal(t, websiteURL, converted.GetWebsiteUrl())
 	require.NotNil(t, converted.GetPhone())
 	assert.Equal(t, phone, converted.GetPhone())
-	assert.Equal(t, int32(45), converted.GetVisitDurationMinutes())
+	assert.Equal(t, int64(45), converted.GetVisitDurationMinutes())
 	assert.Equal(t, route_generator_api_v1.OpeningHoursStatus_OPENING_HOURS_STATUS_UNRESTRICTED, converted.GetOpeningHoursStatus())
 	require.Len(t, converted.GetWorkingHours(), 2)
 	assert.Equal(t, timestamppb.New(date), converted.GetWorkingHours()[0].GetDate())
-	assert.Equal(t, int32(9), converted.GetWorkingHours()[0].GetOpensAt())
-	assert.Equal(t, int32(18), converted.GetWorkingHours()[0].GetClosesAt())
+	assert.Equal(t, int64(9), converted.GetWorkingHours()[0].GetOpensAt())
+	assert.Equal(t, int64(18), converted.GetWorkingHours()[0].GetClosesAt())
 	// A closed day must be preserved instead of being dropped from the
 	// repeated field: clients need to know that the place does not open.
 	closed := converted.GetWorkingHours()[1]
