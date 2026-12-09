@@ -22,7 +22,8 @@ type GRPCServer struct {
 }
 
 func (s *GRPCServer) Run(ctx context.Context) error {
-	listener, err := net.Listen("tcp", s.config.Addr)
+	var lc net.ListenConfig
+	listener, err := lc.Listen(ctx, "tcp", s.config.Addr)
 	if err != nil {
 		return fmt.Errorf("listen on tcp address %s: %w", s.config.Addr, err)
 	}
