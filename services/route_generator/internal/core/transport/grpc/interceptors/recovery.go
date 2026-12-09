@@ -19,9 +19,8 @@ func RecoveryInterceptor() grpc.UnaryServerInterceptor {
 		handler grpc.UnaryHandler,
 	) (resp any, err error) {
 		defer func() {
-			logger := core_logger.FromContext(ctx)
-
 			if p := recover(); p != nil {
+				logger := core_logger.FromContext(ctx)
 				logger.Error(
 					"panic occurred",
 					zap.Any("panic", p),
