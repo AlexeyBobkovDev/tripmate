@@ -103,13 +103,15 @@ func TestDecodeAndValidate(t *testing.T) {
 		// encoding/json silently overwrites duplicate keys, so the last value
 		// wins and the decoded destination reflects only the final value.
 		req := httptest.NewRequestWithContext(context.Background(), "POST", "/test", strings.NewReader(
-			`{"name":"trip","age":30,"inner":{"city":"Moscow"},"age":30}`))
+			`{"name":"trip","age":30,"inner":{"city":"Moscow"},"age":30}`,
+		))
 		dest := &testDTO{}
 		require.NoError(t, DecodeAndValidate(req, dest))
 		require.Equal(t, 30, dest.Age)
 
 		req = httptest.NewRequestWithContext(context.Background(), "POST", "/test", strings.NewReader(
-			`{"name":"trip","age":30,"inner":{"city":"Moscow"},"age":5}`))
+			`{"name":"trip","age":30,"inner":{"city":"Moscow"},"age":5}`,
+		))
 		dest = &testDTO{}
 		require.NoError(t, DecodeAndValidate(req, dest))
 		require.Equal(t, 5, dest.Age)
