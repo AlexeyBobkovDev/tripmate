@@ -31,7 +31,9 @@ func TestMain(m *testing.M) {
 	postgresCtr := setupPostgres(ctx)
 
 	defer func() {
-		poolForIntegrationTesting.Close()
+		if poolForIntegrationTesting != nil {
+			poolForIntegrationTesting.Close()
+		}
 
 		if err := testcontainers.TerminateContainer(postgresCtr); err != nil {
 			fmt.Printf("failed to terminate postgres container: %v\n", err)
