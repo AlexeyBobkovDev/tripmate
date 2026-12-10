@@ -14,7 +14,7 @@ type Place struct {
 	Status             string
 	WorkingHours       []WorkingHours
 
-	ID                   int
+	ID                   int64
 	Latitude             float64
 	Longitude            float64
 	VisitDurationMinutes int

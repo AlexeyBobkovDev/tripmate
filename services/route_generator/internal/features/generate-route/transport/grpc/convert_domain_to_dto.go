@@ -67,7 +67,7 @@ func convertStopFromDomainToDTO(stop domain.RouteStop) *route_generator_api_v1.R
 	openingHoursStatus, _ := mapOpeningHoursStatusDomainToGRPC[stop.OpeningHoursStatus]
 
 	return &route_generator_api_v1.RouteStop{
-		PlaceId:              int64(stop.PlaceID),
+		PlaceId:              stop.PlaceID,
 		Position:             int64(stop.Position),
 		Name:                 stop.Name,
 		Description:          stop.Description,

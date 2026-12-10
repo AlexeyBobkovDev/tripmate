@@ -17,7 +17,7 @@ type PlaceRecord struct {
 	Schedule           []Schedule
 	Exceptions         []Exception
 
-	ID                   int
+	ID                   int64
 	Latitude             float64
 	Longitude            float64
 	VisitDurationMinutes int

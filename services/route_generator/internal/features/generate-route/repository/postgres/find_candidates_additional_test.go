@@ -52,7 +52,7 @@ func TestFindCandidates_SuccessWithWorkingHours(t *testing.T) {
 		Query(gomock.Any(), queryGetPlaces, criteria.CityName, criteria.Interests).
 		Return(mockPlaceRows, nil)
 	expectRows(mockPlaceRows, 15, func(args ...any) error {
-		*args[0].(*int) = 7
+		*args[0].(*int64) = 7
 		*args[1].(*string) = "Nizhny Novgorod"
 		*args[2].(*string) = "Kremlin"
 		*args[3].(*string) = "Old fortress"
@@ -71,7 +71,7 @@ func TestFindCandidates_SuccessWithWorkingHours(t *testing.T) {
 	})
 
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHours, 7).
+		Query(gomock.Any(), queryGetOpeningHours, int64(7)).
 		Return(mockScheduleRows, nil)
 	expectRows(mockScheduleRows, 4, func(args ...any) error {
 		*args[0].(*int) = 5
@@ -82,7 +82,7 @@ func TestFindCandidates_SuccessWithWorkingHours(t *testing.T) {
 	})
 
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHoursExceptions, 7, criteria.Date).
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, int64(7), criteria.Date).
 		Return(mockExceptionRows, nil)
 	expectRows(mockExceptionRows, 4, func(args ...any) error {
 		*args[0].(*time.Time) = criteria.Date
@@ -97,7 +97,7 @@ func TestFindCandidates_SuccessWithWorkingHours(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, places, 1)
 	place := places[0]
-	assert.Equal(t, 7, place.ID)
+	assert.Equal(t, int64(7), place.ID)
 	assert.Equal(t, "Nizhny Novgorod", place.CityName)
 	assert.Equal(t, "Kremlin", place.Name)
 	assert.Equal(t, "Old fortress", place.Description)
@@ -230,7 +230,7 @@ func placeRowExpectation(t *testing.T, mockPool *mocks.MockPool) {
 		Query(gomock.Any(), queryGetPlaces, gomock.Any(), gomock.Any()).
 		Return(mockPlaceRows, nil)
 	expectRows(mockPlaceRows, 15, func(args ...any) error {
-		*args[0].(*int) = 1
+		*args[0].(*int64) = 1
 		*args[4].(*domain.PlaceType) = domain.PlaceType(domain.PlaceTypeExterior)
 		*args[5].(*[]domain.Category) = []domain.Category{}
 		*args[6].(*[]domain.Interest) = []domain.Interest{}
@@ -248,7 +248,7 @@ func TestFindCandidates_OpeningHoursQueryError(t *testing.T) {
 
 	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Query(gomock.Any(), queryGetOpeningHours, int64(1)).
 		Return(nil, queryErr)
 
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
@@ -267,7 +267,7 @@ func TestFindCandidates_OpeningHoursScanError(t *testing.T) {
 
 	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Query(gomock.Any(), queryGetOpeningHours, int64(1)).
 		Return(mockScheduleRows, nil)
 	mockScheduleRows.EXPECT().Next().Return(true)
 	mockScheduleRows.EXPECT().Scan(destinations(4)...).Return(scanErr)
@@ -289,7 +289,7 @@ func TestFindCandidates_OpeningHoursRowsError(t *testing.T) {
 
 	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Query(gomock.Any(), queryGetOpeningHours, int64(1)).
 		Return(mockScheduleRows, nil)
 	mockScheduleRows.EXPECT().Next().Return(false)
 	mockScheduleRows.EXPECT().Err().Return(rowsErr)
@@ -311,13 +311,13 @@ func TestFindCandidates_ExceptionsQueryError(t *testing.T) {
 
 	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Query(gomock.Any(), queryGetOpeningHours, int64(1)).
 		Return(mockScheduleRows, nil)
 	mockScheduleRows.EXPECT().Next().Return(false)
 	mockScheduleRows.EXPECT().Err().Return(nil)
 	mockScheduleRows.EXPECT().Close()
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHoursExceptions, 1, gomock.Any()).
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, int64(1), gomock.Any()).
 		Return(nil, queryErr)
 
 	places, err := repository.FindCandidates(context.Background(), generate_route_service.FindCandidatesCriteria{})
@@ -337,13 +337,13 @@ func TestFindCandidates_ExceptionsScanError(t *testing.T) {
 
 	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Query(gomock.Any(), queryGetOpeningHours, int64(1)).
 		Return(mockScheduleRows, nil)
 	mockScheduleRows.EXPECT().Next().Return(false)
 	mockScheduleRows.EXPECT().Err().Return(nil)
 	mockScheduleRows.EXPECT().Close()
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHoursExceptions, 1, gomock.Any()).
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, int64(1), gomock.Any()).
 		Return(mockExceptionRows, nil)
 	mockExceptionRows.EXPECT().Next().Return(true)
 	mockExceptionRows.EXPECT().Scan(destinations(4)...).Return(scanErr)
@@ -366,13 +366,13 @@ func TestFindCandidates_ExceptionsRowsError(t *testing.T) {
 
 	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Query(gomock.Any(), queryGetOpeningHours, int64(1)).
 		Return(mockScheduleRows, nil)
 	mockScheduleRows.EXPECT().Next().Return(false)
 	mockScheduleRows.EXPECT().Err().Return(nil)
 	mockScheduleRows.EXPECT().Close()
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHoursExceptions, 1, gomock.Any()).
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, int64(1), gomock.Any()).
 		Return(mockExceptionRows, nil)
 	mockExceptionRows.EXPECT().Next().Return(false)
 	mockExceptionRows.EXPECT().Err().Return(rowsErr)
@@ -394,13 +394,13 @@ func TestFindCandidates_OpeningHoursRowsErrNoRowsIsIgnored(t *testing.T) {
 
 	placeRowExpectation(t, mockPool)
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHours, 1).
+		Query(gomock.Any(), queryGetOpeningHours, int64(1)).
 		Return(mockScheduleRows, nil)
 	mockScheduleRows.EXPECT().Next().Return(false)
 	mockScheduleRows.EXPECT().Err().Return(pgx.ErrNoRows)
 	mockScheduleRows.EXPECT().Close()
 	mockPool.EXPECT().
-		Query(gomock.Any(), queryGetOpeningHoursExceptions, 1, gomock.Any()).
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, int64(1), gomock.Any()).
 		Return(mockExceptionRows, nil)
 	mockExceptionRows.EXPECT().Next().Return(false)
 	mockExceptionRows.EXPECT().Err().Return(pgx.ErrNoRows)

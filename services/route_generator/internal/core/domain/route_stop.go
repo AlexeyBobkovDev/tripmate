@@ -18,7 +18,7 @@ type RouteStop struct {
 
 	WorkingHours []WorkingHours
 
-	PlaceID int
+	PlaceID int64
 
 	Position             int
 	VisitDurationMinutes int

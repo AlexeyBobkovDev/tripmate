@@ -370,7 +370,7 @@ func TestValidateStopsAndLegs(t *testing.T) {
 		websiteURL := "https://stop.example.com"
 
 		return RouteStop{
-			PlaceID:       id,
+			PlaceID:       int64(id),
 			Position:      id,
 			Name:          "Stop",
 			Description:   "Stop description",

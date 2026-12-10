@@ -120,7 +120,7 @@ func (r *GenerateRouteRepository) FindCandidates(
 func getOpeningHours(
 	ctx context.Context,
 	repository core_postgres_pool.Pool,
-	placeID int,
+	placeID int64,
 ) ([]generate_route_dto.Schedule, error) {
 	var openingHours []generate_route_dto.Schedule
 	rows, err := repository.Query(
@@ -155,7 +155,7 @@ func getOpeningHours(
 func getOpeningHoursExceptions(
 	ctx context.Context,
 	repository core_postgres_pool.Pool,
-	placeID int,
+	placeID int64,
 	date time.Time,
 ) ([]generate_route_dto.Exception, error) {
 	openingHoursException := make([]generate_route_dto.Exception, 0, 1)
