@@ -468,7 +468,7 @@ func TestTripsRepository_CreateTrip_MealRequirements_Success(t *testing.T) {
 			*dest[0].(*domain.MealType) = domain.MealBreakfast
 			*dest[1].(*time.Time) = mealStartTime
 			*dest[2].(*time.Time) = mealEndTime
-			*dest[3].(*time.Duration) = 30
+			*dest[3].(*int) = 30
 			*dest[4].(*int64) = int64(1000)
 			*dest[5].(*string) = "RUB"
 			return nil

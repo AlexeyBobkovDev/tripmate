@@ -159,7 +159,7 @@ func TestMealRequirement_Validate(t *testing.T) {
 				Duration: time.Hour,
 				Budget:   Money{AmountMinorUnits: 1500000, Currency: "RUB"},
 			},
-			wantErr: core_errors.ErrInvalidMealTimeEndTime,
+			wantErr: core_errors.ErrInvalidTripEndTime,
 		},
 		{
 			name: "window start after window end",
@@ -206,6 +206,7 @@ func TestTimeWindow_Validate(t *testing.T) {
 				Start: "00:00",
 				End:   "00:00",
 			},
+			wantErr: core_errors.ErrInvalidTripEndTime,
 		},
 		{
 			name: "valid window - all day",
@@ -244,6 +245,7 @@ func TestTimeWindow_Validate(t *testing.T) {
 				Start: "12:00",
 				End:   "12:00",
 			},
+			wantErr: core_errors.ErrInvalidTripEndTime,
 		},
 		{
 			name: "invalid start time - hours > 23",

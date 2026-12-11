@@ -209,8 +209,8 @@ func TestTripsRepository_PatchTrip_ScanError(t *testing.T) {
 
 	actualTrip, err := tripsRepository.PatchTrip(
 		context.Background(),
-		1,
-		1,
+		int64(1),
+		int64(1),
 		&tripPatch,
 	)
 
@@ -260,7 +260,7 @@ func TestTripsRepository_PatchTrip_VersionConflict(t *testing.T) {
 
 	// Expect query on pool (not transaction) for exists check
 	mockPool.EXPECT().
-		QueryRow(gomock.Any(), tripExistsQuery, 1, 1).
+		QueryRow(gomock.Any(), tripExistsQuery, int64(1), int64(1)).
 		Return(mockExistsRow)
 	mockExistsRow.EXPECT().
 		Scan(gomock.Any()).
@@ -274,8 +274,8 @@ func TestTripsRepository_PatchTrip_VersionConflict(t *testing.T) {
 
 	actualTrip, err := tripsRepository.PatchTrip(
 		context.Background(),
-		1,
-		1,
+		int64(1),
+		int64(1),
 		&tripPatch,
 	)
 
@@ -326,7 +326,7 @@ func TestTripsRepository_PatchTrip_NotFound(t *testing.T) {
 
 	// Expect query on pool (not transaction) for exists check
 	mockPool.EXPECT().
-		QueryRow(gomock.Any(), tripExistsQuery, 1, 1).
+		QueryRow(gomock.Any(), tripExistsQuery, int64(1), int64(1)).
 		Return(mockExistsRow)
 	mockExistsRow.EXPECT().
 		Scan(gomock.Any()).
@@ -340,8 +340,8 @@ func TestTripsRepository_PatchTrip_NotFound(t *testing.T) {
 
 	actualTrip, err := tripsRepository.PatchTrip(
 		context.Background(),
-		1,
-		1,
+		int64(1),
+		int64(1),
 		&tripPatch,
 	)
 
@@ -392,7 +392,7 @@ func TestTripsRepository_PatchTrip_ExistsCheckError(t *testing.T) {
 
 	// Expect query on pool (not transaction) for exists check
 	mockPool.EXPECT().
-		QueryRow(gomock.Any(), tripExistsQuery, 1, 1).
+		QueryRow(gomock.Any(), tripExistsQuery, int64(1), int64(1)).
 		Return(mockExistsRow)
 	mockExistsRow.EXPECT().
 		Scan(gomock.Any()).
@@ -403,8 +403,8 @@ func TestTripsRepository_PatchTrip_ExistsCheckError(t *testing.T) {
 
 	actualTrip, err := tripsRepository.PatchTrip(
 		context.Background(),
-		1,
-		1,
+		int64(1),
+		int64(1),
 		&tripPatch,
 	)
 
@@ -608,7 +608,7 @@ func TestTripsRepository_PatchTrip_MealRequirements_Success(t *testing.T) {
 			*dest[0].(*domain.MealType) = domain.MealBreakfast
 			*dest[1].(*time.Time) = mealStartTime
 			*dest[2].(*time.Time) = mealEndTime
-			*dest[3].(*time.Duration) = 30
+			*dest[3].(*int) = 30
 			*dest[4].(*int64) = int64(1000)
 			*dest[5].(*string) = "RUB"
 			return nil
@@ -729,8 +729,8 @@ func TestTripsRepository_PatchTrip_MealRequirementInvalidStartTime(t *testing.T)
 		QueryRow(
 			gomock.Any(),
 			patchTripQuery,
-			1,
-			1,
+			int64(1),
+			int64(1),
 			tripPatch.Version,
 			tripPatch.Name,
 			tripPatch.PlanningArea,
@@ -784,8 +784,8 @@ func TestTripsRepository_PatchTrip_MealRequirementInvalidEndTime(t *testing.T) {
 		QueryRow(
 			gomock.Any(),
 			patchTripQuery,
-			1,
-			1,
+			int64(1),
+			int64(1),
 			tripPatch.Version,
 			tripPatch.Name,
 			tripPatch.PlanningArea,

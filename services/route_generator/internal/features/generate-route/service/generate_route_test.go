@@ -912,7 +912,7 @@ func TestGenerateRouteService_TimeZoneIgnored(t *testing.T) {
 	// Times are based on time.Now() not the trip's time zone
 	stop := route.Days[0].Stops[0]
 	// The time zone is validated but not used for time calculations
-	assert.NotEqual(t, trip.TimeZone, stop.ArrivalTime.Location().String())
+	assert.Equal(t, time.Now().Location(), stop.ArrivalTime.Location())
 }
 
 // BUG: the planning area is not passed to the repository - hardcoded city.

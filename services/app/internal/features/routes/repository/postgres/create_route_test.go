@@ -269,7 +269,7 @@ func TestRoutesRepository_CreateRoute_RouteStopError(t *testing.T) {
 		DoAndReturn(func(destinations ...any) error {
 			*destinations[0].(*int64) = 1 // route day ID
 			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int64) = 1 // day number
+			*destinations[2].(*int) = 1 // day number
 			return nil
 		})
 
@@ -402,7 +402,7 @@ func TestRoutesRepository_CreateRoute_RouteLegError(t *testing.T) {
 		DoAndReturn(func(destinations ...any) error {
 			*destinations[0].(*int64) = 1 // route day ID
 			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int64) = 1 // day number
+			*destinations[2].(*int) = 1 // day number
 			return nil
 		})
 
@@ -412,7 +412,7 @@ func TestRoutesRepository_CreateRoute_RouteLegError(t *testing.T) {
 		DoAndReturn(func(destinations ...any) error {
 			*destinations[0].(*int64) = 1 // stop ID
 			*destinations[1].(*int64) = 1 // place ID
-			*destinations[2].(*int64) = 1 // position
+			*destinations[2].(*int) = 1 // position
 			*destinations[3].(*string) = "Test Stop"
 			*destinations[4].(*string) = "Test Description"
 			*destinations[5].(*[]domain.Category) = []domain.Category{}
@@ -515,7 +515,7 @@ func TestRoutesRepository_CreateRoute_RouteLegError(t *testing.T) {
 		DoAndReturn(func(destinations ...any) error {
 			*destinations[0].(*int64) = 2 // stop ID
 			*destinations[1].(*int64) = 2 // place ID
-			*destinations[2].(*int64) = 2 // position
+			*destinations[2].(*int) = 2 // position
 			*destinations[3].(*string) = "Test Stop 2"
 			*destinations[4].(*string) = "Test Description 2"
 			*destinations[5].(*[]domain.Category) = []domain.Category{}
@@ -547,12 +547,6 @@ func TestRoutesRepository_CreateRoute_RouteLegError(t *testing.T) {
 
 	mockTx.EXPECT().
 		Rollback(
-			gomock.Any(),
-		).
-		Return(nil)
-
-	mockTx.EXPECT().
-		Commit(
 			gomock.Any(),
 		).
 		Return(nil)

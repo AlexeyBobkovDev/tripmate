@@ -25,7 +25,7 @@ func TestDailySchedule_Validate(t *testing.T) {
 		endTime   LocalTime
 	}{
 		{name: "typical schedule", startTime: "09:00", endTime: "18:00"},
-		{name: "same start and end", startTime: "12:00", endTime: "12:00"},
+		{name: "same start and end", startTime: "12:00", endTime: "12:00", wantErr: core_errors.ErrInvalidTripEndTime},
 		{name: "midnight to almost midnight", startTime: "00:00", endTime: "23:59"},
 		{name: "single digit start hour", startTime: "9:00", endTime: "18:00"},
 		{name: "single digit end hour", startTime: "09:00", endTime: "9:30"},

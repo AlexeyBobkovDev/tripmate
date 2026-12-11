@@ -106,7 +106,7 @@ func TestTripsRepository_GetTrip_ScanError(t *testing.T) {
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.
 		EXPECT().
-		QueryRow(gomock.Any(), getTripQuery, 1, 1).
+		QueryRow(gomock.Any(), getTripQuery, int64(1), int64(1)).
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
@@ -127,7 +127,7 @@ func TestTripsRepository_GetTrip_NotFound(t *testing.T) {
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.
 		EXPECT().
-		QueryRow(gomock.Any(), getTripQuery, 1, 1).
+		QueryRow(gomock.Any(), getTripQuery, int64(1), int64(1)).
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
@@ -149,7 +149,7 @@ func TestTripsRepository_GetTrip_NotFoundMappedFromPgx(t *testing.T) {
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.
 		EXPECT().
-		QueryRow(gomock.Any(), getTripQuery, 1, 1).
+		QueryRow(gomock.Any(), getTripQuery, int64(1), int64(1)).
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
@@ -171,7 +171,7 @@ func TestTripsRepository_GetTrip_MealRequirementsQueryError(t *testing.T) {
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.
 		EXPECT().
-		QueryRow(gomock.Any(), getTripQuery, 1, 1).
+		QueryRow(gomock.Any(), getTripQuery, int64(1), int64(1)).
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
@@ -200,7 +200,7 @@ func TestTripsRepository_GetTrip_MealRequirementsScanError(t *testing.T) {
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.
 		EXPECT().
-		QueryRow(gomock.Any(), getTripQuery, 1, 1).
+		QueryRow(gomock.Any(), getTripQuery, int64(1), int64(1)).
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
@@ -236,7 +236,7 @@ func TestTripsRepository_GetTrip_MealRequirements_Success(t *testing.T) {
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.
 		EXPECT().
-		QueryRow(gomock.Any(), getTripQuery, 1, 1).
+		QueryRow(gomock.Any(), getTripQuery, int64(1), int64(1)).
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
@@ -261,7 +261,7 @@ func TestTripsRepository_GetTrip_MealRequirements_Success(t *testing.T) {
 				*dest[0].(*domain.MealType) = domain.MealBreakfast
 				*dest[1].(*time.Time) = mealStartTime
 				*dest[2].(*time.Time) = mealEndTime
-				*dest[3].(*time.Duration) = 30
+				*dest[3].(*int) = 30
 				*dest[4].(*int64) = int64(1000)
 				*dest[5].(*string) = "RUB"
 				return nil

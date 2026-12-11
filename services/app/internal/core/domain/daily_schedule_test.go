@@ -27,6 +27,7 @@ func TestDailySchedule_Validate(t *testing.T) {
 				StartTime: "00:00",
 				EndTime:   "00:00",
 			},
+			wantErr: core_errors.ErrInvalidTripEndTime,
 		},
 		{
 			name: "valid daily schedule - all day",
@@ -65,6 +66,7 @@ func TestDailySchedule_Validate(t *testing.T) {
 				StartTime: "12:00",
 				EndTime:   "12:00",
 			},
+			wantErr: core_errors.ErrInvalidTripEndTime,
 		},
 		{
 			name: "invalid start time - hours > 23",

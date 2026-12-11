@@ -219,7 +219,7 @@ func TestMealRequirement_Validate(t *testing.T) {
 			mutate: func(requirement *MealRequirement) {
 				requirement.Window.End = requirement.Window.Start
 			},
-			wantErr: core_errors.ErrInvalidMealTimeEndTime,
+			wantErr: core_errors.ErrInvalidTripEndTime,
 		},
 		{
 			name: "zero amount budget",
@@ -344,7 +344,7 @@ func TestTimeWindow_Validate(t *testing.T) {
 		end     LocalTime
 	}{
 		{name: "typical window", start: "09:00", end: "18:00"},
-		{name: "same start and end", start: "12:00", end: "12:00"},
+		{name: "same start and end", start: "12:00", end: "12:00", wantErr: core_errors.ErrInvalidTripEndTime},
 		{name: "full day", start: "00:00", end: "23:59"},
 		{name: "one minute window", start: "23:58", end: "23:59"},
 		{name: "single digit start hour", start: "9:00", end: "18:00"},
