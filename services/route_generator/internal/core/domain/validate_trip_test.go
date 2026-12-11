@@ -120,269 +120,92 @@ func TestValidateTimeZone(t *testing.T) {
 }
 
 func TestValidateTripStartDate(t *testing.T) {
-	// Freeze time for predictable testing
-	frozenTime := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
-	timeNow = func() time.Time { return frozenTime }
-	defer func() {
-		// Restore original time.Now
-		timeNow = time.Now
-	}()
+	frozenTime := freezeTimeNow(t)
 
-	tests := []struct {
-		name string
-		date time.Time
-		want error
-		desc string
-	}{
-		{
-			name: "valid future date",
-			date: frozenTime.Add(24 * time.Hour),
-			want: nil,
-			desc: "date should be valid when it's in the future",
-		},
-		{
-			name: "valid current date",
-			date: frozenTime,
-			want: nil,
-			desc: "date should be valid when it's the current time",
-		},
-		{
-			name: "zero time",
-			date: time.Time{},
-			want: core_errors.ErrInvalidTripStartDate,
-			desc: "date should be invalid when it's zero time",
-		},
-		{
-			name: "past date",
-			date: frozenTime.Add(-24 * time.Hour),
-			want: core_errors.ErrInvalidTripStartDate,
-			desc: "date should be invalid when it's in the past",
-		},
-		{
-			name: "far future date",
-			date: frozenTime.Add(365 * 24 * time.Hour),
-			want: nil,
-			desc: "date should be valid when it's far in the future",
-		},
-		{
-			name: "just one second in the past",
-			date: frozenTime.Add(-1 * time.Second),
-			want: core_errors.ErrInvalidTripStartDate,
-			desc: "date should be invalid when it's even one second in the past",
-		},
-	}
-	for _, tt := range tests {
+	for _, tt := range tripMomentCases(frozenTime) {
 		t.Run(tt.name, func(t *testing.T) {
-			err := validateTripStartDate(tt.date)
-			if tt.want != nil {
-				require.ErrorIs(t, err, tt.want, "test description: %s", tt.desc)
-			} else {
-				require.NoError(t, err, "test description: %s", tt.desc)
+			err := validateTripStartDate(tt.moment)
+			if tt.wantErr {
+				require.ErrorIs(t, err, core_errors.ErrInvalidTripStartDate)
+				return
 			}
+			require.NoError(t, err)
 		})
 	}
 }
 
 func TestValidateTripEndDate(t *testing.T) {
-	// Freeze time for predictable testing
-	frozenTime := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
-	timeNow = func() time.Time { return frozenTime }
-	defer func() {
-		// Restore original time.Now
-		timeNow = time.Now
-	}()
+	frozenTime := freezeTimeNow(t)
 
-	tests := []struct {
-		name string
-		date time.Time
-		want error
-		desc string
-	}{
-		{
-			name: "valid future date",
-			date: frozenTime.Add(24 * time.Hour),
-			want: nil,
-			desc: "date should be valid when it's in the future",
-		},
-		{
-			name: "valid current date",
-			date: frozenTime,
-			want: nil,
-			desc: "date should be valid when it's the current time",
-		},
-		{
-			name: "zero time",
-			date: time.Time{},
-			want: core_errors.ErrInvalidTripEndDate,
-			desc: "date should be invalid when it's zero time",
-		},
-		{
-			name: "past date",
-			date: frozenTime.Add(-24 * time.Hour),
-			want: core_errors.ErrInvalidTripEndDate,
-			desc: "date should be invalid when it's in the past",
-		},
-		{
-			name: "far future date",
-			date: frozenTime.Add(365 * 24 * time.Hour),
-			want: nil,
-			desc: "date should be valid when it's far in the future",
-		},
-		{
-			name: "just one second in the past",
-			date: frozenTime.Add(-1 * time.Second),
-			want: core_errors.ErrInvalidTripEndDate,
-			desc: "date should be invalid when it's even one second in the past",
-		},
-	}
-	for _, tt := range tests {
+	for _, tt := range tripMomentCases(frozenTime) {
 		t.Run(tt.name, func(t *testing.T) {
-			err := validateTripEndDate(tt.date)
-			if tt.want != nil {
-				require.ErrorIs(t, err, tt.want, "test description: %s", tt.desc)
-			} else {
-				require.NoError(t, err, "test description: %s", tt.desc)
+			err := validateTripEndDate(tt.moment)
+			if tt.wantErr {
+				require.ErrorIs(t, err, core_errors.ErrInvalidTripEndDate)
+				return
 			}
+			require.NoError(t, err)
 		})
 	}
 }
 
 func TestValidateTripStartTime(t *testing.T) {
-	// Freeze time for predictable testing
-	frozenTime := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
-	timeNow = func() time.Time { return frozenTime }
-	defer func() {
-		// Restore original time.Now
-		timeNow = time.Now
-	}()
+	frozenTime := freezeTimeNow(t)
 
-	tests := []struct {
-		name string
-		time time.Time
-		want error
-		desc string
-	}{
-		{
-			name: "valid future time",
-			time: frozenTime.Add(24 * time.Hour),
-			want: nil,
-			desc: "time should be valid when it's in the future",
-		},
-		{
-			name: "valid current time",
-			time: frozenTime,
-			want: nil,
-			desc: "time should be valid when it's the current time",
-		},
-		{
-			name: "zero time",
-			time: time.Time{},
-			want: core_errors.ErrInvalidTripStartTime,
-			desc: "time should be invalid when it's zero time",
-		},
-		{
-			name: "past time",
-			time: frozenTime.Add(-24 * time.Hour),
-			want: core_errors.ErrInvalidTripStartTime,
-			desc: "time should be invalid when it's in the past",
-		},
-		{
-			name: "far future time",
-			time: frozenTime.Add(365 * 24 * time.Hour),
-			want: nil,
-			desc: "time should be valid when it's far in the future",
-		},
-		{
-			name: "just one second in the past",
-			time: frozenTime.Add(-1 * time.Second),
-			want: core_errors.ErrInvalidTripStartTime,
-			desc: "time should be invalid when it's even one second in the past",
-		},
-		{
-			name: "time with different timezone",
-			time: frozenTime.In(time.FixedZone("UTC+3", 3*3600)),
-			want: nil,
-			desc: "time should be valid when it's in a different timezone but represents the same moment",
-		},
-	}
-	for _, tt := range tests {
+	for _, tt := range tripMomentCases(frozenTime) {
 		t.Run(tt.name, func(t *testing.T) {
-			err := validateTripStartTime(tt.time)
-			if tt.want != nil {
-				require.ErrorIs(t, err, tt.want, "test description: %s", tt.desc)
-			} else {
-				require.NoError(t, err, "test description: %s", tt.desc)
+			err := validateTripStartTime(tt.moment)
+			if tt.wantErr {
+				require.ErrorIs(t, err, core_errors.ErrInvalidTripStartTime)
+				return
 			}
+			require.NoError(t, err)
 		})
 	}
 }
 
 func TestValidateTripEndTime(t *testing.T) {
-	// Freeze time for predictable testing
+	frozenTime := freezeTimeNow(t)
+
+	for _, tt := range tripMomentCases(frozenTime) {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validateTripEndTime(tt.moment)
+			if tt.wantErr {
+				require.ErrorIs(t, err, core_errors.ErrInvalidTripEndTime)
+				return
+			}
+			require.NoError(t, err)
+		})
+	}
+}
+
+// freezeTimeNow pins timeNow for the duration of the test.
+func freezeTimeNow(t *testing.T) time.Time {
+	t.Helper()
+
 	frozenTime := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 	timeNow = func() time.Time { return frozenTime }
-	defer func() {
-		// Restore original time.Now
-		timeNow = time.Now
-	}()
+	t.Cleanup(func() { timeNow = time.Now })
 
-	tests := []struct {
-		name string
-		time time.Time
-		want error
-		desc string
-	}{
-		{
-			name: "valid future time",
-			time: frozenTime.Add(24 * time.Hour),
-			want: nil,
-			desc: "time should be valid when it's in the future",
-		},
-		{
-			name: "valid current time",
-			time: frozenTime,
-			want: nil,
-			desc: "time should be valid when it's the current time",
-		},
-		{
-			name: "zero time",
-			time: time.Time{},
-			want: core_errors.ErrInvalidTripEndTime,
-			desc: "time should be invalid when it's zero time",
-		},
-		{
-			name: "past time",
-			time: frozenTime.Add(-24 * time.Hour),
-			want: core_errors.ErrInvalidTripEndTime,
-			desc: "time should be invalid when it's in the past",
-		},
-		{
-			name: "far future time",
-			time: frozenTime.Add(365 * 24 * time.Hour),
-			want: nil,
-			desc: "time should be valid when it's far in the future",
-		},
-		{
-			name: "just one second in the past",
-			time: frozenTime.Add(-1 * time.Second),
-			want: core_errors.ErrInvalidTripEndTime,
-			desc: "time should be invalid when it's even one second in the past",
-		},
-		{
-			name: "time with different timezone",
-			time: frozenTime.In(time.FixedZone("UTC+3", 3*3600)),
-			want: nil,
-			desc: "time should be valid when it's in a different timezone but represents the same moment",
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := validateTripEndTime(tt.time)
-			if tt.want != nil {
-				require.ErrorIs(t, err, tt.want, "test description: %s", tt.desc)
-			} else {
-				require.NoError(t, err, "test description: %s", tt.desc)
-			}
-		})
+	return frozenTime
+}
+
+type tripMomentCase struct {
+	moment  time.Time
+	name    string
+	wantErr bool
+}
+
+// tripMomentCases returns the moment cases shared by the trip moment
+// validators. Each test decides which error a rejected moment must produce.
+func tripMomentCases(frozenTime time.Time) []tripMomentCase {
+	return []tripMomentCase{
+		{name: "valid future moment", moment: frozenTime.Add(24 * time.Hour)},
+		{name: "valid current moment", moment: frozenTime},
+		{name: "zero moment", moment: time.Time{}, wantErr: true},
+		{name: "past moment", moment: frozenTime.Add(-24 * time.Hour), wantErr: true},
+		{name: "far future moment", moment: frozenTime.Add(365 * 24 * time.Hour)},
+		{name: "just one second in the past", moment: frozenTime.Add(-time.Second), wantErr: true},
+		{name: "different timezone representing the same moment", moment: frozenTime.In(time.FixedZone("UTC+3", 3*3600))},
 	}
 }

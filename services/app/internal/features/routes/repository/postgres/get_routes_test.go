@@ -68,17 +68,7 @@ func TestRoutesRepository_GetRoutes_Success(t *testing.T) {
 	mockRows.EXPECT().Next().Return(true)
 	mockRows.EXPECT().
 		Scan(anyArgs(7)...).
-		DoAndReturn(func(destinations ...any) error {
-			route := expectedRoutes[0]
-			*destinations[0].(*int64) = route.ID
-			*destinations[1].(*int64) = route.TripID
-			*destinations[2].(*int64) = route.TripVersion
-			*destinations[3].(*int64) = route.Version
-			*destinations[4].(*domain.RouteStatus) = route.Status
-			*destinations[5].(*time.Time) = route.CreatedAt
-			*destinations[6].(*time.Time) = route.UpdatedAt
-			return nil
-		})
+		DoAndReturn(fillRouteScan(expectedRoutes[0]))
 	mockRows.EXPECT().Next().Return(false)
 	mockRows.EXPECT().Err().Return(nil)
 	mockRows.EXPECT().Close()
@@ -88,17 +78,7 @@ func TestRoutesRepository_GetRoutes_Success(t *testing.T) {
 		Return(mockRouteRow)
 	mockRouteRow.EXPECT().
 		Scan(anyArgs(7)...).
-		DoAndReturn(func(destinations ...any) error {
-			route := expectedRoutes[0]
-			*destinations[0].(*int64) = route.ID
-			*destinations[1].(*int64) = route.TripID
-			*destinations[2].(*int64) = route.TripVersion
-			*destinations[3].(*int64) = route.Version
-			*destinations[4].(*domain.RouteStatus) = route.Status
-			*destinations[5].(*time.Time) = route.CreatedAt
-			*destinations[6].(*time.Time) = route.UpdatedAt
-			return nil
-		})
+		DoAndReturn(fillRouteScan(expectedRoutes[0]))
 
 	mockPool.EXPECT().
 		Query(gomock.Any(), getRouteDayQuery, expectedRoutes[0].ID).

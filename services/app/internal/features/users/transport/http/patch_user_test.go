@@ -16,46 +16,22 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
 
-func TestUsersTransportHTTP_PatchUser_InvalidIDFormat(t *testing.T) {
-	ctrl := gomock.NewController(t)
+func TestUsersTransportHTTP_PatchUser_InvalidID(t *testing.T) {
+	for _, tt := range invalidUserIDCases() {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
 
-	mockUsersService := mocks.NewMockUsersService(ctrl)
-	handler := NewUsersHTTPHandler(mockUsersService)
+			mockUsersService := mocks.NewMockUsersService(ctrl)
+			handler := NewUsersHTTPHandler(mockUsersService)
 
-	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/users/invalid", nil)
-	req.SetPathValue("userID", "invalid")
+			rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/users/"+tt.id, nil)
+			req.SetPathValue("userID", tt.id)
 
-	handler.PatchUser(rec, req)
+			handler.PatchUser(rec, req)
 
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
-}
-
-func TestUsersTransportHTTP_PatchUser_NegativeID(t *testing.T) {
-	ctrl := gomock.NewController(t)
-
-	mockUsersService := mocks.NewMockUsersService(ctrl)
-	handler := NewUsersHTTPHandler(mockUsersService)
-
-	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/users/-1", nil)
-	req.SetPathValue("userID", "-1")
-
-	handler.PatchUser(rec, req)
-
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
-}
-
-func TestUsersTransportHTTP_PatchUser_ZeroID(t *testing.T) {
-	ctrl := gomock.NewController(t)
-
-	mockUsersService := mocks.NewMockUsersService(ctrl)
-	handler := NewUsersHTTPHandler(mockUsersService)
-
-	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/users/0", nil)
-	req.SetPathValue("userID", "0")
-
-	handler.PatchUser(rec, req)
-
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
+			assert.Equal(t, http.StatusBadRequest, rec.Code)
+		})
+	}
 }
 
 func TestUsersTransportHTTP_PatchUser_InvalidJSON(t *testing.T) {

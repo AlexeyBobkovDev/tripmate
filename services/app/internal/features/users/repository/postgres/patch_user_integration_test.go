@@ -21,15 +21,7 @@ func TestUsersRepository_PatchUser_Integration_Success(t *testing.T) {
 	defer cancel()
 	usersRepository := NewUsersRepository(poolForIntegrationTesting)
 
-	userToCreate := uniqueUserCreate(t)
-	createdUser, err := usersRepository.CreateUser(ctx, &userToCreate)
-	require.NoError(t, err)
-	require.NotNil(t, createdUser)
-
-	registerCleanup(t, func(ctx context.Context) error {
-		_, err := usersRepository.pool.Exec(ctx, `DELETE FROM app.users WHERE id=$1;`, createdUser.ID)
-		return err
-	})
+	createdUser := createUserForIntegrationTest(t, ctx, usersRepository, uniqueUserCreate(t))
 
 	userPatch := userPatchFixture(createdUser.Version)
 	require.NoError(t, createdUser.ApplyPatch(&userPatch))
@@ -65,15 +57,7 @@ func TestUsersRepository_PatchUser_Integration_Conflict_MismatchingUserVersions(
 	defer cancel()
 	usersRepository := NewUsersRepository(poolForIntegrationTesting)
 
-	userToCreate := uniqueUserCreate(t)
-	createdUser, err := usersRepository.CreateUser(ctx, &userToCreate)
-	require.NoError(t, err)
-	require.NotNil(t, createdUser)
-
-	registerCleanup(t, func(ctx context.Context) error {
-		_, err := usersRepository.pool.Exec(ctx, `DELETE FROM app.users WHERE id=$1;`, createdUser.ID)
-		return err
-	})
+	createdUser := createUserForIntegrationTest(t, ctx, usersRepository, uniqueUserCreate(t))
 
 	originalUser := *createdUser
 
@@ -123,15 +107,7 @@ func TestUsersRepository_PatchUser_Integration_NotFound_AlreadyDeletedUser(t *te
 	defer cancel()
 	usersRepository := NewUsersRepository(poolForIntegrationTesting)
 
-	userToCreate := uniqueUserCreate(t)
-	createdUser, err := usersRepository.CreateUser(ctx, &userToCreate)
-	require.NoError(t, err)
-	require.NotNil(t, createdUser)
-
-	registerCleanup(t, func(ctx context.Context) error {
-		_, err := usersRepository.pool.Exec(ctx, `DELETE FROM app.users WHERE id=$1;`, createdUser.ID)
-		return err
-	})
+	createdUser := createUserForIntegrationTest(t, ctx, usersRepository, uniqueUserCreate(t))
 
 	require.NoError(t, usersRepository.DeleteUser(ctx, createdUser.ID))
 

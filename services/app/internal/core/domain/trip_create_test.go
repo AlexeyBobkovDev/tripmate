@@ -10,349 +10,187 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// validTripCreate returns a TripCreate that passes validation. Table cases
+// override only the fields they exercise.
+func validTripCreate() TripCreate {
+	return TripCreate{
+		OwnerID:          1,
+		Name:             "Test Trip",
+		PlanningArea:     "Moscow",
+		StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+		StartDate:        time.Date(2035, time.January, 15, 0, 0, 0, 0, time.UTC),
+		EndDate:          time.Date(2035, time.January, 15, 0, 0, 0, 0, time.UTC),
+		DailySchedule:    DailySchedule{StartTime: "09:00", EndTime: "18:00"},
+		MealRequirements: []MealRequirement{},
+		Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
+		Interests:        []Interest{InterestHistory},
+		TimeZone:         "Europe/Moscow",
+	}
+}
+
 func TestTripCreate_Validate(t *testing.T) {
-	now := time.Now()
-	futureDate := now.Add(24 * time.Hour)
-	laterDate := now.Add(48 * time.Hour)
+	futureDate := time.Now().Add(24 * time.Hour)
+	laterDate := time.Now().Add(48 * time.Hour)
 
 	tests := []struct {
 		wantErr error
+		mutate  func(*TripCreate)
 		name    string
-		create  TripCreate
 	}{
 		{
 			name: "valid trip create",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        time.Date(2035, time.January, 15, 0, 0, 0, 0, time.UTC),
-				EndDate:          time.Date(2035, time.January, 15, 0, 0, 0, 0, time.UTC),
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				MealRequirements: []MealRequirement{
+		},
+		{
+			name: "valid trip create with meal requirement",
+			mutate: func(create *TripCreate) {
+				create.MealRequirements = []MealRequirement{
 					{
 						Type:     MealBreakfast,
 						Window:   TimeWindow{Start: "09:00", End: "10:00"},
 						Duration: time.Hour,
 						Budget:   Money{AmountMinorUnits: 1500000, Currency: "RUB"},
 					},
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+				}
 			},
 		},
 		{
 			name: "invalid multi-day trip - start before end",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        time.Date(2035, time.January, 15, 0, 0, 0, 0, time.UTC),
-				EndDate:          time.Date(2035, time.January, 16, 0, 0, 0, 0, time.UTC),
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				MealRequirements: []MealRequirement{},
-				Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests:        []Interest{InterestHistory},
-				TimeZone:         "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.StartDate = time.Date(2035, time.January, 15, 0, 0, 0, 0, time.UTC)
+				create.EndDate = time.Date(2035, time.January, 16, 0, 0, 0, 0, time.UTC)
 			},
 			wantErr: core_errors.ErrInvalidTripEndDate,
 		},
 		{
 			name: "invalid multi-day trip - start after end",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        time.Date(2035, time.January, 16, 0, 0, 0, 0, time.UTC),
-				EndDate:          time.Date(2035, time.January, 15, 0, 0, 0, 0, time.UTC),
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				MealRequirements: []MealRequirement{},
-				Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests:        []Interest{InterestHistory},
-				TimeZone:         "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.StartDate = time.Date(2035, time.January, 16, 0, 0, 0, 0, time.UTC)
+				create.EndDate = time.Date(2035, time.January, 15, 0, 0, 0, 0, time.UTC)
 			},
 			wantErr: core_errors.ErrInvalidTripEndDate,
 		},
 		{
 			name: "owner ID is validated by the service layer",
-			create: TripCreate{
-				OwnerID:          -1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        futureDate,
-				EndDate:          futureDate,
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				MealRequirements: []MealRequirement{},
-				Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests:        []Interest{InterestHistory},
-				TimeZone:         "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.OwnerID = -1
 			},
 		},
 		{
 			name: "invalid name",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        futureDate,
-				EndDate:          futureDate,
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.Name = ""
 			},
 			wantErr: core_errors.ErrInvalidTripName,
 		},
 		{
 			name: "invalid planning area",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        futureDate,
-				EndDate:          futureDate,
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.PlanningArea = ""
 			},
 			wantErr: core_errors.ErrInvalidPlanningArea,
 		},
 		{
 			name: "invalid start coordinates",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 200, Longitude: 200},
-				StartDate:        futureDate,
-				EndDate:          futureDate,
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.StartCoordinates = Coordinates{Latitude: 200, Longitude: 200}
 			},
 			wantErr: core_errors.ErrInvalidLatitude,
 		},
 		{
 			name: "invalid start date",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        time.Time{},
-				EndDate:          time.Date(2026, time.October, 31, 0, 0, 0, 0, time.UTC),
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.StartDate = time.Time{}
 			},
 			wantErr: core_errors.ErrInvalidTripStartDate,
 		},
 		{
 			name: "invalid start date - past",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        now.AddDate(-1, 0, 0),
-				EndDate:          futureDate,
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.StartDate = time.Now().AddDate(-1, 0, 0)
 			},
 			wantErr: core_errors.ErrInvalidTripStartDate,
 		},
 		{
 			name: "invalid end date",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        futureDate,
-				EndDate:          time.Time{},
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.EndDate = time.Time{}
 			},
 			wantErr: core_errors.ErrInvalidTripEndDate,
 		},
 		{
 			name: "invalid end date - past",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        futureDate,
-				EndDate:          now.AddDate(-1, 0, 0),
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.EndDate = time.Now().AddDate(-1, 0, 0)
 			},
 			wantErr: core_errors.ErrInvalidTripEndDate,
 		},
 		{
 			name: "invalid end date - before start",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        laterDate,
-				EndDate:          futureDate,
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.StartDate = laterDate
+				create.EndDate = futureDate
 			},
 			wantErr: core_errors.ErrInvalidTripEndDate,
 		},
 		{
 			name: "valid single-day trip - equal start and end",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        futureDate,
-				EndDate:          futureDate,
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.StartDate = futureDate
+				create.EndDate = futureDate
 			},
 		},
 		{
 			name: "invalid daily schedule",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        futureDate,
-				EndDate:          futureDate,
-				DailySchedule:    DailySchedule{},
-				Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests:        []Interest{InterestHistory},
-				TimeZone:         "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.DailySchedule = DailySchedule{}
 			},
 			wantErr: core_errors.ErrInvalidLocalTime,
 		},
 		{
 			name: "invalid budget",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        futureDate,
-				EndDate:          futureDate,
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 0, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.Budget = Money{AmountMinorUnits: 0, Currency: "RUB"}
 			},
 			wantErr: core_errors.ErrInvalidBudget,
 		},
 		{
 			name: "invalid interests",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        futureDate,
-				EndDate:          futureDate,
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{"invalid"},
-				TimeZone:  "Europe/Moscow",
+			mutate: func(create *TripCreate) {
+				create.Interests = []Interest{"invalid"}
 			},
 			wantErr: core_errors.ErrUnsupportedInterest,
 		},
 		{
 			name: "invalid time zone",
-			create: TripCreate{
-				OwnerID:          1,
-				Name:             "Test Trip",
-				PlanningArea:     "Moscow",
-				StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-				StartDate:        futureDate,
-				EndDate:          futureDate,
-				DailySchedule: DailySchedule{
-					StartTime: "09:00",
-					EndTime:   "18:00",
-				},
-				Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-				Interests: []Interest{InterestHistory},
-				TimeZone:  "Invalid/Timezone",
+			mutate: func(create *TripCreate) {
+				create.TimeZone = "Invalid/Timezone"
 			},
 			wantErr: core_errors.ErrUnsupportedTimezone,
+		},
+		{
+			name: "invalid meal requirement",
+			mutate: func(create *TripCreate) {
+				create.MealRequirements = []MealRequirement{
+					{
+						Type:     MealBreakfast,
+						Window:   TimeWindow{Start: "08:00", End: "09:00"},
+						Duration: 0,
+						Budget:   Money{AmountMinorUnits: 1000, Currency: "RUB"},
+					},
+				}
+			},
+			wantErr: core_errors.ErrInvalidMealTimeDuration,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.create.Validate()
+			create := validTripCreate()
+			if tt.mutate != nil {
+				tt.mutate(&create)
+			}
+
+			err := create.Validate()
 
 			if tt.wantErr != nil {
 				require.ErrorIs(t, err, tt.wantErr)
@@ -392,68 +230,4 @@ func TestNewTripCreate(t *testing.T) {
 
 	// Verify validation passes
 	require.NoError(t, create.Validate())
-}
-
-func TestTripCreate_Validate_EdgeCases(t *testing.T) {
-	t.Run("start date in the past", func(t *testing.T) {
-		trip := TripCreate{
-			Name:             "Trip to Moscow",
-			PlanningArea:     "Moscow",
-			StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-			StartDate:        time.Now().Add(-24 * time.Hour),
-			EndDate:          time.Now().Add(-24 * time.Hour),
-			DailySchedule:    DailySchedule{StartTime: "09:00", EndTime: "18:00"},
-			MealRequirements: []MealRequirement{},
-			Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-			Interests:        []Interest{InterestHistory},
-			TimeZone:         "Europe/Moscow",
-		}
-
-		err := trip.Validate()
-		require.ErrorIs(t, err, core_errors.ErrInvalidTripStartDate)
-	})
-
-	t.Run("end date in the past", func(t *testing.T) {
-		trip := TripCreate{
-			Name:             "Trip to Moscow",
-			PlanningArea:     "Moscow",
-			StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-			StartDate:        time.Now().Add(24 * time.Hour),
-			EndDate:          time.Now().Add(-24 * time.Hour),
-			DailySchedule:    DailySchedule{StartTime: "09:00", EndTime: "18:00"},
-			MealRequirements: []MealRequirement{},
-			Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-			Interests:        []Interest{InterestHistory},
-			TimeZone:         "Europe/Moscow",
-		}
-
-		err := trip.Validate()
-		require.ErrorIs(t, err, core_errors.ErrInvalidTripEndDate)
-	})
-
-	t.Run("invalid meal requirement", func(t *testing.T) {
-		futureDate := time.Now().Add(24 * time.Hour)
-		trip := TripCreate{
-			Name:             "Trip to Moscow",
-			PlanningArea:     "Moscow",
-			StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-			StartDate:        futureDate,
-			EndDate:          futureDate,
-			DailySchedule:    DailySchedule{StartTime: "09:00", EndTime: "18:00"},
-			MealRequirements: []MealRequirement{
-				{
-					Type:     MealBreakfast,
-					Window:   TimeWindow{Start: "08:00", End: "09:00"},
-					Duration: 0,
-					Budget:   Money{AmountMinorUnits: 1000, Currency: "RUB"},
-				},
-			},
-			Budget:    Money{AmountMinorUnits: 1500000, Currency: "RUB"},
-			Interests: []Interest{InterestHistory},
-			TimeZone:  "Europe/Moscow",
-		}
-
-		err := trip.Validate()
-		require.ErrorIs(t, err, core_errors.ErrInvalidMealTimeDuration)
-	})
 }

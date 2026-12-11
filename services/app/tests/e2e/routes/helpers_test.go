@@ -495,3 +495,8 @@ func assertSameInstant(t *testing.T, expected time.Time, actual time.Time) {
 		actual.Format(time.RFC3339Nano),
 	)
 }
+
+// invalidIDValues covers every way a path ID can fail parsing.
+func invalidIDValues() []string {
+	return []string{"abc", "0", "-1"}
+}

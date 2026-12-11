@@ -15,7 +15,7 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/users/service/mocks"
 )
 
-func TestUsersService_CreateUser(t *testing.T) {
+func TestUsersService_CreateUser_HashError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
 	mockRepo := mocks.NewMockUsersRepository(ctrl)
@@ -34,37 +34,12 @@ func TestUsersService_CreateUser(t *testing.T) {
 		PhoneNumber: "+79990746988",
 	}
 	rawPassword := "SecurePass123!@"
-	hashedPassword := "hashed_SecurePass123!@"
 
-	t.Run("should successfully hash password and create user", func(t *testing.T) {
-		mockHasher.EXPECT().
-			Hash(rawPassword).
-			Return(hashedPassword, nil)
+	mockHasher.EXPECT().
+		Hash(rawPassword).
+		Return("", errors.New("hashing error"))
 
-		mockRepo.EXPECT().
-			CreateUser(ctx, gomock.AssignableToTypeOf(&domain.UserCreate{})).
-			DoAndReturn(func(_ context.Context, u *domain.UserCreate) (*domain.User, error) {
-				assert.Equal(t, hashedPassword, u.PasswordHash)
-				return &domain.User{
-					ID:       1,
-					Username: u.Username,
-					Email:    u.Email,
-				}, nil
-			})
-
-		user, err := svc.CreateUser(ctx, userCreate, rawPassword)
-		require.NoError(t, err)
-		assert.NotNil(t, user)
-		assert.Equal(t, int64(1), user.ID)
-	})
-
-	t.Run("should return error if password hashing fails", func(t *testing.T) {
-		mockHasher.EXPECT().
-			Hash(rawPassword).
-			Return("", errors.New("hashing error"))
-
-		user, err := svc.CreateUser(ctx, userCreate, rawPassword)
-		require.Error(t, err)
-		assert.Nil(t, user)
-	})
+	user, err := svc.CreateUser(ctx, userCreate, rawPassword)
+	require.Error(t, err)
+	assert.Nil(t, user)
 }

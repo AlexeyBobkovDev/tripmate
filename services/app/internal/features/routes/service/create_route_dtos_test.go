@@ -183,31 +183,6 @@ func TestInterestsDomainToDTO(t *testing.T) {
 	assert.Equal(t, route_generator_api_v1.Interest_INTEREST_NATURE, interests[1])
 }
 
-func TestStatusDomainFromDTO(t *testing.T) {
-	assert.Equal(t, domain.RouteStatus("generated"), statusDomainFromDTO(route_generator_api_v1.RouteStatus_ROUTE_STATUS_GENERATED))
-	assert.Equal(t, domain.RouteStatus("edited"), statusDomainFromDTO(route_generator_api_v1.RouteStatus_ROUTE_STATUS_EDITED))
-}
-
-func TestRouteDomainFromDTO(t *testing.T) {
-	routeCreate := routeDomainFromDTO(
-		&route_generator_api_v1.GenerateRouteResponse{
-			Status: route_generator_api_v1.RouteStatus_ROUTE_STATUS_GENERATED,
-			Days: []*route_generator_api_v1.RouteDay{
-				{
-					Id:        1,
-					DayNumber: 1,
-					Stops:     []*route_generator_api_v1.RouteStop{},
-					Legs:      []*route_generator_api_v1.RouteLeg{},
-				},
-			},
-		},
-	)
-
-	require.NotNil(t, routeCreate)
-	assert.Equal(t, domain.RouteStatus("generated"), routeCreate.Status)
-	require.Len(t, routeCreate.Days, 1)
-}
-
 func TestDaysDomainFromDTO(t *testing.T) {
 	days := daysDomainFromDTO(
 		[]*route_generator_api_v1.RouteDay{
@@ -271,25 +246,6 @@ func TestLegsDomainFromDTO(t *testing.T) {
 	assert.Equal(t, domain.TravelModeWalking, legs[0].TravelMode)
 	assert.Equal(t, 100, legs[0].Distance)
 	assert.Equal(t, 800*time.Second, legs[0].Duration)
-}
-
-func TestTravelModeDTOToDomain(t *testing.T) {
-	tests := []struct {
-		name       string
-		expected   domain.TravelMode
-		travelMode route_generator_api_v1.TravelMode
-	}{
-		{name: "walking", travelMode: route_generator_api_v1.TravelMode_TRAVEL_MODE_WALKING, expected: domain.TravelModeWalking},
-		{name: "cycling", travelMode: route_generator_api_v1.TravelMode_TRAVEL_MODE_CYCLING, expected: domain.TravelModeCycling},
-		{name: "driving", travelMode: route_generator_api_v1.TravelMode_TRAVEL_MODE_DRIVING, expected: domain.TravelModeDriving},
-		{name: "transit", travelMode: route_generator_api_v1.TravelMode_TRAVEL_MODE_TRANSIT, expected: domain.TravelModeTransit},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.expected, travelModeDTOToDomain(tt.travelMode))
-		})
-	}
 }
 
 func TestStopsDomainFromDTO(t *testing.T) {

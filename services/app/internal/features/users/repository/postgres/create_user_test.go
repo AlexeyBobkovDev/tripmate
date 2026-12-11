@@ -25,18 +25,7 @@ func TestUsersRepository_CreateUser_Success(t *testing.T) {
 
 	mockRow.EXPECT().
 		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
+			userScanArgs()...,
 		).DoAndReturn(func(scanDestination ...any) error {
 		*scanDestination[0].(*int64) = expectedCreatedUser.ID
 		*scanDestination[1].(*int64) = expectedCreatedUser.Version
@@ -91,18 +80,7 @@ func TestUsersRepository_CreateUser_ScanError(t *testing.T) {
 
 	mockRow.EXPECT().
 		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
+			userScanArgs()...,
 		).
 		Return(core_postgres_pool_errors.ErrNoRows)
 

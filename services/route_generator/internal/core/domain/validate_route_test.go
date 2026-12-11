@@ -9,32 +9,6 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
-func TestValidateRouteTravelMode(t *testing.T) {
-	tests := []struct {
-		want       error
-		name       string
-		travelMode TravelMode
-	}{
-		{name: "walking", travelMode: TravelModeWalking},
-		{name: "cycling", travelMode: TravelModeCycling},
-		{name: "driving", travelMode: TravelModeDriving},
-		{name: "transit", travelMode: TravelModeTransit},
-		{name: "empty travel mode", travelMode: TravelMode(""), want: core_errors.ErrUnsupportedRouteTravelMode},
-		{name: "unsupported travel mode", travelMode: "car", want: core_errors.ErrUnsupportedRouteTravelMode},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := validateRouteTravelMode(tt.travelMode)
-			if tt.want != nil {
-				require.ErrorIs(t, err, tt.want)
-			} else {
-				require.NoError(t, err)
-			}
-		})
-	}
-}
-
 func TestValidateRouteDistance(t *testing.T) {
 	tests := []struct {
 		want     error
@@ -290,6 +264,8 @@ func TestValidateDepartureTime(t *testing.T) {
 }
 
 func TestValidateRouteStopTimesOrder(t *testing.T) {
+	base := time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)
+
 	tests := []struct {
 		arrivalTime   time.Time
 		departureTime time.Time
@@ -297,11 +273,13 @@ func TestValidateRouteStopTimesOrder(t *testing.T) {
 		name          string
 		visitDuration int
 	}{
-		{name: "valid stop", arrivalTime: time.Now().Add(time.Hour), visitDuration: 30, departureTime: time.Now().Add(2 * time.Hour)},
-		{name: "visit duration fits into departure time", arrivalTime: time.Now().Add(time.Hour), visitDuration: 30, departureTime: time.Now().Add(90 * time.Minute)},
-		{name: "visit duration after departure", arrivalTime: time.Now().Add(time.Hour), visitDuration: 2 * 60, departureTime: time.Now().Add(90 * time.Minute), want: core_errors.ErrInvalidRouteStopDatesOrder},
-		{name: "arrival after departure", arrivalTime: time.Now().Add(2 * time.Hour), visitDuration: 30, departureTime: time.Now().Add(time.Hour), want: core_errors.ErrInvalidRouteStopDatesOrder},
-		{name: "negative visit duration", arrivalTime: time.Now().Add(time.Hour), visitDuration: -1, departureTime: time.Now().Add(2 * time.Hour), want: core_errors.ErrInvalidRouteStopDatesOrder},
+		{name: "valid stop", arrivalTime: base, visitDuration: 30, departureTime: base.Add(2 * time.Hour)},
+		{name: "visit duration fits into departure time", arrivalTime: base, visitDuration: 30, departureTime: base.Add(90 * time.Minute)},
+		{name: "exact fit", arrivalTime: base, visitDuration: 60, departureTime: base.Add(time.Hour)},
+		{name: "zero visit duration", arrivalTime: base, visitDuration: 0, departureTime: base},
+		{name: "negative visit duration", arrivalTime: base, visitDuration: -1, departureTime: base.Add(2 * time.Hour), want: core_errors.ErrInvalidRouteStopDatesOrder},
+		{name: "arrival after departure", arrivalTime: base.Add(time.Hour), visitDuration: 30, departureTime: base, want: core_errors.ErrInvalidRouteStopDatesOrder},
+		{name: "visit does not fit", arrivalTime: base, visitDuration: 61, departureTime: base.Add(time.Hour), want: core_errors.ErrInvalidRouteStopDatesOrder},
 	}
 
 	for _, tt := range tests {

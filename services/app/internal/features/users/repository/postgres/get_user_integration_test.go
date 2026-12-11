@@ -22,16 +22,7 @@ func TestUsersRepository_GetUser_Integration_Success(t *testing.T) {
 	usersRepository := NewUsersRepository(poolForIntegrationTesting)
 
 	createUserRequest := testutils.UserCreateTest()
-
-	actualUser, err := usersRepository.CreateUser(ctx, &createUserRequest)
-	require.NoError(t, err)
-	require.NotNil(t, actualUser)
-
-	userID := actualUser.ID
-	registerCleanup(t, func(ctx context.Context) error {
-		_, err := usersRepository.pool.Exec(ctx, `DELETE FROM app.users WHERE id=$1;`, userID)
-		return err
-	})
+	actualUser := createUserForIntegrationTest(t, ctx, usersRepository, createUserRequest)
 
 	retrievedUser, err := usersRepository.GetUser(ctx, actualUser.ID)
 	require.NoError(t, err)

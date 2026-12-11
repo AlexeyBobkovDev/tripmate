@@ -22,19 +22,9 @@ func TestUsersRepository_DeleteUser_Integration_Success(t *testing.T) {
 	defer cancel()
 	usersRepository := NewUsersRepository(poolForIntegrationTesting)
 
-	createUserRequest := uniqueUserCreate(t)
+	actualUser := createUserForIntegrationTest(t, ctx, usersRepository, uniqueUserCreate(t))
 
-	actualUser, err := usersRepository.CreateUser(ctx, &createUserRequest)
-	require.NoError(t, err)
-	require.NotNil(t, actualUser)
-
-	userID := actualUser.ID
-	registerCleanup(t, func(ctx context.Context) error {
-		_, err := usersRepository.pool.Exec(ctx, `DELETE FROM app.users WHERE id=$1;`, userID)
-		return err
-	})
-
-	err = usersRepository.DeleteUser(ctx, actualUser.ID)
+	err := usersRepository.DeleteUser(ctx, actualUser.ID)
 	require.NoError(t, err)
 
 	var deletedAt time.Time

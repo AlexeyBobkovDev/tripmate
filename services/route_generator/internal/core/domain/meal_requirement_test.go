@@ -337,37 +337,11 @@ func TestMealRequirement_Validate_DoesNotMutateRequirement(t *testing.T) {
 func TestTimeWindow_Validate(t *testing.T) {
 	t.Parallel()
 
-	tests := []struct {
-		wantErr error
-		name    string
-		start   LocalTime
-		end     LocalTime
-	}{
-		{name: "typical window", start: "09:00", end: "18:00"},
-		{name: "same start and end", start: "12:00", end: "12:00", wantErr: core_errors.ErrInvalidTripEndTime},
-		{name: "full day", start: "00:00", end: "23:59"},
-		{name: "one minute window", start: "23:58", end: "23:59"},
-		{name: "single digit start hour", start: "9:00", end: "18:00"},
-		{name: "single digit end hour", start: "09:00", end: "9:30"},
-		{name: "invalid start", start: "", end: "18:00", wantErr: core_errors.ErrInvalidLocalTime},
-		{name: "invalid end", start: "09:00", end: "24:00", wantErr: core_errors.ErrInvalidLocalTime},
-		{name: "invalid start minute", start: "09:5", end: "18:00", wantErr: core_errors.ErrInvalidLocalTime},
-		{name: "invalid end minute", start: "09:00", end: "18:5", wantErr: core_errors.ErrInvalidLocalTime},
-		{name: "start after end", start: "18:00", end: "09:00", wantErr: core_errors.ErrInvalidTripEndTime},
-		{name: "start one minute after end", start: "09:01", end: "09:00", wantErr: core_errors.ErrInvalidTripEndTime},
-		{name: "window crossing midnight", start: "23:59", end: "00:00", wantErr: core_errors.ErrInvalidTripEndTime},
-	}
-
-	for _, tt := range tests {
+	for _, tt := range timeRangeCases {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			window := TimeWindow{
-				Start: tt.start,
-				End:   tt.end,
-			}
-
-			err := window.Validate()
+			err := TimeWindow{Start: tt.start, End: tt.end}.Validate()
 
 			if tt.wantErr != nil {
 				require.ErrorIs(t, err, tt.wantErr)

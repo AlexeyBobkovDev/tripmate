@@ -86,6 +86,8 @@ func TestConvertStopFromDomainToDTO_AllFields(t *testing.T) {
 	assert.Nil(t, closed.ClosesAt)
 	assert.InDelta(t, 56.1, converted.GetCoordinates().GetLatitude(), 1e-6)
 	assert.InDelta(t, 44.2, converted.GetCoordinates().GetLongitude(), 1e-6)
+	require.NotNil(t, converted.GetArrivalTime())
+	require.NotNil(t, converted.GetDepartureTime())
 }
 
 func TestConvertStopFromDomainToDTO_AllOpeningHoursStatuses(t *testing.T) {

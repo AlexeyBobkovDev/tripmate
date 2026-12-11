@@ -13,59 +13,13 @@ import (
 	"go.uber.org/mock/gomock"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
-	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	core_http_response "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/response"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/trips/transport/http/mocks"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
 
 func TestTripsTransportHTTP_PatchTrip_InvalidIDs(t *testing.T) {
-	tests := []struct {
-		name    string
-		ownerID string
-		tripID  string
-	}{
-		{
-			name:    "empty ownerID",
-			ownerID: "",
-			tripID:  "1",
-		},
-		{
-			name:    "invalid ownerID",
-			ownerID: "abc",
-			tripID:  "1",
-		},
-		{
-			name:    "zero ownerID",
-			ownerID: "0",
-			tripID:  "1",
-		},
-		{
-			name:    "negative ownerID",
-			ownerID: "-1",
-			tripID:  "1",
-		},
-		{
-			name:    "empty tripID",
-			ownerID: "1",
-			tripID:  "",
-		},
-		{
-			name:    "invalid tripID",
-			ownerID: "1",
-			tripID:  "abc",
-		},
-		{
-			name:    "zero tripID",
-			ownerID: "1",
-			tripID:  "0",
-		},
-		{
-			name:    "negative tripID",
-			ownerID: "1",
-			tripID:  "-1",
-		},
-	}
+	tests := invalidTripIDCases()
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -78,12 +32,10 @@ func TestTripsTransportHTTP_PatchTrip_InvalidIDs(t *testing.T) {
 				Times(0)
 
 			rec, req := testutils.SetupHTTP(t, http.MethodPatch, fmt.Sprintf("/trips/%s/%s", tt.ownerID, tt.tripID), nil)
-			logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-			ctx := core_logger.ToContext(req.Context(), logger)
 
 			req.SetPathValue("ownerID", tt.ownerID)
 			req.SetPathValue("tripID", tt.tripID)
-			req = req.WithContext(ctx)
+			req = withTestLogger(t, req)
 
 			handler.PatchTrip(rec, req)
 
@@ -114,12 +66,10 @@ func TestTripsTransportHTTP_PatchTrip_Success(t *testing.T) {
 	}`
 
 	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/trips/1/1", strings.NewReader(body))
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
 
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.PatchTrip(rec, req)
 
@@ -150,12 +100,10 @@ func TestTripsTransportHTTP_PatchTrip_ServiceError(t *testing.T) {
 	}`
 
 	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/trips/1/1", strings.NewReader(body))
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
 
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.PatchTrip(rec, req)
 
@@ -183,12 +131,10 @@ func TestTripsTransportHTTP_PatchTrip_Conflict(t *testing.T) {
 	}`
 
 	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/trips/1/1", strings.NewReader(body))
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
 
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.PatchTrip(rec, req)
 
@@ -220,12 +166,10 @@ func TestTripsTransportHTTP_PatchTrip_NotFound(t *testing.T) {
 	}`
 
 	rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/trips/1/1", strings.NewReader(body))
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
 
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.PatchTrip(rec, req)
 
@@ -249,9 +193,7 @@ func TestTripsTransportHTTP_PatchTrip_InvalidJSON(t *testing.T) {
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.PatchTrip(rec, req)
 
@@ -276,9 +218,7 @@ func TestTripsTransportHTTP_PatchTrip_MealRequirementsSetToNull(t *testing.T) {
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.PatchTrip(rec, req)
 

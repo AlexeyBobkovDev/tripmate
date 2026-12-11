@@ -57,9 +57,7 @@ func TestTripsRepository_GetTrips_Success(t *testing.T) {
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
-		DoAndReturn(func(dest ...any) error {
-			return fillTripScan(t, expectedTrip)(dest...)
-		})
+		DoAndReturn(fillTripScan(t, expectedTrip))
 
 	// Mock the meal requirements query
 	mockMealRows := mocks.NewMockRows(ctrl)
@@ -76,22 +74,6 @@ func TestTripsRepository_GetTrips_Success(t *testing.T) {
 	require.NotNil(t, trips)
 	require.Len(t, *trips, 1)
 	assert.Equal(t, expectedTrip, (*trips)[0])
-}
-
-func TestTripsRepository_GetTrips_Empty(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	mockPool := mocks.NewMockPool(ctrl)
-	tripsRepository := NewTripsRepository(mockPool)
-
-	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
-	mockPool.EXPECT().
-		Query(gomock.Any(), getTripsQuery, int64(1)).
-		Return(nil, core_postgres_pool_errors.ErrNoRows)
-
-	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
-
-	require.ErrorIs(t, err, core_errors.ErrNotFound)
-	assert.Nil(t, trips)
 }
 
 func TestTripsRepository_GetTrips_QueryError(t *testing.T) {
@@ -222,9 +204,7 @@ func TestTripsRepository_GetTrips_MealRequirementsQueryError(t *testing.T) {
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
-		DoAndReturn(func(dest ...any) error {
-			return fillTripScan(t, testTripFixture())(dest...)
-		})
+		DoAndReturn(fillTripScan(t, testTripFixture()))
 
 	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
 
@@ -271,31 +251,14 @@ func TestTripsRepository_GetTrips_MealRequirements_Success(t *testing.T) {
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
-		DoAndReturn(func(dest ...any) error {
-			return fillTripScan(t, expectedTrip)(dest...)
-		})
+		DoAndReturn(fillTripScan(t, expectedTrip))
 
 	mockPool.EXPECT().
 		Query(gomock.Any(), getTripMealRequirementsQuery, expectedTrip.ID).
 		Return(mockMealRows, nil)
 	gomock.InOrder(
 		mockMealRows.EXPECT().Next().Return(true),
-		mockMealRows.EXPECT().Scan(anyArgs(6)...).DoAndReturn(
-			func(dest ...any) error {
-				mealStartTime, err := time.Parse("15:04", "08:00")
-				require.NoError(t, err)
-				mealEndTime, err := time.Parse("15:04", "09:00")
-				require.NoError(t, err)
-
-				*dest[0].(*domain.MealType) = domain.MealBreakfast
-				*dest[1].(*time.Time) = mealStartTime
-				*dest[2].(*time.Time) = mealEndTime
-				*dest[3].(*int) = 30
-				*dest[4].(*int64) = int64(1000)
-				*dest[5].(*string) = "RUB"
-				return nil
-			},
-		),
+		mockMealRows.EXPECT().Scan(anyArgs(6)...).DoAndReturn(fillMealRequirementScan(t)),
 		mockMealRows.EXPECT().Next().Return(false),
 		mockMealRows.EXPECT().Err().Return(nil),
 	)
@@ -349,9 +312,7 @@ func TestTripsRepository_GetTrips_MealRequirementsScanError(t *testing.T) {
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
-		DoAndReturn(func(dest ...any) error {
-			return fillTripScan(t, expectedTrip)(dest...)
-		})
+		DoAndReturn(fillTripScan(t, expectedTrip))
 
 	mockPool.EXPECT().
 		Query(gomock.Any(), getTripMealRequirementsQuery, expectedTrip.ID).
@@ -407,31 +368,14 @@ func TestTripsRepository_GetTrips_MealRequirementsErrCheck(t *testing.T) {
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
-		DoAndReturn(func(dest ...any) error {
-			return fillTripScan(t, expectedTrip)(dest...)
-		})
+		DoAndReturn(fillTripScan(t, expectedTrip))
 
 	mockPool.EXPECT().
 		Query(gomock.Any(), getTripMealRequirementsQuery, expectedTrip.ID).
 		Return(mockMealRows, nil)
 	gomock.InOrder(
 		mockMealRows.EXPECT().Next().Return(true),
-		mockMealRows.EXPECT().Scan(anyArgs(6)...).DoAndReturn(
-			func(dest ...any) error {
-				mealStartTime, err := time.Parse("15:04", "08:00")
-				require.NoError(t, err)
-				mealEndTime, err := time.Parse("15:04", "09:00")
-				require.NoError(t, err)
-
-				*dest[0].(*domain.MealType) = domain.MealBreakfast
-				*dest[1].(*time.Time) = mealStartTime
-				*dest[2].(*time.Time) = mealEndTime
-				*dest[3].(*int) = 30
-				*dest[4].(*int64) = int64(1000)
-				*dest[5].(*string) = "RUB"
-				return nil
-			},
-		),
+		mockMealRows.EXPECT().Scan(anyArgs(6)...).DoAndReturn(fillMealRequirementScan(t)),
 		mockMealRows.EXPECT().Next().Return(false),
 		mockMealRows.EXPECT().Err().Return(errors.New("meal rows error")),
 	)

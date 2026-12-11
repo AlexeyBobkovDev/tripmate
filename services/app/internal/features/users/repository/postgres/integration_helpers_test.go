@@ -56,6 +56,28 @@ func checkIfDatabaseIsDirty(t *testing.T) {
 	}
 }
 
+// createUserForIntegrationTest inserts a user and registers its cleanup, so
+// every test owns the row it works with and leaves the database empty.
+func createUserForIntegrationTest(
+	t *testing.T,
+	ctx context.Context,
+	usersRepository *UsersRepository,
+	createUserRequest domain.UserCreate,
+) *domain.User {
+	t.Helper()
+
+	user, err := usersRepository.CreateUser(ctx, &createUserRequest)
+	require.NoError(t, err)
+	require.NotNil(t, user)
+
+	registerCleanup(t, func(ctx context.Context) error {
+		_, err := usersRepository.pool.Exec(ctx, `DELETE FROM app.users WHERE id=$1;`, user.ID)
+		return err
+	})
+
+	return user
+}
+
 // uniqueUserCreate builds a valid user whose unique fields do not collide with
 // other users created in the same test.
 func uniqueUserCreate(t *testing.T) domain.UserCreate {

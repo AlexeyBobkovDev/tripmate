@@ -9,7 +9,6 @@ import (
 	"go.uber.org/mock/gomock"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
-	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/routes/transport/http/mocks"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
@@ -22,46 +21,14 @@ func TestRoutesTransportHTTP_DeleteRoute_InvalidIDs(t *testing.T) {
 		tripID  string
 		routeID string
 	}{
-		{
-			name:    "empty tripID",
-			tripID:  "",
-			routeID: "1",
-		},
-		{
-			name:    "invalid tripID",
-			tripID:  "abc",
-			routeID: "1",
-		},
-		{
-			name:    "zero tripID",
-			tripID:  "0",
-			routeID: "1",
-		},
-		{
-			name:    "negative tripID",
-			tripID:  "-1",
-			routeID: "1",
-		},
-		{
-			name:    "empty routeID",
-			tripID:  "1",
-			routeID: "",
-		},
-		{
-			name:    "invalid routeID",
-			tripID:  "1",
-			routeID: "abc",
-		},
-		{
-			name:    "zero routeID",
-			tripID:  "1",
-			routeID: "0",
-		},
-		{
-			name:    "negative routeID",
-			tripID:  "1",
-			routeID: "-1",
-		},
+		{name: "empty tripID", tripID: "", routeID: "1"},
+		{name: "invalid tripID", tripID: "abc", routeID: "1"},
+		{name: "zero tripID", tripID: "0", routeID: "1"},
+		{name: "negative tripID", tripID: "-1", routeID: "1"},
+		{name: "empty routeID", tripID: "1", routeID: ""},
+		{name: "invalid routeID", tripID: "1", routeID: "abc"},
+		{name: "zero routeID", tripID: "1", routeID: "0"},
+		{name: "negative routeID", tripID: "1", routeID: "-1"},
 	}
 
 	for _, tt := range tests {
@@ -79,9 +46,7 @@ func TestRoutesTransportHTTP_DeleteRoute_InvalidIDs(t *testing.T) {
 			req.SetPathValue("tripID", tt.tripID)
 			req.SetPathValue("routeID", tt.routeID)
 
-			logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-			ctx := core_logger.ToContext(req.Context(), logger)
-			req = req.WithContext(ctx)
+			req = withTestLogger(t, req)
 
 			routesTransport.DeleteRoute(rec, req)
 
@@ -104,9 +69,7 @@ func TestRoutesTransportHTTP_DeleteRoute_Success(t *testing.T) {
 	req.SetPathValue("tripID", "1")
 	req.SetPathValue("routeID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	routesTransport.DeleteRoute(rec, req)
 
@@ -128,9 +91,7 @@ func TestRoutesTransportHTTP_DeleteRoute_ServiceError(t *testing.T) {
 	req.SetPathValue("tripID", "1")
 	req.SetPathValue("routeID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	routesTransport.DeleteRoute(rec, req)
 
@@ -151,9 +112,7 @@ func TestRoutesTransportHTTP_DeleteRoute_NotFound(t *testing.T) {
 	req.SetPathValue("tripID", "1")
 	req.SetPathValue("routeID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	routesTransport.DeleteRoute(rec, req)
 

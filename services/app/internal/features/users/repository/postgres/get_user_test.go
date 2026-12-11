@@ -15,6 +15,20 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
 
+const userScanDestinationsAmount = 12
+
+// userScanArgs returns the gomock.Any() matchers for the user row Scan. It
+// keeps variadic mock expectations readable when the exact arguments are not
+// the subject of the test.
+func userScanArgs() []any {
+	matchers := make([]any, userScanDestinationsAmount)
+	for i := range matchers {
+		matchers[i] = gomock.Any()
+	}
+
+	return matchers
+}
+
 func TestUsersRepository_GetUser_Success(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -37,18 +51,7 @@ func TestUsersRepository_GetUser_Success(t *testing.T) {
 	// Mock the Scan method to fill the row with the test user
 	mockRow.EXPECT().
 		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
+			userScanArgs()...,
 		).
 		DoAndReturn(func(scanDestination ...any) error {
 			*scanDestination[0].(*int64) = testUser.ID
@@ -101,18 +104,7 @@ func TestUsersRepository_GetUser_NotFound(t *testing.T) {
 	// Mock the Scan method to return no rows
 	mockRow.EXPECT().
 		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
+			userScanArgs()...,
 		).
 		Return(pgx.ErrNoRows)
 
@@ -131,296 +123,63 @@ func TestUsersRepository_GetUser_NotFound(t *testing.T) {
 	require.ErrorContains(t, err, "no rows in result set")
 }
 
-func TestUsersRepository_GetUser_Deleted(t *testing.T) {
-	ctrl := gomock.NewController(t)
+func TestUsersRepository_GetUser_ScanError(t *testing.T) {
+	tests := []struct {
+		name          string
+		scanError     error
+		errorContains []string
+	}{
+		{
+			name:          "database error",
+			scanError:     errors.New("database error"),
+			errorContains: []string{"get user", "database error"},
+		},
+		{
+			name:          "specific database error",
+			scanError:     errors.New("connection timeout"),
+			errorContains: []string{"get user", "connection timeout"},
+		},
+		{
+			name:          "context timeout",
+			scanError:     context.DeadlineExceeded,
+			errorContains: []string{"get user", "deadline exceeded"},
+		},
+	}
 
-	mockPool := pool_mocks.NewMockPool(ctrl)
-	mockRow := pool_mocks.NewMockRow(ctrl)
-	repo := NewUsersRepository(mockPool)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
 
-	ctx := context.Background()
-	userID := int64(1)
+			mockPool := pool_mocks.NewMockPool(ctrl)
+			mockRow := pool_mocks.NewMockRow(ctrl)
+			repo := NewUsersRepository(mockPool)
 
-	// Mock the OpTimeout method
-	mockPool.
-		EXPECT().
-		OpTimeout().
-		Return(15 * time.Second)
+			ctx := context.Background()
+			userID := int64(1)
 
-	// Mock the Scan method to return no rows (because deleted_at is not NULL)
-	mockRow.EXPECT().
-		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-		).
-		Return(pgx.ErrNoRows)
+			mockPool.
+				EXPECT().
+				OpTimeout().
+				Return(15 * time.Second)
 
-	// Mock the QueryRow method to return no rows (because deleted_at is not NULL)
-	mockPool.
-		EXPECT().
-		QueryRow(gomock.Any(), getUserQuery, userID).
-		Return(mockRow)
+			mockRow.EXPECT().
+				Scan(
+					userScanArgs()...,
+				).
+				Return(tt.scanError)
 
-	retrievedUser, err := repo.GetUser(ctx, userID)
-	require.Error(t, err)
-	assert.Nil(t, retrievedUser)
+			mockPool.
+				EXPECT().
+				QueryRow(gomock.Any(), getUserQuery, userID).
+				Return(mockRow)
 
-	// Check that the error is wrapped correctly
-	require.ErrorContains(t, err, "get user")
-	require.ErrorContains(t, err, "no rows in result set")
-}
+			retrievedUser, err := repo.GetUser(ctx, userID)
+			require.Error(t, err)
+			assert.Nil(t, retrievedUser)
 
-func TestUsersRepository_GetUser_DatabaseError(t *testing.T) {
-	ctrl := gomock.NewController(t)
-
-	mockPool := pool_mocks.NewMockPool(ctrl)
-	mockRow := pool_mocks.NewMockRow(ctrl)
-	repo := NewUsersRepository(mockPool)
-
-	ctx := context.Background()
-	userID := int64(1)
-
-	// Mock the OpTimeout method
-	mockPool.
-		EXPECT().
-		OpTimeout().
-		Return(15 * time.Second)
-
-	// Mock the Scan method to return a database error
-	mockRow.EXPECT().
-		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-		).
-		Return(errors.New("database error"))
-
-	// Mock the QueryRow method to return a database error
-	mockPool.
-		EXPECT().
-		QueryRow(gomock.Any(), getUserQuery, userID).
-		Return(mockRow)
-
-	retrievedUser, err := repo.GetUser(ctx, userID)
-	require.Error(t, err)
-	assert.Nil(t, retrievedUser)
-
-	// Check that the error is wrapped correctly
-	require.ErrorContains(t, err, "get user")
-}
-
-func TestUsersRepository_GetUser_SpecificDatabaseError(t *testing.T) {
-	ctrl := gomock.NewController(t)
-
-	mockPool := pool_mocks.NewMockPool(ctrl)
-	mockRow := pool_mocks.NewMockRow(ctrl)
-	repo := NewUsersRepository(mockPool)
-
-	ctx := context.Background()
-	userID := int64(1)
-
-	// Mock the OpTimeout method
-	mockPool.
-		EXPECT().
-		OpTimeout().
-		Return(15 * time.Second)
-
-	// Mock the Scan method to return a specific database error
-	dbError := errors.New("connection timeout")
-	mockRow.EXPECT().
-		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-		).
-		Return(dbError)
-
-	// Mock the QueryRow method to return a specific database error
-	mockPool.
-		EXPECT().
-		QueryRow(gomock.Any(), getUserQuery, userID).
-		Return(mockRow)
-
-	retrievedUser, err := repo.GetUser(ctx, userID)
-	require.Error(t, err)
-	assert.Nil(t, retrievedUser)
-
-	// Check that the error is wrapped correctly
-	require.ErrorContains(t, err, "get user")
-	require.ErrorContains(t, err, "connection timeout")
-}
-
-func TestUsersRepository_GetUser_ContextTimeout(t *testing.T) {
-	ctrl := gomock.NewController(t)
-
-	mockPool := pool_mocks.NewMockPool(ctrl)
-	mockRow := pool_mocks.NewMockRow(ctrl)
-	repo := NewUsersRepository(mockPool)
-
-	ctx := context.Background()
-	userID := int64(1)
-
-	// Mock the OpTimeout method to return a very short timeout
-	mockPool.
-		EXPECT().
-		OpTimeout().
-		Return(1 * time.Nanosecond)
-
-	// Mock the Scan method to simulate a timeout
-	mockRow.EXPECT().
-		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-		).
-		Return(context.DeadlineExceeded)
-
-	// Mock the QueryRow method to simulate a timeout
-	mockPool.
-		EXPECT().
-		QueryRow(gomock.Any(), getUserQuery, userID).
-		Return(mockRow)
-
-	retrievedUser, err := repo.GetUser(ctx, userID)
-	require.Error(t, err)
-	assert.Nil(t, retrievedUser)
-
-	// Check that the error is wrapped correctly
-	require.ErrorContains(t, err, "get user")
-	require.ErrorContains(t, err, "deadline exceeded")
-}
-
-func TestUsersRepository_Get_TransactionCommitError(t *testing.T) {
-	ctrl := gomock.NewController(t)
-
-	mockPool := pool_mocks.NewMockPool(ctrl)
-	mockRow := pool_mocks.NewMockRow(ctrl)
-	repo := NewUsersRepository(mockPool)
-
-	ctx := context.Background()
-	userID := int64(1)
-
-	// Mock the OpTimeout method to return a very short timeout
-	mockPool.
-		EXPECT().
-		OpTimeout().
-		Return(1 * time.Nanosecond)
-
-	// Mock the Scan method to simulate a timeout
-	mockRow.EXPECT().
-		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-		).
-		Return(context.DeadlineExceeded)
-
-	// Mock the QueryRow method to simulate a timeout
-	mockPool.
-		EXPECT().
-		QueryRow(gomock.Any(), getUserQuery, userID).
-		Return(mockRow)
-
-	retrievedUser, err := repo.GetUser(ctx, userID)
-	require.Error(t, err)
-	assert.Nil(t, retrievedUser)
-
-	// Check that the error is wrapped correctly
-	require.ErrorContains(t, err, "get user")
-	require.ErrorContains(t, err, "deadline exceeded")
-}
-
-func TestUsersRepository_GetUser_ErrorHandling(t *testing.T) {
-	ctrl := gomock.NewController(t)
-
-	mockPool := pool_mocks.NewMockPool(ctrl)
-	mockRow := pool_mocks.NewMockRow(ctrl)
-	repo := NewUsersRepository(mockPool)
-
-	ctx := context.Background()
-	userID := int64(1)
-
-	// Mock the OpTimeout method
-	mockPool.
-		EXPECT().
-		OpTimeout().
-		Return(5 * time.Second)
-
-	// Mock the Scan method to return a specific error
-	mockRow.EXPECT().
-		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-		).
-		Return(errors.New("database error"))
-
-	// Mock the database to return a specific error
-	mockPool.
-		EXPECT().
-		QueryRow(gomock.Any(), getUserQuery, userID).
-		Return(mockRow)
-
-	retrievedUser, err := repo.GetUser(ctx, userID)
-	require.Error(t, err)
-	assert.Nil(t, retrievedUser)
-
-	// Check that the error is wrapped correctly
-	require.ErrorContains(t, err, "get user")
-	require.ErrorContains(t, err, "database error")
+			for _, expected := range tt.errorContains {
+				require.ErrorContains(t, err, expected)
+			}
+		})
+	}
 }

@@ -10,58 +10,12 @@ import (
 	"go.uber.org/mock/gomock"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
-	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/trips/transport/http/mocks"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
 
 func TestTripsTransportHTTP_DeleteTrip_InvalidIDs(t *testing.T) {
-	tests := []struct {
-		name    string
-		ownerID string
-		tripID  string
-	}{
-		{
-			name:    "empty ownerID",
-			ownerID: "",
-			tripID:  "1",
-		},
-		{
-			name:    "invalid ownerID",
-			ownerID: "abc",
-			tripID:  "1",
-		},
-		{
-			name:    "zero ownerID",
-			ownerID: "0",
-			tripID:  "1",
-		},
-		{
-			name:    "negative ownerID",
-			ownerID: "-1",
-			tripID:  "1",
-		},
-		{
-			name:    "empty tripID",
-			ownerID: "1",
-			tripID:  "",
-		},
-		{
-			name:    "invalid tripID",
-			ownerID: "1",
-			tripID:  "abc",
-		},
-		{
-			name:    "zero tripID",
-			ownerID: "1",
-			tripID:  "0",
-		},
-		{
-			name:    "negative tripID",
-			ownerID: "1",
-			tripID:  "-1",
-		},
-	}
+	tests := invalidTripIDCases()
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -74,12 +28,10 @@ func TestTripsTransportHTTP_DeleteTrip_InvalidIDs(t *testing.T) {
 				Times(0)
 
 			rec, req := testutils.SetupHTTP(t, http.MethodDelete, fmt.Sprintf("/trips/%s/%s", tt.ownerID, tt.tripID), nil)
-			logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-			ctx := core_logger.ToContext(req.Context(), logger)
 
 			req.SetPathValue("ownerID", tt.ownerID)
 			req.SetPathValue("tripID", tt.tripID)
-			req = req.WithContext(ctx)
+			req = withTestLogger(t, req)
 
 			handler.DeleteTrip(rec, req)
 
@@ -98,12 +50,10 @@ func TestTripsTransportHTTP_DeleteTrip_Success(t *testing.T) {
 		Return(nil)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodDelete, "/trips/1/1", nil)
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
 
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.DeleteTrip(rec, req)
 
@@ -121,12 +71,10 @@ func TestTripsTransportHTTP_DeleteTrip_ServiceError(t *testing.T) {
 		Return(errors.New("service error"))
 
 	rec, req := testutils.SetupHTTP(t, http.MethodDelete, "/trips/1/1", nil)
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
 
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.DeleteTrip(rec, req)
 
@@ -143,12 +91,10 @@ func TestTripsTransportHTTP_DeleteTrip_NotFound(t *testing.T) {
 		Return(core_errors.ErrNotFound)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodDelete, "/trips/1/1", nil)
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
 
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.DeleteTrip(rec, req)
 

@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
-	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	core_postgres_pool_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/errors"
 	core_http_response "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/response"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/users/transport/http/mocks"
@@ -43,9 +42,7 @@ func TestUsersTransportHTTP_CreateUser_Success(t *testing.T) {
 		testRequestBodyWithDefaults(),
 	)
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	usersTransport.CreateUser(rec, req)
 
@@ -84,9 +81,7 @@ func TestUsersTransportHTTP_CreateUser_ServiceError(t *testing.T) {
 		testRequestBodyWithDefaults(),
 	)
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	usersTransport.CreateUser(rec, req)
 
@@ -119,9 +114,7 @@ func TestUsersTransportHTTP_CreateUser_InvalidJSON(t *testing.T) {
 		testRequestInvalidJSON(),
 	)
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	usersTransport.CreateUser(rec, req)
 
@@ -258,14 +251,7 @@ func TestUsersTransportHTTP_CreateUser_ValidationError(t *testing.T) {
 				strings.NewReader(tt.body),
 			)
 
-			logger := testutils.SetupLogger(
-				t,
-				testutils.TestLevel,
-				t.TempDir(),
-			)
-
-			ctx := core_logger.ToContext(req.Context(), logger)
-			req = req.WithContext(ctx)
+			req = withTestLogger(t, req)
 
 			usersTransport.CreateUser(rec, req)
 
@@ -294,14 +280,7 @@ func TestUsersTransportHTTP_CreateUser_InvalidBirthdateFormat(t *testing.T) {
 		strings.NewReader(string(body)),
 	)
 
-	logger := testutils.SetupLogger(
-		t,
-		testutils.TestLevel,
-		t.TempDir(),
-	)
-
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	usersTransport.CreateUser(rec, req)
 
@@ -352,14 +331,7 @@ func TestUsersTransportHTTP_CreateUser_TransactionCommitError(t *testing.T) {
 		strings.NewReader(string(body)),
 	)
 
-	logger := testutils.SetupLogger(
-		t,
-		testutils.TestLevel,
-		t.TempDir(),
-	)
-
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	usersTransport.CreateUser(rec, req)
 
@@ -391,14 +363,7 @@ func TestUsersTransportHTTP_CreateUser_ParseError(t *testing.T) {
 		strings.NewReader(body),
 	)
 
-	logger := testutils.SetupLogger(
-		t,
-		testutils.TestLevel,
-		t.TempDir(),
-	)
-
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	usersTransport.CreateUser(rec, req)
 

@@ -22,14 +22,8 @@ func TestRoutesService_GetRoutes_InvalidTripID(t *testing.T) {
 		name   string
 		tripID int64
 	}{
-		{
-			name:   "zero tripID",
-			tripID: 0,
-		},
-		{
-			name:   "negative tripID",
-			tripID: -1,
-		},
+		{name: "zero tripID", tripID: 0},
+		{name: "negative tripID", tripID: -1},
 	}
 
 	for _, tt := range tests {

@@ -12,7 +12,6 @@ import (
 	"go.uber.org/mock/gomock"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
-	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/trips/transport/http/mocks"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
@@ -51,11 +50,9 @@ func TestTripsTransportHTTP_GetTrips_InvalidOwnerID(t *testing.T) {
 				Times(0)
 
 			rec, req := testutils.SetupHTTP(t, http.MethodGet, fmt.Sprintf("/trips/%s", tt.ownerID), nil)
-			logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-			ctx := core_logger.ToContext(req.Context(), logger)
 
 			req.SetPathValue("ownerID", tt.ownerID)
-			req = req.WithContext(ctx)
+			req = withTestLogger(t, req)
 
 			handler.GetTrips(rec, req)
 
@@ -77,11 +74,9 @@ func TestTripsTransportHTTP_GetTrips_Success(t *testing.T) {
 		Return(&expectedTrips, nil)
 
 	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/trips/1", nil)
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
 
 	req.SetPathValue("ownerID", "1")
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.GetTrips(rec, req)
 
@@ -106,11 +101,9 @@ func TestTripsTransportHTTP_GetTrips_ServiceError(t *testing.T) {
 		Return(nil, errors.New("service error"))
 
 	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/trips/1", nil)
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
 
 	req.SetPathValue("ownerID", "1")
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	handler.GetTrips(rec, req)
 

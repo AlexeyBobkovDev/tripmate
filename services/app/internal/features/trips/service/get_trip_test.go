@@ -16,32 +16,7 @@ import (
 )
 
 func TestTripsService_GetTrip_InvalidIDs(t *testing.T) {
-	tests := []struct {
-		name    string
-		ownerID int64
-		tripID  int64
-	}{
-		{
-			name:    "zero ownerID",
-			ownerID: 0,
-			tripID:  1,
-		},
-		{
-			name:    "negative ownerID",
-			ownerID: -1,
-			tripID:  1,
-		},
-		{
-			name:    "zero tripID",
-			ownerID: 1,
-			tripID:  0,
-		},
-		{
-			name:    "negative tripID",
-			ownerID: 1,
-			tripID:  -1,
-		},
-	}
+	tests := invalidTripIDCases()
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -86,4 +61,22 @@ func TestTripsService_GetTrip_NotFound(t *testing.T) {
 	res, err := srv.GetTrip(context.Background(), int64(1), int64(1))
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 	assert.Nil(t, res)
+}
+
+// invalidTripIDCases covers the IDs rejected by every trip service method.
+func invalidTripIDCases() []struct {
+	name    string
+	ownerID int64
+	tripID  int64
+} {
+	return []struct {
+		name    string
+		ownerID int64
+		tripID  int64
+	}{
+		{name: "zero ownerID", ownerID: 0, tripID: 1},
+		{name: "negative ownerID", ownerID: -1, tripID: 1},
+		{name: "zero tripID", ownerID: 1, tripID: 0},
+		{name: "negative tripID", ownerID: 1, tripID: -1},
+	}
 }

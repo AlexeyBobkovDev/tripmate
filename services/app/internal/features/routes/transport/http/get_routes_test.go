@@ -11,7 +11,6 @@ import (
 	"go.uber.org/mock/gomock"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
-	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/routes/transport/http/mocks"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
@@ -20,29 +19,17 @@ var errServiceErrorGetRoutes = errors.New("service error")
 
 func TestRoutesTransportHTTP_GetRoutes_InvalidTripID(t *testing.T) {
 	tests := []struct {
-		name   string
-		tripID string
+		name string
+		id   string
 	}{
-		{
-			name:   "empty tripID",
-			tripID: "",
-		},
-		{
-			name:   "invalid tripID",
-			tripID: "abc",
-		},
-		{
-			name:   "zero tripID",
-			tripID: "0",
-		},
-		{
-			name:   "negative tripID",
-			tripID: "-1",
-		},
+		{name: "empty", id: ""},
+		{name: "invalid", id: "abc"},
+		{name: "zero", id: "0"},
+		{name: "negative", id: "-1"},
 	}
 
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
+		t.Run("tripID "+tt.name, func(t *testing.T) {
 			ctrl := gomock.NewController(t)
 			mockRoutesService := mocks.NewMockRoutesService(ctrl)
 			routesTransport := NewRoutesHTTPHandler(mockRoutesService)
@@ -53,11 +40,9 @@ func TestRoutesTransportHTTP_GetRoutes_InvalidTripID(t *testing.T) {
 				Times(0)
 
 			rec, req := testutils.SetupHTTP(t, http.MethodGet, "/routes/1", nil)
-			req.SetPathValue("tripID", tt.tripID)
+			req.SetPathValue("tripID", tt.id)
 
-			logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-			ctx := core_logger.ToContext(req.Context(), logger)
-			req = req.WithContext(ctx)
+			req = withTestLogger(t, req)
 
 			routesTransport.GetRoutes(rec, req)
 
@@ -85,9 +70,7 @@ func TestRoutesTransportHTTP_GetRoutes_Success(t *testing.T) {
 	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/routes/1", nil)
 	req.SetPathValue("tripID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	routesTransport.GetRoutes(rec, req)
 
@@ -118,9 +101,7 @@ func TestRoutesTransportHTTP_GetRoutes_ServiceError(t *testing.T) {
 	rec, req := testutils.SetupHTTP(t, http.MethodGet, "/routes/1", nil)
 	req.SetPathValue("tripID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	routesTransport.GetRoutes(rec, req)
 

@@ -6,18 +6,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
-	core_crypto_argon2id "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/crypto/argon2id"
 )
 
 func TestVerify(t *testing.T) {
-	hasher := core_crypto_argon2id.NewArgon2IDHash(
-		memoryKiB,
-		iterations,
-		parallelism,
-		saltLen,
-		keyLen,
-	)
+	hasher := newTestHasher()
 
 	passwordHash, err := hasher.Hash(password)
 	if err != nil {

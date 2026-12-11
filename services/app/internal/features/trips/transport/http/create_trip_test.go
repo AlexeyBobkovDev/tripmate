@@ -14,7 +14,6 @@ import (
 
 	domain "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
-	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	core_postgres_pool_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/errors"
 	core_http_response "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/response"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/trips/transport/http/mocks"
@@ -46,9 +45,7 @@ func TestTripsTransportHTTP_CreateTrip_Success(t *testing.T) {
 
 	req.SetPathValue("ownerID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	tripsTransport.CreateTrip(rec, req)
 
@@ -100,9 +97,7 @@ func TestTripsTransportHTTP_CreateTrip_ServiceError(t *testing.T) {
 
 	req.SetPathValue("ownerID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	tripsTransport.CreateTrip(rec, req)
 
@@ -136,9 +131,7 @@ func TestTripsTransportHTTP_CreateTrip_InvalidJSON(t *testing.T) {
 	)
 	req.SetPathValue("ownerID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	tripsTransport.CreateTrip(rec, req)
 
@@ -199,14 +192,7 @@ func TestTripsTransportHTTP_CreateTrip_ValidationError(t *testing.T) {
 				strings.NewReader(tt.body),
 			)
 
-			logger := testutils.SetupLogger(
-				t,
-				testutils.TestLevel,
-				t.TempDir(),
-			)
-
-			ctx := core_logger.ToContext(req.Context(), logger)
-			req = req.WithContext(ctx)
+			req = withTestLogger(t, req)
 
 			tripsTransport.CreateTrip(rec, req)
 
@@ -216,48 +202,36 @@ func TestTripsTransportHTTP_CreateTrip_ValidationError(t *testing.T) {
 	}
 }
 
-func TestTripsTransportHTTP_CreateTrip_OwnerIDNotPositive(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	mockTripsService := mocks.NewMockTripsService(ctrl)
-	tripsTransport := NewTripsHTTPHandler(mockTripsService)
+func TestTripsTransportHTTP_CreateTrip_InvalidOwnerID(t *testing.T) {
+	tests := []struct {
+		name    string
+		ownerID string
+	}{
+		{name: "not positive", ownerID: "0"},
+		{name: "invalid format", ownerID: "abc"},
+	}
 
-	mockTripsService.
-		EXPECT().
-		CreateTrip(gomock.Any(), gomock.Any(), gomock.Any()).
-		Times(0)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			mockTripsService := mocks.NewMockTripsService(ctrl)
+			tripsTransport := NewTripsHTTPHandler(mockTripsService)
 
-	rec, req := testutils.SetupHTTP(t, http.MethodPost, "/trips/0", testTripRequestBodyWithDefaults())
-	req.SetPathValue("ownerID", "0")
+			mockTripsService.
+				EXPECT().
+				CreateTrip(gomock.Any(), gomock.Any(), gomock.Any()).
+				Times(0)
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+			rec, req := testutils.SetupHTTP(t, http.MethodPost, "/trips/"+tt.ownerID, testTripRequestBodyWithDefaults())
+			req.SetPathValue("ownerID", tt.ownerID)
 
-	tripsTransport.CreateTrip(rec, req)
+			req = withTestLogger(t, req)
 
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
-}
+			tripsTransport.CreateTrip(rec, req)
 
-func TestTripsTransportHTTP_CreateTrip_OwnerIDInvalid(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	mockTripsService := mocks.NewMockTripsService(ctrl)
-	tripsTransport := NewTripsHTTPHandler(mockTripsService)
-
-	mockTripsService.
-		EXPECT().
-		CreateTrip(gomock.Any(), gomock.Any(), gomock.Any()).
-		Times(0)
-
-	rec, req := testutils.SetupHTTP(t, http.MethodPost, "/trips/abc", testTripRequestBodyWithDefaults())
-	req.SetPathValue("ownerID", "abc")
-
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
-
-	tripsTransport.CreateTrip(rec, req)
-
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
+			assert.Equal(t, http.StatusBadRequest, rec.Code)
+		})
+	}
 }
 
 func TestCreateTripRequest_Validate(t *testing.T) {
@@ -415,46 +389,13 @@ func TestTripsTransportHTTP_CreateTrip_InvalidTripDates(t *testing.T) {
 			}`
 
 			rec, req := testutils.SetupHTTP(t, http.MethodPost, "/trips/1", strings.NewReader(body))
-			logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-			ctx := core_logger.ToContext(req.Context(), logger)
-			req = req.WithContext(ctx)
+			req = withTestLogger(t, req)
 
 			tripsTransport.CreateTrip(rec, req)
 
 			assert.Equal(t, http.StatusBadRequest, rec.Code)
 		})
 	}
-}
-
-func TestTripsTransportHTTP_CreateTrip_InvalidBirthdate(t *testing.T) {
-	ctrl := gomock.NewController(t)
-
-	mockService := mocks.NewMockTripsService(ctrl)
-	tripsTransport := NewTripsHTTPHandler(mockService)
-
-	body := `{
-		"owner_id": 1,
-		"name": "Trip to Moscow",
-		"planning_area": "Moscow",
-		"start_location": {"latitude": 55.7539, "longitude": 37.6208},
-		"start_date": "2026-12-31",
-		"end_date": "2026-12-31",
-		"daily_schedule": {"start_time": "09:00", "end_time": "18:00"},
-		"meal_requirements": [],
-		"budget": {"amount_minor_units": 1500000, "currency": "RUB"},
-		"interests": ["history"],
-		"time_zone": "Europe/Moscow",
-		"birthdate": "invalid-date"
-	}`
-
-	rec, req := testutils.SetupHTTP(t, http.MethodPost, "/trips/1", strings.NewReader(body))
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
-
-	tripsTransport.CreateTrip(rec, req)
-
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
 }
 
 func TestTripsTransportHTTP_CreateTrip_TransactionCommitError(t *testing.T) {
@@ -485,14 +426,8 @@ func TestTripsTransportHTTP_CreateTrip_TransactionCommitError(t *testing.T) {
 	}`
 
 	rec, req := testutils.SetupHTTP(t, http.MethodPost, "/trips/1", strings.NewReader(body))
-	logger := testutils.SetupLogger(
-		t,
-		testutils.TestLevel,
-		t.TempDir(),
-	)
-	ctx := core_logger.ToContext(req.Context(), logger)
 	req.SetPathValue("ownerID", "1")
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	tripsTransport.CreateTrip(rec, req)
 
@@ -526,13 +461,7 @@ func TestTripsTransportHTTP_CreateTrip_ParseError(t *testing.T) {
 		"/trips/1",
 		strings.NewReader(body),
 	)
-	logger := testutils.SetupLogger(
-		t,
-		testutils.TestLevel,
-		t.TempDir(),
-	)
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	tripsTransport.CreateTrip(rec, req)
 

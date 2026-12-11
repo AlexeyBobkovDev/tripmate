@@ -27,18 +27,7 @@ func TestUsersRepository_PatchUser_Success(t *testing.T) {
 
 	mockRow.EXPECT().
 		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
+			userScanArgs()...,
 		).DoAndReturn(func(scanDestination ...any) error {
 		*scanDestination[0].(*int64) = userID
 		*scanDestination[1].(*int64) = patchUserRequest.Version + 1
@@ -107,18 +96,7 @@ func TestUsersRepository_PatchUser_ScanError(t *testing.T) {
 
 	mockRow.EXPECT().
 		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
+			userScanArgs()...,
 		).Return(scanError)
 
 	mockPool.
@@ -163,18 +141,7 @@ func TestUsersRepository_PatchUser_ExistsCheckScanError(t *testing.T) {
 
 	mockRow.EXPECT().
 		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
+			userScanArgs()...,
 		).Return(core_postgres_pool_errors.ErrNoRows)
 
 	mockUserExistsRow.EXPECT().
@@ -233,18 +200,7 @@ func TestUsersRepository_PatchUser_UserNotFound(t *testing.T) {
 
 	mockRow.EXPECT().
 		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
+			userScanArgs()...,
 		).Return(core_postgres_pool_errors.ErrNoRows)
 
 	mockUserExistsRow.EXPECT().
@@ -307,18 +263,7 @@ func TestUsersRepository_PatchUser_ErrConflict(t *testing.T) {
 
 	mockRow.EXPECT().
 		Scan(
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
-			gomock.Any(),
+			userScanArgs()...,
 		).Return(core_postgres_pool_errors.ErrNoRows)
 
 	mockUserExistsRow.EXPECT().

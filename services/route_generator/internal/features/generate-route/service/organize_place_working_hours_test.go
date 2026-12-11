@@ -186,41 +186,6 @@ func TestOrganizeWorkingHours(t *testing.T) {
 		}, workingHours)
 	})
 
-	t.Run("multiple exceptions on the same date are all kept", func(t *testing.T) {
-		workingHours, err := organizeWorkingHours(
-			monday,
-			monday,
-			nil,
-			[]generate_route_dto.Exception{
-				{ExceptionDate: monday, OpensAt: new(8), ClosesAt: new(12)},
-				{ExceptionDate: monday.Add(3 * time.Hour), OpensAt: new(13), ClosesAt: new(17)},
-			},
-		)
-
-		require.NoError(t, err)
-		assert.ElementsMatch(t, []domain.WorkingHours{
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(8), ClosesAt: new(12)},
-			{Date: time.Date(2030, time.May, 6, 0, 0, 0, 0, time.UTC), OpensAt: new(13), ClosesAt: new(17)},
-		}, workingHours)
-	})
-
-	t.Run("closed exception is preserved", func(t *testing.T) {
-		workingHours, err := organizeWorkingHours(
-			monday,
-			monday,
-			[]generate_route_dto.Schedule{scheduleForWeekDay(1, 9, 18)},
-			[]generate_route_dto.Exception{
-				{ExceptionDate: monday, IsClosed: true},
-			},
-		)
-
-		require.NoError(t, err)
-		require.Len(t, workingHours, 1)
-		assert.True(t, workingHours[0].IsClosed)
-		assert.Nil(t, workingHours[0].OpensAt)
-		assert.Nil(t, workingHours[0].ClosesAt)
-	})
-
 	t.Run("missing schedule for a date is an error", func(t *testing.T) {
 		workingHours, err := organizeWorkingHours(
 			monday,

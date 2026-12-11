@@ -12,8 +12,33 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// newTestRequest builds a request with a controllable method and client
+// address, which are the only two inputs RateLimiterMiddleware reads.
+func newTestRequest(t *testing.T, method, remoteAddr string) *http.Request {
+	t.Helper()
+
+	request := httptest.NewRequestWithContext(t.Context(), method, "/", nil)
+	request.RemoteAddr = remoteAddr
+	return request
+}
+
+// serveStatus runs the handler and returns the response status code.
+func serveStatus(handler http.Handler, request *http.Request) int {
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+	return recorder.Code
+}
+
+// okHandler is the "next" handler for tests that only care about the
+// middleware's decision.
+func okHandler() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}
+}
+
 // An OPTIONS request is a CORS preflight, not a rate-limited API call. It must
-// be passed to the next handler exactly once and then stop.
+// be passed to the next handler exactly once.
 func TestRateLimiterMiddleware_OptionsIsHandledOnce(t *testing.T) {
 	handlerCalls := 0
 	handler := RateLimiterMiddleware(10, time.Minute)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -21,30 +46,32 @@ func TestRateLimiterMiddleware_OptionsIsHandledOnce(t *testing.T) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 
-	request := httptest.NewRequestWithContext(t.Context(), http.MethodOptions, "/", nil)
-	request.RemoteAddr = "192.0.2.1:1234"
+	status := serveStatus(handler, newTestRequest(t, http.MethodOptions, "192.0.2.1:1234"))
 
-	handler.ServeHTTP(httptest.NewRecorder(), request)
-
+	assert.Equal(t, http.StatusNoContent, status)
 	assert.Equal(t, 1, handlerCalls, "an OPTIONS request must reach the next handler exactly once")
 }
 
 func TestRateLimiterMiddleware_LimitsPerClient(t *testing.T) {
-	handler := RateLimiterMiddleware(1, time.Minute)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	}))
+	handler := RateLimiterMiddleware(1, time.Minute)(okHandler())
 
-	do := func(remoteAddr string) int {
-		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
-		request.RemoteAddr = remoteAddr
-		recorder := httptest.NewRecorder()
-		handler.ServeHTTP(recorder, request)
-		return recorder.Code
-	}
-
-	assert.Equal(t, http.StatusOK, do("192.0.2.1:1234"))
-	assert.Equal(t, http.StatusTooManyRequests, do("192.0.2.1:1234"), "the second request exceeds the limit")
-	assert.Equal(t, http.StatusOK, do("192.0.2.2:1234"), "different clients must have independent buckets")
+	assert.Equal(
+		t,
+		http.StatusOK,
+		serveStatus(handler, newTestRequest(t, http.MethodGet, "192.0.2.1:1234")),
+	)
+	assert.Equal(
+		t,
+		http.StatusTooManyRequests,
+		serveStatus(handler, newTestRequest(t, http.MethodGet, "192.0.2.1:1234")),
+		"the second request exceeds the limit",
+	)
+	assert.Equal(
+		t,
+		http.StatusOK,
+		serveStatus(handler, newTestRequest(t, http.MethodGet, "192.0.2.2:1234")),
+		"different clients must have independent buckets",
+	)
 }
 
 func TestRateLimiterMiddleware_RejectsAnInvalidRemoteAddr(t *testing.T) {
@@ -52,34 +79,24 @@ func TestRateLimiterMiddleware_RejectsAnInvalidRemoteAddr(t *testing.T) {
 		t.Fatal("the next handler must not run when the client address is invalid")
 	}))
 
-	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
-	request.RemoteAddr = "not-an-address"
-	recorder := httptest.NewRecorder()
+	status := serveStatus(handler, newTestRequest(t, http.MethodGet, "not-an-address"))
 
-	handler.ServeHTTP(recorder, request)
-
-	assert.Equal(t, http.StatusInternalServerError, recorder.Code)
+	assert.Equal(t, http.StatusInternalServerError, status)
 }
 
 func TestRateLimiterMiddleware_AuthorizationTokenIsTheKey(t *testing.T) {
-	handler := RateLimiterMiddleware(1, time.Minute)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	}))
-
-	do := func(remoteAddr, token string) int {
-		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
-		request.RemoteAddr = remoteAddr
-		request.Header.Set("Authorization", token)
-		recorder := httptest.NewRecorder()
-		handler.ServeHTTP(recorder, request)
-		return recorder.Code
+	handler := RateLimiterMiddleware(1, time.Minute)(okHandler())
+	do := func(remoteAddr string) int {
+		request := newTestRequest(t, http.MethodGet, remoteAddr)
+		request.Header.Set("Authorization", "Bearer token")
+		return serveStatus(handler, request)
 	}
 
-	assert.Equal(t, http.StatusOK, do("192.0.2.1:1234", "Bearer token"))
+	assert.Equal(t, http.StatusOK, do("192.0.2.1:1234"))
 	assert.Equal(
 		t,
 		http.StatusTooManyRequests,
-		do("192.0.2.2:1234", "Bearer token"),
+		do("192.0.2.2:1234"),
 		"the same token must share one bucket even from another IP",
 	)
 }
@@ -179,13 +196,11 @@ func TestRateLimiterStore_AllowIsConcurrencySafe(t *testing.T) {
 	var wg sync.WaitGroup
 
 	for range goroutines {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			if store.Allow("user") {
 				allowed.Add(1)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 
@@ -207,10 +222,7 @@ func TestGetUserIP(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
-			request.RemoteAddr = tt.remoteAddr
-
-			got, err := getUserIP(request)
+			got, err := getUserIP(newTestRequest(t, http.MethodGet, tt.remoteAddr))
 			if tt.wantErr {
 				require.Error(t, err)
 				return
@@ -222,58 +234,49 @@ func TestGetUserIP(t *testing.T) {
 }
 
 func TestNewConfig(t *testing.T) {
-	t.Run("reads the environment", func(t *testing.T) {
-		t.Setenv("MAX_REQUESTS_AMOUNT", "10")
-		t.Setenv("WINDOW_SIZE", "1m")
+	tests := []struct {
+		name         string
+		maxReqAmount string
+		windowSize   string
+		want         Config
+		wantErr      bool
+	}{
+		{
+			name:         "reads the environment",
+			maxReqAmount: "10",
+			windowSize:   "1m",
+			want:         Config{MaxReqAmount: 10, WindowSize: time.Minute},
+		},
+		{name: "requires both variables", wantErr: true},
+		{name: "rejects a malformed window size", maxReqAmount: "10", windowSize: "not-a-duration", wantErr: true},
+		{name: "rejects a non-positive request amount", maxReqAmount: "0", windowSize: "1m", wantErr: true},
+		{name: "rejects a non-positive window size", maxReqAmount: "10", windowSize: "0s", wantErr: true},
+	}
 
-		config, err := NewConfig()
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("MAX_REQUESTS_AMOUNT", tt.maxReqAmount)
+			t.Setenv("WINDOW_SIZE", tt.windowSize)
 
-		require.NoError(t, err)
-		assert.Equal(t, 10, config.MaxReqAmount)
-		assert.Equal(t, time.Minute, config.WindowSize)
-	})
+			config, err := NewConfig()
 
-	t.Run("requires both variables", func(t *testing.T) {
-		t.Setenv("MAX_REQUESTS_AMOUNT", "")
-		t.Setenv("WINDOW_SIZE", "")
-
-		_, err := NewConfig()
-
-		require.Error(t, err)
-	})
-
-	t.Run("rejects a malformed window size", func(t *testing.T) {
-		t.Setenv("MAX_REQUESTS_AMOUNT", "10")
-		t.Setenv("WINDOW_SIZE", "not-a-duration")
-
-		_, err := NewConfig()
-
-		require.Error(t, err)
-	})
-
-	t.Run("rejects a non-positive request amount", func(t *testing.T) {
-		t.Setenv("MAX_REQUESTS_AMOUNT", "0")
-		t.Setenv("WINDOW_SIZE", "1m")
-
-		_, err := NewConfig()
-
-		require.Error(t, err)
-	})
+			if tt.wantErr {
+				require.Error(t, err)
+				assert.Equal(t, Config{}, config)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, config)
+		})
+	}
 }
 
 func TestChainMiddleware(t *testing.T) {
-	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("X-Handler", "true")
-	})
-
 	t.Run("no middlewares returns the handler", func(t *testing.T) {
 		recorder := httptest.NewRecorder()
-		ChainMiddleware(handler).ServeHTTP(
-			recorder,
-			httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil),
-		)
+		ChainMiddleware(okHandler()).ServeHTTP(recorder, newTestRequest(t, http.MethodGet, ""))
 
-		assert.Equal(t, "true", recorder.Header().Get("X-Handler"))
+		assert.Equal(t, http.StatusOK, recorder.Code)
 	})
 
 	t.Run("middlewares run in declaration order", func(t *testing.T) {
@@ -287,11 +290,8 @@ func TestChainMiddleware(t *testing.T) {
 			}
 		}
 
-		chained := ChainMiddleware(handler, record("first"), record("second"))
-		chained.ServeHTTP(
-			httptest.NewRecorder(),
-			httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil),
-		)
+		chained := ChainMiddleware(okHandler(), record("first"), record("second"))
+		chained.ServeHTTP(httptest.NewRecorder(), newTestRequest(t, http.MethodGet, ""))
 
 		assert.Equal(t, []string{"first", "second"}, order)
 	})

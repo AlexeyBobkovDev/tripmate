@@ -1,9 +1,13 @@
 package routes_transport_http
 
 import (
+	"net/http"
+	"testing"
 	"time"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
+	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
+	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
 
 var timeNow = time.Now()
@@ -33,4 +37,12 @@ func testExpectedRouteResponse() RouteResponse {
 		CreatedAt:   expected.CreatedAt,
 		UpdatedAt:   expected.UpdatedAt,
 	}
+}
+
+// withTestLogger attaches the test logger to the request context.
+func withTestLogger(t *testing.T, req *http.Request) *http.Request {
+	t.Helper()
+
+	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
+	return req.WithContext(core_logger.ToContext(req.Context(), logger))
 }

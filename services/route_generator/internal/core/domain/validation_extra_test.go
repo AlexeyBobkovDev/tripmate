@@ -2,7 +2,6 @@ package domain
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -125,35 +124,6 @@ func TestValidateRouteStopWorkingHours(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			err := validateRouteStopWorkingHours(tt.workingHours)
-			if tt.want != nil {
-				require.ErrorIs(t, err, tt.want)
-				return
-			}
-			require.NoError(t, err)
-		})
-	}
-}
-
-func TestValidateRouteStopTimesOrder_Extra(t *testing.T) {
-	base := time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)
-
-	tests := []struct {
-		arrival       time.Time
-		departure     time.Time
-		want          error
-		name          string
-		visitDuration int
-	}{
-		{name: "exact fit", arrival: base, visitDuration: 60, departure: base.Add(time.Hour)},
-		{name: "zero visit duration", arrival: base, visitDuration: 0, departure: base},
-		{name: "negative visit duration", arrival: base, visitDuration: -1, departure: base, want: core_errors.ErrInvalidRouteStopDatesOrder},
-		{name: "arrival after departure", arrival: base.Add(time.Hour), visitDuration: 0, departure: base, want: core_errors.ErrInvalidRouteStopDatesOrder},
-		{name: "visit does not fit", arrival: base, visitDuration: 61, departure: base.Add(time.Hour), want: core_errors.ErrInvalidRouteStopDatesOrder},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := validateRouteStopTimesOrder(tt.arrival, tt.visitDuration, tt.departure)
 			if tt.want != nil {
 				require.ErrorIs(t, err, tt.want)
 				return

@@ -104,17 +104,9 @@ func TestRoutesTransportHTTP_GetRoutes_E2E_InvalidTripID(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
-	invalidTripIDs := []string{"abc", "0", "-1"}
-
-	for _, tripID := range invalidTripIDs {
-		t.Run(tripID, func(t *testing.T) {
-			response := doRequest(
-				t,
-				ctx,
-				http.MethodGet,
-				fmt.Sprintf("%s/routes/%s", baseURL, tripID),
-				nil,
-			)
+	for _, invalidID := range invalidIDValues() {
+		t.Run(invalidID, func(t *testing.T) {
+			response := doRequest(t, ctx, http.MethodGet, fmt.Sprintf("%s/routes/%s", baseURL, invalidID), nil)
 			defer response.Body.Close()
 
 			assert.Equal(t, http.StatusBadRequest, response.StatusCode)

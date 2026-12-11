@@ -2,11 +2,15 @@ package trips_transport_http
 
 import (
 	"fmt"
+	"net/http"
 	"strings"
+	"testing"
 	"time"
 
 	core_consts "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/consts"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
+	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
+	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
 
 var timeNow = time.Now()
@@ -82,4 +86,35 @@ func testTripRequestBodyWithDefaults() *strings.Reader {
 		endDate.Format(core_consts.Layout),
 	)
 	return strings.NewReader(body)
+}
+
+// invalidTripIDCases covers every way the path owner and trip IDs can fail
+// parsing; all trip handlers share the same parsing helpers.
+func invalidTripIDCases() []struct {
+	name    string
+	ownerID string
+	tripID  string
+} {
+	return []struct {
+		name    string
+		ownerID string
+		tripID  string
+	}{
+		{name: "empty ownerID", ownerID: "", tripID: "1"},
+		{name: "invalid ownerID", ownerID: "abc", tripID: "1"},
+		{name: "zero ownerID", ownerID: "0", tripID: "1"},
+		{name: "negative ownerID", ownerID: "-1", tripID: "1"},
+		{name: "empty tripID", ownerID: "1", tripID: ""},
+		{name: "invalid tripID", ownerID: "1", tripID: "abc"},
+		{name: "zero tripID", ownerID: "1", tripID: "0"},
+		{name: "negative tripID", ownerID: "1", tripID: "-1"},
+	}
+}
+
+// withTestLogger attaches the test logger to the request context.
+func withTestLogger(t *testing.T, req *http.Request) *http.Request {
+	t.Helper()
+
+	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
+	return req.WithContext(core_logger.ToContext(req.Context(), logger))
 }

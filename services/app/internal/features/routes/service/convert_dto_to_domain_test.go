@@ -281,6 +281,32 @@ func TestConvertDtoToDomain_RouteDomainFromDTO(t *testing.T) {
 			},
 		},
 		{
+			name: "Route with empty day",
+			input: &route_generator_api_v1.GenerateRouteResponse{
+				Status: route_generator_api_v1.RouteStatus_ROUTE_STATUS_GENERATED,
+				Days: []*route_generator_api_v1.RouteDay{
+					{
+						Id:        1,
+						DayNumber: 1,
+						Stops:     []*route_generator_api_v1.RouteStop{},
+						Legs:      []*route_generator_api_v1.RouteLeg{},
+					},
+				},
+			},
+			expected: &domain.RouteCreate{
+				Status: domain.RouteStatusGenerated,
+				Days: []domain.RouteDay{
+					{
+						ID:        1,
+						Date:      time.Unix(0, 0).UTC(),
+						DayNumber: 1,
+						Stops:     []domain.RouteStop{},
+						Legs:      []domain.RouteLeg{},
+					},
+				},
+			},
+		},
+		{
 			name: "Route with stops",
 			input: &route_generator_api_v1.GenerateRouteResponse{
 				Status: route_generator_api_v1.RouteStatus_ROUTE_STATUS_GENERATED,

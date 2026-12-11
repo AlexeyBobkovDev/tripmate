@@ -62,25 +62,35 @@ func TestValidateVersion(t *testing.T) {
 	}
 }
 
-func TestValidateCreatedAt(t *testing.T) {
-	now := time.Now()
-	require.NoError(t, validateCreatedAt(now.Add(-time.Second)))
-	require.NoError(t, validateCreatedAt(now))
-	require.ErrorIs(t, validateCreatedAt(now.Add(time.Second)), core_errors.ErrInvalidCreatedAt)
-	require.ErrorIs(t, validateCreatedAt(time.Time{}), core_errors.ErrInvalidCreatedAt)
-}
+func TestValidateSystemTimestamps(t *testing.T) {
+	tests := []struct {
+		validate func(time.Time) error
+		wantErr  error
+		name     string
+	}{
+		{name: "created at", validate: validateCreatedAt, wantErr: core_errors.ErrInvalidCreatedAt},
+		{name: "updated at", validate: validateUpdatedAt, wantErr: core_errors.ErrInvalidUpdatedAt},
+	}
 
-func TestValidateUpdatedAt(t *testing.T) {
-	now := time.Now()
-	require.NoError(t, validateUpdatedAt(now.Add(-time.Second)))
-	require.NoError(t, validateUpdatedAt(now))
-	require.ErrorIs(t, validateUpdatedAt(now.Add(time.Second)), core_errors.ErrInvalidUpdatedAt)
-	require.ErrorIs(t, validateUpdatedAt(time.Time{}), core_errors.ErrInvalidUpdatedAt)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			now := time.Now()
+			ancientTime := time.Date(1970, time.January, 1, 0, 0, 0, 0, time.UTC)
+
+			require.NoError(t, tt.validate(ancientTime))
+			require.NoError(t, tt.validate(now.Add(-time.Second)))
+			require.NoError(t, tt.validate(now))
+			require.ErrorIs(t, tt.validate(now.Add(time.Second)), tt.wantErr)
+			require.ErrorIs(t, tt.validate(time.Time{}), tt.wantErr)
+		})
+	}
 }
 
 func TestValidateDeletedAt(t *testing.T) {
 	now := time.Now()
+	ancientTime := time.Date(1970, time.January, 1, 0, 0, 0, 0, time.UTC)
 	require.NoError(t, validateDeletedAt(nil))
+	require.NoError(t, validateDeletedAt(&ancientTime))
 	require.NoError(t, validateDeletedAt(new(now.Add(-time.Second))))
 	require.NoError(t, validateDeletedAt(new(now)))
 	require.ErrorIs(t, validateDeletedAt(new(now.Add(time.Second))), core_errors.ErrInvalidDeletedAt)
@@ -117,129 +127,4 @@ func TestValidateSystemDatesOrder(t *testing.T) {
 			}
 		})
 	}
-}
-
-func TestValidateID_EdgeCases(t *testing.T) {
-	tests := []struct {
-		want error
-		name string
-		id   int64
-	}{
-		{name: "minimum integer", id: math.MinInt, want: core_errors.ErrInvalidID},
-		{name: "maximum integer", id: math.MaxInt},
-		{name: "positive one", id: 1},
-		{name: "large positive", id: 2147483647},
-		{name: "zero", id: 0, want: core_errors.ErrInvalidID},
-		{name: "negative one", id: -1, want: core_errors.ErrInvalidID},
-		{name: "large negative", id: -2147483648, want: core_errors.ErrInvalidID},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := validateID(tt.id)
-			if tt.want != nil {
-				require.ErrorIs(t, err, tt.want)
-			} else {
-				require.NoError(t, err)
-			}
-		})
-	}
-}
-
-func TestValidateVersion_EdgeCases(t *testing.T) {
-	tests := []struct {
-		want    error
-		name    string
-		version int64
-	}{
-		{name: "minimum integer", version: math.MinInt, want: core_errors.ErrInvalidVersion},
-		{name: "maximum integer", version: math.MaxInt},
-		{name: "positive one", version: 1},
-		{name: "large positive", version: 2147483647},
-		{name: "zero", version: 0, want: core_errors.ErrInvalidVersion},
-		{name: "negative one", version: -1, want: core_errors.ErrInvalidVersion},
-		{name: "large negative", version: -2147483648, want: core_errors.ErrInvalidVersion},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := validateVersion(tt.version)
-			if tt.want != nil {
-				require.ErrorIs(t, err, tt.want)
-			} else {
-				require.NoError(t, err)
-			}
-		})
-	}
-}
-
-func TestValidateCreatedAt_EdgeCases(t *testing.T) {
-	now := time.Now()
-
-	// Test with very old time
-	ancientTime := time.Date(1970, time.January, 1, 0, 0, 0, 0, time.UTC)
-	require.NoError(t, validateCreatedAt(ancientTime))
-
-	// Test with time just now
-	require.NoError(t, validateCreatedAt(now))
-
-	// Test with time in the future
-	require.ErrorIs(t, validateCreatedAt(now.Add(time.Second)), core_errors.ErrInvalidCreatedAt)
-
-	// Test with zero time
-	require.ErrorIs(t, validateCreatedAt(time.Time{}), core_errors.ErrInvalidCreatedAt)
-}
-
-func TestValidateUpdatedAt_EdgeCases(t *testing.T) {
-	now := time.Now()
-
-	// Test with very old time
-	ancientTime := time.Date(1970, time.January, 1, 0, 0, 0, 0, time.UTC)
-	require.NoError(t, validateUpdatedAt(ancientTime))
-
-	// Test with time just now
-	require.NoError(t, validateUpdatedAt(now))
-
-	// Test with time in the future
-	require.ErrorIs(t, validateUpdatedAt(now.Add(time.Second)), core_errors.ErrInvalidUpdatedAt)
-
-	// Test with zero time
-	require.ErrorIs(t, validateUpdatedAt(time.Time{}), core_errors.ErrInvalidUpdatedAt)
-}
-
-func TestValidateDeletedAt_EdgeCases(t *testing.T) {
-	now := time.Now()
-
-	// Test with nil (no deletion)
-	require.NoError(t, validateDeletedAt(nil))
-
-	// Test with very old time
-	ancientTime := time.Date(1970, time.January, 1, 0, 0, 0, 0, time.UTC)
-	require.NoError(t, validateDeletedAt(&ancientTime))
-
-	// Test with time just now
-	require.NoError(t, validateDeletedAt(&now))
-
-	// Test with time in the future
-	futureTime := now.Add(time.Second)
-	require.ErrorIs(t, validateDeletedAt(&futureTime), core_errors.ErrInvalidDeletedAt)
-
-	// Test with zero time
-	zeroTime := time.Time{}
-	require.NoError(t, validateDeletedAt(&zeroTime))
-}
-
-func TestValidateSystemDatesOrder_ComplexCases(t *testing.T) {
-	now := time.Now()
-
-	// Test multiple updates and deletions
-	created := now
-	updated1 := now.Add(time.Hour)
-	deleted1 := new(now.Add(2 * time.Hour))
-
-	require.NoError(t, validateSystemDatesOrder(created, updated1, deleted1))
-
-	// Test that updated time cannot be after deletion time
-	updated2 := now.Add(3 * time.Hour)
-	require.ErrorIs(t, validateSystemDatesOrder(created, updated2, deleted1), core_errors.ErrInvalidDeletedAt)
 }

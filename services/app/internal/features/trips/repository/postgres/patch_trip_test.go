@@ -66,9 +66,7 @@ func TestTripsRepository_PatchTrip_Success(t *testing.T) {
 	// Expect scan
 	mockRow.EXPECT().
 		Scan(anyArgs(tripScanDestinationsAmount)...).
-		DoAndReturn(func(dest ...any) error {
-			return fillTripScan(t, expectedTrip)(dest...)
-		})
+		DoAndReturn(fillTripScan(t, expectedTrip))
 
 	// Expect deletion of existing meal requirements
 	mockTx.EXPECT().Exec(gomock.Any(), deleteTripMealRequirementsQuery, tripID).Return(pgconn.CommandTag{}, nil)
@@ -432,25 +430,7 @@ func TestTripsRepository_PatchTrip_BeginError(t *testing.T) {
 }
 
 func TestTripsRepository_PatchTrip_InvalidDailyScheduleTime(t *testing.T) {
-	tests := []struct {
-		expectedError error
-		name          string
-		startTime     string
-		endTime       string
-	}{
-		{
-			name:          "invalid start time",
-			startTime:     "not-a-time",
-			endTime:       "18:00",
-			expectedError: core_errors.ErrInvalidTripStartTime,
-		},
-		{
-			name:          "invalid end time",
-			startTime:     "09:00",
-			endTime:       "not-a-time",
-			expectedError: core_errors.ErrInvalidTripEndTime,
-		},
-	}
+	tests := invalidDailyScheduleTimeCases()
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -514,11 +494,7 @@ func TestTripsRepository_PatchTrip_MealRequirementsDeleteError(t *testing.T) {
 			gomock.Any(),
 		).
 		Return(mockRow)
-	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(
-		func(dest ...any) error {
-			return fillTripScan(t, tripPatch)(dest...)
-		},
-	)
+	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(fillTripScan(t, tripPatch))
 
 	mockTx.EXPECT().
 		Exec(gomock.Any(), deleteTripMealRequirementsQuery, gomock.Any()).
@@ -577,11 +553,7 @@ func TestTripsRepository_PatchTrip_MealRequirements_Success(t *testing.T) {
 			gomock.Any(),
 		).
 		Return(mockRow)
-	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(
-		func(dest ...any) error {
-			return fillTripScan(t, tripPatch)(dest...)
-		},
-	)
+	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(fillTripScan(t, tripPatch))
 
 	mockTx.EXPECT().
 		Exec(gomock.Any(), deleteTripMealRequirementsQuery, gomock.Any()).
@@ -599,21 +571,7 @@ func TestTripsRepository_PatchTrip_MealRequirements_Success(t *testing.T) {
 			gomock.Any(),
 		).
 		Return(mockMealRow)
-	mealStartTime, err := time.Parse("15:04", "08:00")
-	require.NoError(t, err)
-	mealEndTime, err := time.Parse("15:04", "09:00")
-	require.NoError(t, err)
-	mockMealRow.EXPECT().Scan(anyArgs(6)...).DoAndReturn(
-		func(dest ...any) error {
-			*dest[0].(*domain.MealType) = domain.MealBreakfast
-			*dest[1].(*time.Time) = mealStartTime
-			*dest[2].(*time.Time) = mealEndTime
-			*dest[3].(*int) = 30
-			*dest[4].(*int64) = int64(1000)
-			*dest[5].(*string) = "RUB"
-			return nil
-		},
-	)
+	mockMealRow.EXPECT().Scan(anyArgs(6)...).DoAndReturn(fillMealRequirementScan(t))
 	mockTx.EXPECT().Commit(gomock.Any()).Return(nil)
 	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
@@ -673,11 +631,7 @@ func TestTripsRepository_PatchTrip_MealRequirementInsertError(t *testing.T) {
 			gomock.Any(),
 		).
 		Return(mockRow)
-	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(
-		func(dest ...any) error {
-			return fillTripScan(t, tripPatch)(dest...)
-		},
-	)
+	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(fillTripScan(t, tripPatch))
 
 	mockTx.EXPECT().
 		Exec(gomock.Any(), deleteTripMealRequirementsQuery, gomock.Any()).
@@ -746,11 +700,7 @@ func TestTripsRepository_PatchTrip_MealRequirementInvalidStartTime(t *testing.T)
 			tripPatch.TimeZone,
 		).
 		Return(mockRow)
-	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(
-		func(dest ...any) error {
-			return fillTripScan(t, tripPatch)(dest...)
-		},
-	)
+	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(fillTripScan(t, tripPatch))
 	mockTx.EXPECT().Exec(gomock.Any(), deleteTripMealRequirementsQuery, gomock.Any()).Return(mockCommandTag, nil)
 
 	actualTrip, err := tripsRepository.PatchTrip(context.Background(), int64(1), int64(1), &tripPatch)
@@ -801,11 +751,7 @@ func TestTripsRepository_PatchTrip_MealRequirementInvalidEndTime(t *testing.T) {
 			tripPatch.TimeZone,
 		).
 		Return(mockRow)
-	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(
-		func(dest ...any) error {
-			return fillTripScan(t, tripPatch)(dest...)
-		},
-	)
+	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(fillTripScan(t, tripPatch))
 	mockTx.EXPECT().Exec(gomock.Any(), deleteTripMealRequirementsQuery, gomock.Any()).Return(mockCommandTag, nil)
 
 	actualTrip, err := tripsRepository.PatchTrip(context.Background(), int64(1), int64(1), &tripPatch)

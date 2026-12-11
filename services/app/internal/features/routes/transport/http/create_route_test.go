@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
-	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	core_postgres_pool_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/errors"
 	core_http_response "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/response"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/routes/transport/http/mocks"
@@ -37,9 +36,7 @@ func TestRoutesTransportHTTP_CreateRoute_Success(t *testing.T) {
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	routesTransport.CreateRoute(rec, req)
 
@@ -79,9 +76,7 @@ func TestRoutesTransportHTTP_CreateRoute_ServiceError(t *testing.T) {
 	req.SetPathValue("ownerID", "1")
 	req.SetPathValue("tripID", "1")
 
-	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-	ctx := core_logger.ToContext(req.Context(), logger)
-	req = req.WithContext(ctx)
+	req = withTestLogger(t, req)
 
 	routesTransport.CreateRoute(rec, req)
 
@@ -103,46 +98,14 @@ func TestRoutesTransportHTTP_CreateRoute_InvalidIDs(t *testing.T) {
 		ownerID string
 		tripID  string
 	}{
-		{
-			name:    "empty ownerID",
-			ownerID: "",
-			tripID:  "1",
-		},
-		{
-			name:    "invalid ownerID",
-			ownerID: "abc",
-			tripID:  "1",
-		},
-		{
-			name:    "zero ownerID",
-			ownerID: "0",
-			tripID:  "1",
-		},
-		{
-			name:    "negative ownerID",
-			ownerID: "-1",
-			tripID:  "1",
-		},
-		{
-			name:    "empty tripID",
-			ownerID: "1",
-			tripID:  "",
-		},
-		{
-			name:    "invalid tripID",
-			ownerID: "1",
-			tripID:  "abc",
-		},
-		{
-			name:    "zero tripID",
-			ownerID: "1",
-			tripID:  "0",
-		},
-		{
-			name:    "negative tripID",
-			ownerID: "1",
-			tripID:  "-1",
-		},
+		{name: "empty ownerID", ownerID: "", tripID: "1"},
+		{name: "invalid ownerID", ownerID: "abc", tripID: "1"},
+		{name: "zero ownerID", ownerID: "0", tripID: "1"},
+		{name: "negative ownerID", ownerID: "-1", tripID: "1"},
+		{name: "empty tripID", ownerID: "1", tripID: ""},
+		{name: "invalid tripID", ownerID: "1", tripID: "abc"},
+		{name: "zero tripID", ownerID: "1", tripID: "0"},
+		{name: "negative tripID", ownerID: "1", tripID: "-1"},
 	}
 
 	for _, tt := range tests {
@@ -165,9 +128,7 @@ func TestRoutesTransportHTTP_CreateRoute_InvalidIDs(t *testing.T) {
 			req.SetPathValue("ownerID", tt.ownerID)
 			req.SetPathValue("tripID", tt.tripID)
 
-			logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
-			ctx := core_logger.ToContext(req.Context(), logger)
-			req = req.WithContext(ctx)
+			req = withTestLogger(t, req)
 
 			routesTransport.CreateRoute(rec, req)
 

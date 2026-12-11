@@ -9,115 +9,48 @@ import (
 	core_crypto_argon2id "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/crypto/argon2id"
 )
 
+// newTestHasher builds a hasher with the package test parameters.
+func newTestHasher() *core_crypto_argon2id.Argon2IDHash {
+	return core_crypto_argon2id.NewArgon2IDHash(
+		memoryKiB,
+		iterations,
+		parallelism,
+		saltLen,
+		keyLen,
+	)
+}
+
 func TestHash(t *testing.T) {
-	hasher := core_crypto_argon2id.NewArgon2IDHash(
-		memoryKiB,
-		iterations,
-		parallelism,
-		saltLen,
-		keyLen,
-	)
-
-	passwordHash, err := hasher.Hash(password)
-	if err != nil {
-		require.NoError(t, err)
+	tests := []struct {
+		name     string
+		password string
+	}{
+		{name: "default password", password: password},
+		{name: "empty password", password: ""},
+		{name: "very long password", password: strings.Repeat("a", 10000)},
+		{name: "special characters", password: "P@ssw0rd!@#$%^&*()_+-={}[]|:;'<>,.?/"},
+		{name: "unicode password", password: "密码123пароль"},
 	}
-	if passwordHash == "" {
-		t.Fatal("expected a non-empty password hash")
-	}
-}
 
-func TestHash_EmptyPassword(t *testing.T) {
-	hasher := core_crypto_argon2id.NewArgon2IDHash(
-		memoryKiB,
-		iterations,
-		parallelism,
-		saltLen,
-		keyLen,
-	)
+	hasher := newTestHasher()
 
-	// Note: argon2id library doesn't reject empty passwords
-	_, err := hasher.Hash("")
-	require.NoError(t, err)
-}
-
-func TestHash_VeryLongPassword(t *testing.T) {
-	hasher := core_crypto_argon2id.NewArgon2IDHash(
-		memoryKiB,
-		iterations,
-		parallelism,
-		saltLen,
-		keyLen,
-	)
-
-	longPassword := strings.Repeat("a", 10000)
-	passwordHash, err := hasher.Hash(longPassword)
-	if err != nil {
-		require.NoError(t, err)
-	}
-	if passwordHash == "" {
-		t.Fatal("expected a non-empty password hash for long password")
-	}
-}
-
-func TestHash_SpecialCharacters(t *testing.T) {
-	hasher := core_crypto_argon2id.NewArgon2IDHash(
-		memoryKiB,
-		iterations,
-		parallelism,
-		saltLen,
-		keyLen,
-	)
-
-	specialPassword := "P@ssw0rd!@#$%^&*()_+-={}[]|:;'<>,.?/"
-	passwordHash, err := hasher.Hash(specialPassword)
-	if err != nil {
-		require.NoError(t, err)
-	}
-	if passwordHash == "" {
-		t.Fatal("expected a non-empty password hash for special characters")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			passwordHash, err := hasher.Hash(tt.password)
+			require.NoError(t, err)
+			require.NotEmpty(t, passwordHash)
+		})
 	}
 }
 
 func TestHash_SamePasswordDifferentHash(t *testing.T) {
-	hasher := core_crypto_argon2id.NewArgon2IDHash(
-		memoryKiB,
-		iterations,
-		parallelism,
-		saltLen,
-		keyLen,
-	)
+	hasher := newTestHasher()
 
 	hash1, err := hasher.Hash(password)
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 
 	hash2, err := hasher.Hash(password)
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 
-	if hash1 == hash2 {
-		t.Fatal("expected different hashes for the same password (different salts)")
-	}
-}
-
-func TestHash_UnicodePassword(t *testing.T) {
-	hasher := core_crypto_argon2id.NewArgon2IDHash(
-		memoryKiB,
-		iterations,
-		parallelism,
-		saltLen,
-		keyLen,
-	)
-
-	unicodePassword := "密码123пароль"
-	passwordHash, err := hasher.Hash(unicodePassword)
-	if err != nil {
-		require.NoError(t, err)
-	}
-	if passwordHash == "" {
-		t.Fatal("expected a non-empty password hash for unicode password")
-	}
+	require.NotEqual(t, hash1, hash2, "expected different hashes for the same password (different salts)")
 }

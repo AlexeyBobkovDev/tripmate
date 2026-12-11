@@ -37,17 +37,9 @@ func TestRoutesTransportHTTP_DeleteRoute_E2E_InvalidTripID(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
-	invalidTripIDs := []string{"abc", "0", "-1"}
-
-	for _, tripID := range invalidTripIDs {
-		t.Run(tripID, func(t *testing.T) {
-			response := doRequest(
-				t,
-				ctx,
-				http.MethodDelete,
-				fmt.Sprintf("%s/routes/%s/1", baseURL, tripID),
-				nil,
-			)
+	for _, invalidID := range invalidIDValues() {
+		t.Run(invalidID, func(t *testing.T) {
+			response := doRequest(t, ctx, http.MethodDelete, fmt.Sprintf("%s/routes/%s/1", baseURL, invalidID), nil)
 			defer response.Body.Close()
 
 			assert.Equal(t, http.StatusBadRequest, response.StatusCode)
@@ -62,17 +54,9 @@ func TestRoutesTransportHTTP_DeleteRoute_E2E_InvalidRouteID(t *testing.T) {
 	user := createTestUser(t, ctx)
 	trip := createTrip(t, ctx, user.ID, "Delete route invalid route ID E2E test")
 
-	invalidRouteIDs := []string{"abc", "0", "-1"}
-
-	for _, routeID := range invalidRouteIDs {
-		t.Run(routeID, func(t *testing.T) {
-			response := doRequest(
-				t,
-				ctx,
-				http.MethodDelete,
-				fmt.Sprintf("%s/routes/%d/%s", baseURL, trip.ID, routeID),
-				nil,
-			)
+	for _, invalidID := range invalidIDValues() {
+		t.Run(invalidID, func(t *testing.T) {
+			response := doRequest(t, ctx, http.MethodDelete, fmt.Sprintf("%s/routes/%d/%s", baseURL, trip.ID, invalidID), nil)
 			defer response.Body.Close()
 
 			assert.Equal(t, http.StatusBadRequest, response.StatusCode)

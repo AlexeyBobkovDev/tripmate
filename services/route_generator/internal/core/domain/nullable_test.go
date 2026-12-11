@@ -8,96 +8,37 @@ import (
 )
 
 func TestNullable_String(t *testing.T) {
-	tests := []struct {
-		name     string
-		nullable Nullable[string]
-		expected string
-	}{
-		{
-			name:     "string with value",
-			nullable: Nullable[string]{Value: &[]string{"test"}[0], Set: true},
-			expected: "test",
-		},
-		{
-			name:     "string without value",
-			nullable: Nullable[string]{Value: nil, Set: false},
-			expected: "",
-		},
-		{
-			name:     "string with nil value",
-			nullable: Nullable[string]{Value: nil, Set: true},
-			expected: "",
-		},
-	}
+	value := "test"
+	withValue := Nullable[string]{Value: &value, Set: true}
+	assert.Equal(t, "test", *withValue.Value)
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if tt.nullable.Value != nil {
-				assert.Equal(t, tt.expected, *tt.nullable.Value)
-			} else {
-				assert.Equal(t, tt.expected, "")
-			}
-		})
-	}
+	withoutValue := Nullable[string]{Value: nil, Set: false}
+	assert.Nil(t, withoutValue.Value)
+	assert.False(t, withoutValue.Set)
+
+	setWithNilValue := Nullable[string]{Value: nil, Set: true}
+	assert.Nil(t, setWithNilValue.Value)
+	assert.True(t, setWithNilValue.Set)
 }
 
 func TestNullable_Int(t *testing.T) {
-	tests := []struct {
-		name     string
-		nullable Nullable[int]
-		expected int
-	}{
-		{
-			name:     "int with value",
-			nullable: Nullable[int]{Value: &[]int{42}[0], Set: true},
-			expected: 42,
-		},
-		{
-			name:     "int without value",
-			nullable: Nullable[int]{Value: nil, Set: false},
-			expected: 0,
-		},
-	}
+	value := 42
+	withValue := Nullable[int]{Value: &value, Set: true}
+	assert.Equal(t, 42, *withValue.Value)
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if tt.nullable.Value != nil {
-				assert.Equal(t, tt.expected, *tt.nullable.Value)
-			} else {
-				assert.Equal(t, tt.expected, 0)
-			}
-		})
-	}
+	withoutValue := Nullable[int]{Value: nil, Set: false}
+	assert.Nil(t, withoutValue.Value)
+	assert.False(t, withoutValue.Set)
 }
 
 func TestNullable_Time(t *testing.T) {
 	now := time.Now()
-	tests := []struct {
-		expected time.Time
-		name     string
-		nullable Nullable[time.Time]
-	}{
-		{
-			name:     "time with value",
-			nullable: Nullable[time.Time]{Value: &[]time.Time{now}[0], Set: true},
-			expected: now,
-		},
-		{
-			name:     "time without value",
-			nullable: Nullable[time.Time]{Value: nil, Set: false},
-			expected: time.Time{},
-		},
-	}
+	withValue := Nullable[time.Time]{Value: &now, Set: true}
+	assert.Equal(t, now, *withValue.Value)
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if tt.nullable.Value != nil {
-				assert.Equal(t, tt.expected, *tt.nullable.Value)
-			} else {
-				assert.Equal(t, tt.expected, time.Time{})
-			}
-		})
-	}
+	withoutValue := Nullable[time.Time]{Value: nil, Set: false}
+	assert.Nil(t, withoutValue.Value)
+	assert.False(t, withoutValue.Set)
 }
 
 func TestNullable_Equality(t *testing.T) {

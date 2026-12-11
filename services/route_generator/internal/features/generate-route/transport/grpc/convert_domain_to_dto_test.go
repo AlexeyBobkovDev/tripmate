@@ -151,37 +151,6 @@ func TestConvertLegsFromDomainToDTO(t *testing.T) {
 	assert.InDelta(t, 1800.0, converted[0].GetDuration().AsDuration().Seconds(), 1e-3)
 }
 
-func TestConvertStopsFromDomainToDTO(t *testing.T) {
-	stops := []domain.RouteStop{
-		{
-			PlaceID:              42,
-			Position:             1,
-			Name:                 "Moscow Kremlin",
-			Description:          "Kremlin",
-			Coordinates:          domain.Coordinates{Latitude: 56.07981, Longitude: 46.192347},
-			ArrivalTime:          time.Date(2030, time.May, 10, 11, 0, 0, 0, time.UTC),
-			DepartureTime:        time.Date(2030, time.May, 10, 12, 0, 0, 0, time.UTC),
-			VisitDurationMinutes: 3600,
-		},
-	}
-
-	converted := convertStopsFromDomainToDTO(stops)
-	require.Len(t, converted, 1)
-	require.NotNil(t, converted[0])
-	stop := converted[0]
-
-	assert.Equal(t, int64(42), stop.GetPlaceId())
-	assert.Equal(t, int64(1), stop.GetPosition())
-	assert.Equal(t, "Moscow Kremlin", stop.GetName())
-	assert.Equal(t, "Kremlin", stop.GetDescription())
-	require.NotNil(t, stop.GetCoordinates)
-	assert.InDelta(t, 56.07981, stop.GetCoordinates().GetLatitude(), 1e-6)
-	assert.InDelta(t, 46.192347, stop.GetCoordinates().GetLongitude(), 1e-6)
-	require.NotNil(t, stop.GetArrivalTime())
-	require.NotNil(t, stop.GetDepartureTime())
-	assert.Equal(t, int64(3600), stop.GetVisitDurationMinutes())
-}
-
 func TestConvertStartCoordinatesDomainToDTO(t *testing.T) {
 	coordinates := convertStartCoordinatesDomainToDTO(domain.Coordinates{Latitude: 55.75, Longitude: 37.62})
 

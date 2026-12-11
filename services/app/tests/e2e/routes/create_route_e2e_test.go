@@ -49,9 +49,7 @@ func TestRoutesTransportHTTP_CreateRoute_E2E_InvalidOwnerID(t *testing.T) {
 	user := createTestUser(t, ctx)
 	trip := createTrip(t, ctx, user.ID, "Create route invalid owner E2E test")
 
-	invalidOwnerIDs := []string{"abc", "0", "-1"}
-
-	for _, ownerID := range invalidOwnerIDs {
+	for _, ownerID := range invalidIDValues() {
 		t.Run(ownerID, func(t *testing.T) {
 			response := doRequest(
 				t,
@@ -73,9 +71,7 @@ func TestRoutesTransportHTTP_CreateRoute_E2E_InvalidTripID(t *testing.T) {
 
 	user := createTestUser(t, ctx)
 
-	invalidTripIDs := []string{"abc", "0", "-1"}
-
-	for _, tripID := range invalidTripIDs {
+	for _, tripID := range invalidIDValues() {
 		t.Run(tripID, func(t *testing.T) {
 			response := doRequest(
 				t,

@@ -185,62 +185,6 @@ func TestRouteLeg_Validate(t *testing.T) {
 	}
 }
 
-func TestRouteLeg_TravelModes(t *testing.T) {
-	tests := []struct {
-		name        string
-		travelMode  TravelMode
-		shouldError bool
-	}{
-		{
-			name:        "walking is valid",
-			travelMode:  TravelModeWalking,
-			shouldError: false,
-		},
-		{
-			name:        "cycling is valid",
-			travelMode:  TravelModeCycling,
-			shouldError: false,
-		},
-		{
-			name:        "driving is valid",
-			travelMode:  TravelModeDriving,
-			shouldError: false,
-		},
-		{
-			name:        "transit is valid",
-			travelMode:  TravelModeTransit,
-			shouldError: false,
-		},
-		{
-			name:        "walking uppercase is invalid",
-			travelMode:  "Walking",
-			shouldError: true,
-		},
-		{
-			name:        "invalid mode is invalid",
-			travelMode:  "flying",
-			shouldError: true,
-		},
-		{
-			name:        "empty is invalid",
-			travelMode:  "",
-			shouldError: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := validateRouteTravelMode(tt.travelMode)
-
-			if tt.shouldError {
-				require.ErrorIs(t, err, core_errors.ErrUnsupportedRouteTravelMode)
-			} else {
-				require.NoError(t, err)
-			}
-		})
-	}
-}
-
 func TestRouteLeg_DistanceAndDuration(t *testing.T) {
 	tests := []struct {
 		name     string

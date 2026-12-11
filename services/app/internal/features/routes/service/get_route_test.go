@@ -22,26 +22,10 @@ func TestRoutesService_GetRoute_InvalidIDs(t *testing.T) {
 		tripID  int64
 		routeID int64
 	}{
-		{
-			name:    "zero tripID",
-			tripID:  0,
-			routeID: 1,
-		},
-		{
-			name:    "negative tripID",
-			tripID:  -1,
-			routeID: 1,
-		},
-		{
-			name:    "zero routeID",
-			tripID:  1,
-			routeID: 0,
-		},
-		{
-			name:    "negative routeID",
-			tripID:  1,
-			routeID: -1,
-		},
+		{name: "zero tripID", tripID: 0, routeID: 1},
+		{name: "negative tripID", tripID: -1, routeID: 1},
+		{name: "zero routeID", tripID: 1, routeID: 0},
+		{name: "negative routeID", tripID: 1, routeID: -1},
 	}
 
 	for _, tt := range tests {

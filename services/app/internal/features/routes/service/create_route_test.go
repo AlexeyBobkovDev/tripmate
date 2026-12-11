@@ -55,26 +55,10 @@ func TestRoutesService_CreateRoute_InvalidIDs(t *testing.T) {
 		ownerID int64
 		tripID  int64
 	}{
-		{
-			name:    "zero ownerID",
-			ownerID: 0,
-			tripID:  1,
-		},
-		{
-			name:    "negative ownerID",
-			ownerID: -1,
-			tripID:  1,
-		},
-		{
-			name:    "zero tripID",
-			ownerID: 1,
-			tripID:  0,
-		},
-		{
-			name:    "negative tripID",
-			ownerID: 1,
-			tripID:  -1,
-		},
+		{name: "zero ownerID", ownerID: 0, tripID: 1},
+		{name: "negative ownerID", ownerID: -1, tripID: 1},
+		{name: "zero tripID", ownerID: 1, tripID: 0},
+		{name: "negative tripID", ownerID: 1, tripID: -1},
 	}
 
 	for _, tt := range tests {

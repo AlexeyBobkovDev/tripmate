@@ -96,14 +96,7 @@ func TestUsersRepository_CreateUser_Integration_DuplicateUniqueField_ConflictErr
 			checkIfDatabaseIsDirty(t)
 
 			existingUserCreate := uniqueUserCreate(t)
-			existingUser, err := usersRepository.CreateUser(ctx, &existingUserCreate)
-			require.NoError(t, err)
-			require.NotNil(t, existingUser)
-
-			registerCleanup(t, func(ctx context.Context) error {
-				_, err := usersRepository.pool.Exec(ctx, `DELETE FROM app.users WHERE id=$1;`, existingUser.ID)
-				return err
-			})
+			createUserForIntegrationTest(t, ctx, usersRepository, existingUserCreate)
 
 			duplicateUserCreate := test.duplicate(uniqueUserCreate(t), existingUserCreate)
 

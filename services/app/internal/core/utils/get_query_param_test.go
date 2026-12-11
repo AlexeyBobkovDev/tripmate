@@ -1,7 +1,6 @@
 package core_utils_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 
@@ -11,54 +10,10 @@ import (
 )
 
 func TestGetQueryParam(t *testing.T) {
-	params := []struct {
-		name     string
-		expected string
-	}{
-		{
-			name:     "name",
-			expected: "Alexey",
-		},
-		{
-			name:     "age",
-			expected: "15",
-		},
-		{
-			name:     "city",
-			expected: "Dunkirk",
-		},
-		{
-			name:     "empty",
-			expected: "",
-		},
-		{
-			name:     "missing",
-			expected: "",
-		},
-		{
-			name:     "special-chars",
-			expected: "user-123",
-		},
-		{
-			name:     "unicode",
-			expected: "测试",
-		},
-		{
-			name:     "numbers",
-			expected: "12345",
-		},
-		{
-			name:     "mixed-chars",
-			expected: "user_name123",
-		},
-		{
-			name:     "url-encoded",
-			expected: "hello%20world",
-		},
-	}
+	params := append(commonParamCases(), paramCase{name: "url-encoded", expected: "hello%20world"})
 
 	for _, param := range params {
-		r := newRequestWithQueryParam(param.name, param.expected)
+		r := newRequestWithQueryParam(t, param.name, param.expected)
 		value := core_utils.GetQueryParam(r, param.name)
 		if value != param.expected {
 			t.Errorf("expected(%s) != value(%s)", param.expected, value)
@@ -67,15 +22,8 @@ func TestGetQueryParam(t *testing.T) {
 }
 
 func TestGetQueryParam_WithMultipleParams(t *testing.T) {
-	r, err := http.NewRequestWithContext(
-		context.Background(),
-		http.MethodGet,
-		"http://example.com?name=Alexey&age=15&city=Dunkirk",
-		nil,
-	)
-	if err != nil {
-		t.Fatal("failed to create new request")
-	}
+	r := newTestRequest(t)
+	r.URL.RawQuery = "name=Alexey&age=15&city=Dunkirk"
 
 	// Test getting each parameter
 	assert.Equal(t, "Alexey", core_utils.GetQueryParam(r, "name"))
@@ -85,15 +33,8 @@ func TestGetQueryParam_WithMultipleParams(t *testing.T) {
 }
 
 func TestGetQueryParam_WithEncodedValues(t *testing.T) {
-	r, err := http.NewRequestWithContext(
-		context.Background(),
-		http.MethodGet,
-		"http://example.com?search=hello%20world&query=test%26example",
-		nil,
-	)
-	if err != nil {
-		t.Fatal("failed to create new request")
-	}
+	r := newTestRequest(t)
+	r.URL.RawQuery = "search=hello%20world&query=test%26example"
 
 	assert.Equal(t, "hello world", core_utils.GetQueryParam(r, "search"))
 	assert.Equal(t, "test&example", core_utils.GetQueryParam(r, "query"))
@@ -108,15 +49,8 @@ func TestGetQueryParam_WithEmptyRequest(t *testing.T) {
 }
 
 func TestGetQueryParam_WithComplexQuery(t *testing.T) {
-	r, err := http.NewRequestWithContext(
-		context.Background(),
-		http.MethodGet,
-		"http://example.com?filter=active&sort=asc&page=1&limit=20&search=test+query",
-		nil,
-	)
-	if err != nil {
-		t.Fatal("failed to create new request")
-	}
+	r := newTestRequest(t)
+	r.URL.RawQuery = "filter=active&sort=asc&page=1&limit=20&search=test+query"
 
 	assert.Equal(t, "active", core_utils.GetQueryParam(r, "filter"))
 	assert.Equal(t, "asc", core_utils.GetQueryParam(r, "sort"))
@@ -126,16 +60,9 @@ func TestGetQueryParam_WithComplexQuery(t *testing.T) {
 	assert.Empty(t, core_utils.GetQueryParam(r, "nonexistent"))
 }
 
-func newRequestWithQueryParam(name, value string) *http.Request {
-	r, err := http.NewRequestWithContext(
-		context.Background(),
-		http.MethodGet,
-		"http://example.com",
-		nil,
-	)
-	if err != nil {
-		panic("failed to create new request")
-	}
+func newRequestWithQueryParam(tb testing.TB, name, value string) *http.Request {
+	tb.Helper()
+	r := newTestRequest(tb)
 
 	query := r.URL.Query()
 	query.Set(name, value)
@@ -145,15 +72,8 @@ func newRequestWithQueryParam(name, value string) *http.Request {
 }
 
 func BenchmarkGetQueryParam_OneParam(b *testing.B) {
-	r, err := http.NewRequestWithContext(
-		context.Background(),
-		http.MethodGet,
-		"http://example.com?name=Alexey",
-		nil,
-	)
-	if err != nil {
-		panic("failed to create new request")
-	}
+	r := newTestRequest(b)
+	r.URL.RawQuery = "name=Alexey"
 
 	b.ResetTimer()
 
@@ -163,15 +83,8 @@ func BenchmarkGetQueryParam_OneParam(b *testing.B) {
 }
 
 func BenchmarkGetQueryParam_ManyParams(b *testing.B) {
-	r, err := http.NewRequestWithContext(
-		context.Background(),
-		http.MethodGet,
-		"http://example.com?name=Alexey&age=15&city=Dunkirk&empty=&query=param",
-		nil,
-	)
-	if err != nil {
-		panic("failed to create new request")
-	}
+	r := newTestRequest(b)
+	r.URL.RawQuery = "name=Alexey&age=15&city=Dunkirk&empty=&query=param"
 
 	b.ResetTimer()
 

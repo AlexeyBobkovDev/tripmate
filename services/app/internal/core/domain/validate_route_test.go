@@ -9,32 +9,6 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
-func TestValidateRouteTravelMode(t *testing.T) {
-	tests := []struct {
-		want       error
-		name       string
-		travelMode TravelMode
-	}{
-		{name: "walking", travelMode: TravelModeWalking},
-		{name: "cycling", travelMode: TravelModeCycling},
-		{name: "driving", travelMode: TravelModeDriving},
-		{name: "transit", travelMode: TravelModeTransit},
-		{name: "empty travel mode", travelMode: TravelMode(""), want: core_errors.ErrUnsupportedRouteTravelMode},
-		{name: "unsupported travel mode", travelMode: "car", want: core_errors.ErrUnsupportedRouteTravelMode},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := validateRouteTravelMode(tt.travelMode)
-			if tt.want != nil {
-				require.ErrorIs(t, err, tt.want)
-			} else {
-				require.NoError(t, err)
-			}
-		})
-	}
-}
-
 func TestValidateRouteDistance(t *testing.T) {
 	tests := []struct {
 		want     error

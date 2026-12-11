@@ -16,19 +16,7 @@ import (
 )
 
 func TestUsersService_PatchUser_InvalidID(t *testing.T) {
-	tests := []struct {
-		name string
-		id   int64
-	}{
-		{
-			name: "negative ID",
-			id:   -1,
-		},
-		{
-			name: "zero ID",
-			id:   0,
-		},
-	}
+	tests := invalidUserIDCases()
 	userPatch := testutils.UserPatchTest()
 
 	for _, tt := range tests {

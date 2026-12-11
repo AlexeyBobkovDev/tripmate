@@ -2,12 +2,31 @@ package users_transport_http
 
 import (
 	"fmt"
+	"net/http"
 	"strings"
+	"testing"
 
 	core_consts "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/consts"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
+	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
+
+// invalidUserIDCases covers every way a path user ID can fail parsing; the
+// handlers share the same parsing helper.
+func invalidUserIDCases() []struct {
+	name string
+	id   string
+} {
+	return []struct {
+		name string
+		id   string
+	}{
+		{name: "invalid format", id: "invalid"},
+		{name: "negative", id: "-1"},
+		{name: "zero", id: "0"},
+	}
+}
 
 func testUserResponse() domain.User {
 	return domain.User{
@@ -80,4 +99,12 @@ func testRequestInvalidJSON() *strings.Reader {
 			"phone_number": "+79998887766"
 			"password": "some-password"
 		}`)
+}
+
+// withTestLogger attaches the test logger to the request context.
+func withTestLogger(t *testing.T, req *http.Request) *http.Request {
+	t.Helper()
+
+	logger := testutils.SetupLogger(t, testutils.TestLevel, t.TempDir())
+	return req.WithContext(core_logger.ToContext(req.Context(), logger))
 }

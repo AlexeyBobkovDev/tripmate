@@ -12,20 +12,24 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/users/service/mocks"
 )
 
-func TestUsersService_DeleteUser_InvalidID(t *testing.T) {
-	tests := []struct {
+// invalidUserIDCases covers the ID validation shared by the user service
+// methods: every method rejects non-positive IDs before touching the
+// repository.
+func invalidUserIDCases() []struct {
+	name string
+	id   int64
+} {
+	return []struct {
 		name string
 		id   int64
 	}{
-		{
-			name: "negative ID",
-			id:   -1,
-		},
-		{
-			name: "zero ID",
-			id:   0,
-		},
+		{name: "negative ID", id: -1},
+		{name: "zero ID", id: 0},
 	}
+}
+
+func TestUsersService_DeleteUser_InvalidID(t *testing.T) {
+	tests := invalidUserIDCases()
 
 	for _, tt := range tests {
 		t.Run(

@@ -8,9 +8,65 @@ import (
 	"go.uber.org/mock/gomock"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
 const tripScanDestinationsAmount = 18
+
+// invalidDailyScheduleTimeCases covers daily schedule times rejected before
+// any query runs; create and patch validate them the same way.
+func invalidDailyScheduleTimeCases() []struct {
+	expectedError error
+	name          string
+	startTime     string
+	endTime       string
+} {
+	return []struct {
+		expectedError error
+		name          string
+		startTime     string
+		endTime       string
+	}{
+		{
+			name:          "invalid start time",
+			startTime:     "not-a-time",
+			endTime:       "18:00",
+			expectedError: core_errors.ErrInvalidTripStartTime,
+		},
+		{
+			name:          "invalid end time",
+			startTime:     "09:00",
+			endTime:       "not-a-time",
+			expectedError: core_errors.ErrInvalidTripEndTime,
+		},
+	}
+}
+
+// fillMealRequirementScan returns a gomock DoAndReturn callback that fills the
+// 6 columns selected by the meal requirement queries.
+func fillMealRequirementScan(t *testing.T) func(dest ...any) error {
+	t.Helper()
+
+	mealStartTime, err := time.Parse("15:04", "08:00")
+	if err != nil {
+		t.Fatalf("parse meal start time: %v", err)
+	}
+	mealEndTime, err := time.Parse("15:04", "09:00")
+	if err != nil {
+		t.Fatalf("parse meal end time: %v", err)
+	}
+
+	return func(dest ...any) error {
+		*dest[0].(*domain.MealType) = domain.MealBreakfast
+		*dest[1].(*time.Time) = mealStartTime
+		*dest[2].(*time.Time) = mealEndTime
+		*dest[3].(*int) = 30
+		*dest[4].(*int64) = int64(1000)
+		*dest[5].(*string) = "RUB"
+
+		return nil
+	}
+}
 
 // anyArgs returns `amount` gomock.Any() matchers. It is needed for variadic
 // methods such as Rows.Scan, where gomock matches each variadic element.

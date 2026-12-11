@@ -74,31 +74,6 @@ func TestRouteStatus_Validate(t *testing.T) {
 	}
 }
 
-func TestRouteStatus_Constants(t *testing.T) {
-	tests := []struct {
-		name     string
-		status   RouteStatus
-		expected string
-	}{
-		{
-			name:     "RouteStatusGenerated constant",
-			status:   RouteStatusGenerated,
-			expected: "generated",
-		},
-		{
-			name:     "RouteStatusEdited constant",
-			status:   RouteStatusEdited,
-			expected: "edited",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.expected, string(tt.status))
-		})
-	}
-}
-
 func TestRouteStatus_StringRepresentation(t *testing.T) {
 	tests := []struct {
 		name     string

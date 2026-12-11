@@ -278,15 +278,6 @@ func TestGenerateRouteService_GenerateRoute(t *testing.T) {
 			wantErr:  status.Error(codes.InvalidArgument, "invalid trip data"),
 			wantCode: codes.InvalidArgument,
 		},
-		{
-			name: "unsupported category in trip (not validated at trip level)",
-			trip: func() *domain.Trip {
-				trip := newValidTrip()
-				return trip
-			}(),
-			wantErr:  nil,
-			wantCode: codes.OK,
-		},
 	}
 
 	for _, tt := range tests {

@@ -66,16 +66,7 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 		Return(mockRow)
 	mockRow.EXPECT().
 		Scan(anyArgs(7)...).
-		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int64) = expectedRoute.ID
-			*destinations[1].(*int64) = expectedRoute.TripID
-			*destinations[2].(*int64) = expectedRoute.TripVersion
-			*destinations[3].(*int64) = expectedRoute.Version
-			*destinations[4].(*domain.RouteStatus) = expectedRoute.Status
-			*destinations[5].(*time.Time) = expectedRoute.CreatedAt
-			*destinations[6].(*time.Time) = expectedRoute.UpdatedAt
-			return nil
-		})
+		DoAndReturn(fillRouteScan(expectedRoute))
 
 	mockPool.EXPECT().
 		Query(gomock.Any(), getRouteDayQuery, expectedRoute.ID).
