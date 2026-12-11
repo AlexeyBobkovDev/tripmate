@@ -24,6 +24,9 @@ type CreateUserRequest struct {
 }
 
 func (request *CreateUserRequest) Validate() error {
+	if request == nil {
+		return core_errors.ErrNilCreateUserRequest
+	}
 	if _, err := time.Parse(core_consts.Layout, request.BirthDate); err != nil {
 		return core_errors.ErrInvalidBirthDateFormat
 	}

@@ -38,6 +38,9 @@ type PatchTripRequest struct {
 }
 
 func (request *PatchTripRequest) Validate() error {
+	if request == nil {
+		return core_errors.ErrNilPatchTripRequest
+	}
 	if request.StartDate.Set {
 		if request.StartDate.Value == nil {
 			return core_errors.ErrInvalidTripStartDate

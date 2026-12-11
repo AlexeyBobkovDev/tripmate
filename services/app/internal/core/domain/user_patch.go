@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"time"
+
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
+)
 
 type UserPatch struct {
 	Name        Nullable[string]
@@ -15,6 +19,9 @@ type UserPatch struct {
 }
 
 func (u *UserPatch) Validate() error {
+	if u == nil {
+		return core_errors.ErrNilUserPatch
+	}
 	if err := validateVersion(u.Version); err != nil {
 		return err
 	}

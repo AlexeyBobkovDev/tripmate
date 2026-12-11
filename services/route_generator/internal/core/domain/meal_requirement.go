@@ -22,6 +22,9 @@ type MealRequirement struct {
 }
 
 func (ml *MealRequirement) Validate() error {
+	if ml == nil {
+		return core_errors.ErrNilMealRequirement
+	}
 	if err := validateMealType(ml.Type); err != nil {
 		return err
 	}
@@ -61,7 +64,7 @@ type TimeWindow struct {
 	End   LocalTime `json:"end"      example:"18:00"`
 }
 
-func (tw *TimeWindow) Validate() error {
+func (tw TimeWindow) Validate() error {
 	if err := tw.Start.Validate(); err != nil {
 		return err
 	}
@@ -78,7 +81,7 @@ func (tw *TimeWindow) Validate() error {
 		return err
 	}
 
-	if startMinutes > endMinutes {
+	if startMinutes >= endMinutes {
 		return core_errors.ErrInvalidTripEndTime
 	}
 	return nil

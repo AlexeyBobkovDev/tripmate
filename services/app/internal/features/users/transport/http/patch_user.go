@@ -29,6 +29,9 @@ type PatchUserRequest struct {
 }
 
 func (request *PatchUserRequest) Validate() error {
+	if request == nil {
+		return core_errors.ErrNilPatchUserRequest
+	}
 	if request.BirthDate.Value == nil {
 		return nil
 	}

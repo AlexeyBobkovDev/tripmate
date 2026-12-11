@@ -9,7 +9,7 @@ type DailySchedule struct {
 	EndTime   LocalTime `json:"end_time"   example:"18:00"`
 }
 
-func (ds *DailySchedule) Validate() error {
+func (ds DailySchedule) Validate() error {
 	if err := ds.StartTime.Validate(); err != nil {
 		return err
 	}
@@ -27,7 +27,7 @@ func (ds *DailySchedule) Validate() error {
 		return err
 	}
 
-	if startMinutes > endMinutes {
+	if startMinutes >= endMinutes {
 		return core_errors.ErrInvalidTripEndTime
 	}
 

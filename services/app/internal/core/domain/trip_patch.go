@@ -26,6 +26,9 @@ type TripPatch struct {
 }
 
 func (t *TripPatch) Validate() error {
+	if t == nil {
+		return core_errors.ErrNilTripPatch
+	}
 	if err := validateID(t.OwnerID); err != nil {
 		return err
 	}

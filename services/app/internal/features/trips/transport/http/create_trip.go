@@ -36,6 +36,9 @@ type CreateTripRequest struct {
 }
 
 func (request *CreateTripRequest) Validate() error {
+	if request == nil {
+		return core_errors.ErrNilCreateTripRequest
+	}
 	if _, err := time.Parse(core_consts.Layout, request.StartDate); err != nil {
 		return core_errors.ErrInvalidTripStartDate
 	}

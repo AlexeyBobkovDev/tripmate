@@ -26,6 +26,9 @@ type TripCreate struct {
 }
 
 func (t *TripCreate) Validate() error {
+	if t == nil {
+		return core_errors.ErrNilTripCreate
+	}
 	if err := validateTripName(t.Name); err != nil {
 		return err
 	}

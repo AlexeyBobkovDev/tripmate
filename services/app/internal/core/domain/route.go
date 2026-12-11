@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"time"
+
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
+)
 
 type Route struct {
 	Status RouteStatus
@@ -18,6 +22,9 @@ type Route struct {
 }
 
 func (r *Route) Validate() error {
+	if r == nil {
+		return core_errors.ErrNilRoute
+	}
 	if err := validateID(r.ID); err != nil {
 		return err
 	}

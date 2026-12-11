@@ -23,6 +23,9 @@ type User struct {
 }
 
 func (u *User) Validate() error {
+	if u == nil {
+		return core_errors.ErrNilUser
+	}
 	if err := validateID(u.ID); err != nil {
 		return err
 	}

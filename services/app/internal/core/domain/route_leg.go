@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"time"
+
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
+)
 
 type RouteLeg struct {
 	TravelMode TravelMode `json:"travel_mode"                              example:"walking"`
@@ -15,6 +19,9 @@ type RouteLeg struct {
 }
 
 func (l *RouteLeg) Validate() error {
+	if l == nil {
+		return core_errors.ErrNilRouteLeg
+	}
 	if err := validateID(l.ID); err != nil {
 		return err
 	}

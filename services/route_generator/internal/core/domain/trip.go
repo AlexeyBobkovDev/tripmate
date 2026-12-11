@@ -2,6 +2,8 @@ package domain
 
 import (
 	"time"
+
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
 type Trip struct {
@@ -23,6 +25,9 @@ type Trip struct {
 }
 
 func (t *Trip) Validate() error {
+	if t == nil {
+		return core_errors.ErrNilTrip
+	}
 	if err := validateTripName(t.Name); err != nil {
 		return err
 	}

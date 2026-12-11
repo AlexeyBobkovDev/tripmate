@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"time"
+
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
+)
 
 type RouteLeg struct {
 	TravelMode TravelMode
@@ -15,6 +19,9 @@ type RouteLeg struct {
 }
 
 func (l *RouteLeg) Validate() error {
+	if l == nil {
+		return core_errors.ErrNilRouteLeg
+	}
 	if err := validateID(l.ID); err != nil {
 		return err
 	}

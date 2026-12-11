@@ -17,6 +17,9 @@ type RouteDay struct {
 }
 
 func (d *RouteDay) Validate() error {
+	if d == nil {
+		return core_errors.ErrNilRouteDay
+	}
 	if err := validateID(d.ID); err != nil {
 		return err
 	}

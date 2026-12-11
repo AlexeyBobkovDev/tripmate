@@ -109,6 +109,23 @@ var (
 )
 
 var (
+	errNilRoute       = errors.New("route is nil")
+	ErrNilRoute       = NewError(errNilRoute, CategoryBadRequest)
+	errNilRouteCreate = errors.New("route create is nil")
+	ErrNilRouteCreate = NewError(errNilRouteCreate, CategoryBadRequest)
+	errNilRouteDay    = errors.New("route day is nil")
+	ErrNilRouteDay    = NewError(errNilRouteDay, CategoryBadRequest)
+	errNilRouteLeg    = errors.New("route leg is nil")
+	ErrNilRouteLeg    = NewError(errNilRouteLeg, CategoryBadRequest)
+	errNilRouteStop   = errors.New("route stop is nil")
+	ErrNilRouteStop   = NewError(errNilRouteStop, CategoryBadRequest)
+	errNilTrip        = errors.New("trip is nil")
+	ErrNilTrip        = NewError(errNilTrip, CategoryBadRequest)
+)
+
+var (
+	errNilMealRequirement            = errors.New("meal requirement is nil")
+	ErrNilMealRequirement            = NewError(errNilMealRequirement, CategoryBadRequest)
 	errUnsupportedMealType           = errors.New("unsupported meal type: must be breakfast, lunch, or dinner")
 	ErrUnsupportedMealType           = NewError(errUnsupportedMealType, CategoryBadRequest)
 	errInvalidMealTimeDuration       = errors.New("invalid meal duration: must be greater than 0")

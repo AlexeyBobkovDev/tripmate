@@ -35,6 +35,9 @@ type Trip struct {
 }
 
 func (t *Trip) Validate() error {
+	if t == nil {
+		return core_errors.ErrNilTrip
+	}
 	if err := validateID(t.ID); err != nil {
 		return err
 	}

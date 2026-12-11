@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"time"
+
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
+)
 
 type UserCreate struct {
 	Name         string
@@ -14,6 +18,9 @@ type UserCreate struct {
 }
 
 func (u *UserCreate) Validate() error {
+	if u == nil {
+		return core_errors.ErrNilUserCreate
+	}
 	if err := validateUserName(u.Name); err != nil {
 		return err
 	}

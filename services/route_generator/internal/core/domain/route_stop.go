@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"time"
+
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
+)
 
 type RouteStop struct {
 	Name        string
@@ -26,6 +30,9 @@ type RouteStop struct {
 }
 
 func (s *RouteStop) Validate() error {
+	if s == nil {
+		return core_errors.ErrNilRouteStop
+	}
 	if err := validateID(s.PlaceID); err != nil {
 		return err
 	}
