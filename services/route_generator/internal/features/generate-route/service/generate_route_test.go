@@ -337,7 +337,7 @@ func TestGenerateRouteService_ValidTrip_ReturnsGeneratedRoute(t *testing.T) {
 	require.Len(t, route.Days[0].Legs, 1)
 
 	day := route.Days[0]
-	assert.Equal(t, 1, day.ID)
+	assert.Equal(t, int64(1), day.ID)
 	assert.Equal(t, 1, day.DayNumber)
 	assert.NotZero(t, day.Date)
 }
@@ -561,8 +561,8 @@ func TestGenerateRouteService_SingleCandidate_HasNoDanglingLegs_Bug9(t *testing.
 		stopPositions[stop.Position] = struct{}{}
 	}
 	for _, leg := range route.Days[0].Legs {
-		require.Contains(t, stopPositions, leg.FromStopID, "leg references a stop that does not exist")
-		require.Contains(t, stopPositions, leg.ToStopID, "leg references a stop that does not exist")
+		require.Contains(t, stopPositions, int(leg.FromStopID), "leg references a stop that does not exist")
+		require.Contains(t, stopPositions, int(leg.ToStopID), "leg references a stop that does not exist")
 	}
 }
 
@@ -1097,8 +1097,8 @@ func TestGenerateRouteService_DuplicatePlaceIDs(t *testing.T) {
 	assert.Equal(t, 2, route.Days[0].Stops[1].Position)
 
 	// But PlaceID is duplicated - this could cause issues elsewhere
-	assert.Equal(t, 1, route.Days[0].Stops[0].PlaceID)
-	assert.Equal(t, 1, route.Days[0].Stops[1].PlaceID)
+	assert.Equal(t, int64(1), route.Days[0].Stops[0].PlaceID)
+	assert.Equal(t, int64(1), route.Days[0].Stops[1].PlaceID)
 }
 
 // BUG: place status "closed" places are included in route.

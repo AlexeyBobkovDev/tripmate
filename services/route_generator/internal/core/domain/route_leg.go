@@ -9,10 +9,10 @@ import (
 type RouteLeg struct {
 	TravelMode TravelMode
 
-	ID int
+	ID int64
 
-	FromStopID int
-	ToStopID   int
+	FromStopID int64
+	ToStopID   int64
 
 	Distance int
 	Duration time.Duration

@@ -32,7 +32,7 @@ func convertDaysFromDomainToDTO(days []domain.RouteDay) []*route_generator_api_v
 
 func convertDayFromDomainToDTO(day domain.RouteDay) *route_generator_api_v1.RouteDay {
 	return &route_generator_api_v1.RouteDay{
-		Id:        int64(day.ID),
+		Id:        day.ID,
 		Date:      timestamppb.New(day.Date),
 		DayNumber: int64(day.DayNumber),
 		Stops:     convertStopsFromDomainToDTO(day.Stops),
@@ -169,9 +169,9 @@ func convertLegFromDomainToDTO(leg domain.RouteLeg) *route_generator_api_v1.Rout
 	travelMode, _ := travelModeMap[leg.TravelMode]
 
 	return &route_generator_api_v1.RouteLeg{
-		Id:         int64(leg.ID),
-		FromStopId: int64(leg.FromStopID),
-		ToStopId:   int64(leg.ToStopID),
+		Id:         leg.ID,
+		FromStopId: leg.FromStopID,
+		ToStopId:   leg.ToStopID,
 		TravelMode: travelMode,
 		Distance:   int64(leg.Distance),
 		Duration:   durationpb.New(leg.Duration),

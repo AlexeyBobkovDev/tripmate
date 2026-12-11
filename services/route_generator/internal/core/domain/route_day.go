@@ -12,7 +12,7 @@ type RouteDay struct {
 	Stops []RouteStop
 	Legs  []RouteLeg
 
-	ID        int
+	ID        int64
 	DayNumber int
 }
 

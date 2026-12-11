@@ -63,13 +63,13 @@ func TestGenerateItinerary(t *testing.T) {
 	require.Len(t, route.Days, 1)
 
 	day := route.Days[0]
-	assert.Equal(t, 1, day.ID)
+	assert.Equal(t, int64(1), day.ID)
 	assert.Equal(t, 1, day.DayNumber)
 	assert.Equal(t, time.Date(2030, time.May, 10, 0, 0, 0, 0, time.UTC), day.Date)
 	require.Len(t, day.Stops, 2)
 
 	first := day.Stops[0]
-	assert.Equal(t, 1, first.PlaceID)
+	assert.Equal(t, int64(1), first.PlaceID)
 	assert.Equal(t, 1, first.Position)
 	assert.Equal(t, "Kremlin", first.Name)
 	assert.Equal(t, "Old fortress", first.Description)
@@ -88,7 +88,7 @@ func TestGenerateItinerary(t *testing.T) {
 	assert.False(t, first.DepartureTime.IsZero())
 
 	second := day.Stops[1]
-	assert.Equal(t, 2, second.PlaceID)
+	assert.Equal(t, int64(2), second.PlaceID)
 	assert.Equal(t, 2, second.Position)
 	assert.Equal(t, "Museum", second.Name)
 	assert.Equal(t, 60, second.VisitDurationMinutes)
@@ -99,9 +99,9 @@ func TestGenerateItinerary(t *testing.T) {
 	// This test documents the current (buggy) behavior.
 	require.Len(t, day.Legs, 1)
 	leg := day.Legs[0]
-	assert.Equal(t, 1, leg.ID)
-	assert.Equal(t, 1, leg.FromStopID)
-	assert.Equal(t, 2, leg.ToStopID)
+	assert.Equal(t, int64(1), leg.ID)
+	assert.Equal(t, int64(1), leg.FromStopID)
+	assert.Equal(t, int64(2), leg.ToStopID)
 	assert.Equal(t, domain.TravelModeWalking, leg.TravelMode)
 	assert.Equal(t, 1000, leg.Distance)
 	// BUG: Duration is 7200 seconds (2h), not 60 seconds
@@ -195,8 +195,8 @@ func TestGenerateItinerary_LegsReferenceExistingStops(t *testing.T) {
 				stopPositions[stop.Position] = struct{}{}
 			}
 			for _, leg := range route.Days[0].Legs {
-				require.Contains(t, stopPositions, leg.FromStopID, "leg references a stop that does not exist")
-				require.Contains(t, stopPositions, leg.ToStopID, "leg references a stop that does not exist")
+				require.Contains(t, stopPositions, int(leg.FromStopID), "leg references a stop that does not exist")
+				require.Contains(t, stopPositions, int(leg.ToStopID), "leg references a stop that does not exist")
 			}
 		})
 	}
@@ -595,7 +595,7 @@ func TestGenerateItinerary_LegsAreHardcoded(t *testing.T) {
 
 	leg := route.Days[0].Legs[0]
 	// Document the hardcoded values (this is a bug/limitation)
-	assert.Equal(t, 1, leg.ID)                                // Should be unique per leg
+	assert.Equal(t, int64(1), leg.ID)                         // Should be unique per leg
 	assert.Equal(t, 1000, leg.Distance)                       // Should be computed from coordinates
 	assert.Equal(t, 7200*time.Second, leg.Duration)           // BUG: Hardcoded to 2h, not 60s
 	assert.Equal(t, domain.TravelModeWalking, leg.TravelMode) // Should be configurable
@@ -756,8 +756,8 @@ func TestGenerateItinerary_LegsConnectConsecutiveStops(t *testing.T) {
 			require.Len(t, legs, max(len(route.Days[0].Stops)-1, 0), "every consecutive pair of stops needs exactly one leg")
 
 			for ind, leg := range legs {
-				assert.Equal(t, route.Days[0].Stops[ind].Position, leg.FromStopID)
-				assert.Equal(t, route.Days[0].Stops[ind+1].Position, leg.ToStopID)
+				assert.Equal(t, int64(route.Days[0].Stops[ind].Position), leg.FromStopID)
+				assert.Equal(t, int64(route.Days[0].Stops[ind+1].Position), leg.ToStopID)
 			}
 		})
 	}

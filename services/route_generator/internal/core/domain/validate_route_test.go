@@ -382,7 +382,7 @@ func TestValidateStopsAndLegs(t *testing.T) {
 		}
 	}
 
-	newLeg := func(id, fromStopID, toStopID int) RouteLeg {
+	newLeg := func(id, fromStopID, toStopID int64) RouteLeg {
 		return RouteLeg{
 			ID:         id,
 			FromStopID: fromStopID,

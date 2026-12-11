@@ -135,13 +135,13 @@ func validateRouteDayDayNumber(dayNumber int) error {
 }
 
 func validateStopsAndLegs(stops []RouteStop, legs []RouteLeg) error {
-	existingStops := map[int]struct{}{}
+	existingStops := map[int64]struct{}{}
 
 	for _, stop := range stops {
-		if _, ok := existingStops[stop.Position]; ok {
+		if _, ok := existingStops[int64(stop.Position)]; ok {
 			return core_errors.ErrDuplicateRouteStopID
 		}
-		existingStops[stop.Position] = struct{}{}
+		existingStops[int64(stop.Position)] = struct{}{}
 	}
 
 	for _, leg := range legs {

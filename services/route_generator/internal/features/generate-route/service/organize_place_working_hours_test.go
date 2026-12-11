@@ -535,7 +535,7 @@ func TestOrganizePlacesWorkingHours(t *testing.T) {
 		require.Len(t, organized, 2)
 
 		first := organized[0]
-		assert.Equal(t, 10, first.ID)
+		assert.Equal(t, int64(10), first.ID)
 		assert.Equal(t, "Nizhny Novgorod", first.CityName)
 		assert.Equal(t, "Kremlin", first.Name)
 		assert.Equal(t, "Old fortress", first.Description)
@@ -554,7 +554,7 @@ func TestOrganizePlacesWorkingHours(t *testing.T) {
 		assert.Equal(t, "active", first.Status)
 		assert.Len(t, first.WorkingHours, 2)
 
-		assert.Equal(t, 20, organized[1].ID)
+		assert.Equal(t, int64(20), organized[1].ID)
 	})
 
 	t.Run("unrestricted place without a schedule is allowed", func(t *testing.T) {
