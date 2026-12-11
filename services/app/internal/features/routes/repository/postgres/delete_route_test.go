@@ -49,13 +49,6 @@ func TestRoutesRepository_DeleteRoute_Success(t *testing.T) {
 		).
 		Return(nil)
 
-	mockTx.
-		EXPECT().
-		Rollback(
-			gomock.Any(),
-		).
-		Return(nil)
-
 	mockPool.
 		EXPECT().
 		Begin(

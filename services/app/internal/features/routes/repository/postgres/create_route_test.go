@@ -1007,7 +1007,7 @@ func TestRoutesRepository_CreateRoute_UnknownLegStopPosition_Bug3(t *testing.T) 
 		DoAndReturn(func(destinations ...any) error {
 			*destinations[0].(*int64) = 1
 			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int64) = 1
+			*destinations[2].(*int) = 1
 			return nil
 		})
 
@@ -1120,7 +1120,7 @@ func TestRoutesRepository_CreateRoute_UnknownFromStopPosition_Bug3b(t *testing.T
 		DoAndReturn(func(destinations ...any) error {
 			*destinations[0].(*int64) = 1
 			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int64) = 1
+			*destinations[2].(*int) = 1
 			return nil
 		})
 
@@ -1211,7 +1211,7 @@ func TestRoutesRepository_CreateRoute_MapsLegPositionsToDatabaseStopIDs(t *testi
 		DoAndReturn(func(destinations ...any) error {
 			*destinations[0].(*int64) = 1
 			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int64) = 1
+			*destinations[2].(*int) = 1
 			return nil
 		})
 
@@ -1266,8 +1266,8 @@ func TestRoutesRepository_CreateRoute_MapsLegPositionsToDatabaseStopIDs(t *testi
 			gomock.Any(), // duration
 		).
 		DoAndReturn(func(_ context.Context, _ string, args ...any) core_postgres_pool.Row {
-			assert.Equal(t, 10, args[1], "position 1 must map to database stop ID 10")
-			assert.Equal(t, 20, args[2], "position 2 must map to database stop ID 20")
+			assert.Equal(t, int64(10), args[1], "position 1 must map to database stop ID 10")
+			assert.Equal(t, int64(20), args[2], "position 2 must map to database stop ID 20")
 			return mockLegRow
 		})
 	mockLegRow.EXPECT().
@@ -1277,7 +1277,7 @@ func TestRoutesRepository_CreateRoute_MapsLegPositionsToDatabaseStopIDs(t *testi
 			*destinations[1].(*int64) = 10
 			*destinations[2].(*int64) = 20
 			*destinations[3].(*domain.TravelMode) = domain.TravelModeWalking
-			*destinations[4].(*int64) = 1000
+			*destinations[4].(*int) = 1000
 			*destinations[5].(*int64) = 60
 			return nil
 		})
@@ -1310,6 +1310,6 @@ func TestRoutesRepository_CreateRoute_MapsLegPositionsToDatabaseStopIDs(t *testi
 	require.NoError(t, err)
 	require.NotNil(t, createdRoute)
 	require.Len(t, createdRoute.Days[0].Legs, 1)
-	assert.Equal(t, 10, createdRoute.Days[0].Legs[0].FromStopID)
-	assert.Equal(t, 20, createdRoute.Days[0].Legs[0].ToStopID)
+	assert.Equal(t, int64(10), createdRoute.Days[0].Legs[0].FromStopID)
+	assert.Equal(t, int64(20), createdRoute.Days[0].Legs[0].ToStopID)
 }

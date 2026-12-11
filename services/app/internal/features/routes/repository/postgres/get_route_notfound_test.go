@@ -47,7 +47,7 @@ func TestRoutesRepository_GetRoute_WrapsOtherScanErrors(t *testing.T) {
 	mockRow.EXPECT().
 		Scan(anyArgs(7)...).
 		Return(errors.New("connection reset"))
-	mockPool.EXPECT().QueryRow(gomock.Any(), getRouteQuery, 1, 1).Return(mockRow)
+	mockPool.EXPECT().QueryRow(gomock.Any(), getRouteQuery, int64(1), int64(1)).Return(mockRow)
 
 	_, err := routesRepository.GetRoute(context.Background(), int64(1), int64(1))
 
