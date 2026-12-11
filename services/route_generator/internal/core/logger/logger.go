@@ -67,7 +67,7 @@ func NewLogger(config Config) (*Logger, error) {
 	}
 
 	folder, err := filepath.Abs(config.Folder)
-	if err != nil{
+	if err != nil {
 		return nil, fmt.Errorf("resolve log folder: %w", err)
 	}
 	if err := os.MkdirAll(folder, 0o750); err != nil {
@@ -78,7 +78,7 @@ func NewLogger(config Config) (*Logger, error) {
 	logFilePath := fmt.Sprintf("%s.log", timeStamp)
 
 	root, err := os.OpenRoot(folder)
-	if err != nil{
+	if err != nil {
 		return nil, fmt.Errorf("open log folder %q: %w", folder, err)
 	}
 	file, err := root.OpenFile(
