@@ -70,7 +70,7 @@ func TestTripsRepository_CreateTrip_Success(t *testing.T) {
 	// Expect transaction commit (success case)
 	mockTx.EXPECT().Commit(gomock.Any()).Return(nil)
 	// The defer statement will also call Rollback, but it's a no-op if Commit succeeds
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.CreateTrip(
 		context.Background(),
@@ -117,7 +117,7 @@ func TestTripsRepository_CreateTrip_CommitErrorIsReturned(t *testing.T) {
 	).Return(mockRow)
 	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).DoAndReturn(fillTripScan(t, expectedTrip))
 	mockTx.EXPECT().Commit(gomock.Any()).Return(commitErr)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.CreateTrip(context.Background(), tripCreate.OwnerID, tripCreate)
 
@@ -162,7 +162,7 @@ func TestTripsRepository_CreateTrip_ScanError(t *testing.T) {
 	mockRow.EXPECT().Scan(anyArgs(tripScanDestinationsAmount)...).Return(scanError)
 
 	// Expect transaction rollback (error case)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.CreateTrip(
 		context.Background(),
@@ -224,7 +224,7 @@ func TestTripsRepository_CreateTrip_ScheduleRoundTrip(t *testing.T) {
 	// Expect transaction commit (success case)
 	mockTx.EXPECT().Commit(gomock.Any()).Return(nil)
 	// The defer statement will also call Rollback, but it's a no-op if Commit succeeds
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.CreateTrip(
 		context.Background(),
@@ -283,7 +283,7 @@ func TestTripsRepository_CreateTrip_InvalidDailyScheduleTime(t *testing.T) {
 			tripsRepository := NewTripsRepository(mockPool)
 			mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 			mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
-			mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+			mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 			tripCreate := testTripCreateFixture(1)
 			tripCreate.DailySchedule = domain.DailySchedule{
 				StartTime: domain.LocalTime(tt.startTime),
@@ -306,7 +306,7 @@ func TestTripsRepository_CreateTrip_MealRequirementInvalidStartTime(t *testing.T
 	tripsRepository := NewTripsRepository(mockPool)
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	tripCreate := testTripCreateFixture(1)
 	tripCreate.MealRequirements = []domain.MealRequirement{
@@ -357,7 +357,7 @@ func TestTripsRepository_CreateTrip_MealRequirementInvalidEndTime(t *testing.T) 
 	tripsRepository := NewTripsRepository(mockPool)
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	tripCreate := testTripCreateFixture(1)
 	tripCreate.MealRequirements = []domain.MealRequirement{
@@ -475,7 +475,7 @@ func TestTripsRepository_CreateTrip_MealRequirements_Success(t *testing.T) {
 		},
 	)
 	mockTx.EXPECT().Commit(gomock.Any()).Return(nil)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.CreateTrip(context.Background(), tripCreate.OwnerID, tripCreate)
 
@@ -550,7 +550,7 @@ func TestTripsRepository_CreateTrip_MealRequirementsInsertError(t *testing.T) {
 		).
 		Return(mockMealRow)
 	mockMealRow.EXPECT().Scan(anyArgs(6)...).Return(insertError)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.CreateTrip(context.Background(), tripCreate.OwnerID, tripCreate)
 

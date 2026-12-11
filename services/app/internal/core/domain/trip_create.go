@@ -39,20 +39,8 @@ func (t *TripCreate) Validate() error {
 		return err
 	}
 
-	if err := validateTripStartDate(t.StartDate); err != nil {
+	if err := t.validateDates(); err != nil {
 		return err
-	}
-	if t.StartDate.Before(time.Now()) {
-		return core_errors.ErrInvalidTripStartDate
-	}
-	if err := validateTripEndDate(t.EndDate); err != nil {
-		return err
-	}
-	if t.EndDate.Before(time.Now()) {
-		return core_errors.ErrInvalidTripEndDate
-	}
-	if !t.StartDate.Equal(t.EndDate) {
-		return core_errors.ErrInvalidTripEndDate
 	}
 
 	if err := t.DailySchedule.Validate(); err != nil {
@@ -72,6 +60,26 @@ func (t *TripCreate) Validate() error {
 	}
 	if err := validateTimeZone(t.TimeZone); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (t *TripCreate) validateDates() error {
+	if err := validateTripStartDate(t.StartDate); err != nil {
+		return err
+	}
+	if t.StartDate.Before(time.Now()) {
+		return core_errors.ErrInvalidTripStartDate
+	}
+	if err := validateTripEndDate(t.EndDate); err != nil {
+		return err
+	}
+	if t.EndDate.Before(time.Now()) {
+		return core_errors.ErrInvalidTripEndDate
+	}
+	if !t.StartDate.Equal(t.EndDate) {
+		return core_errors.ErrInvalidTripEndDate
 	}
 
 	return nil

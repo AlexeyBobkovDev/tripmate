@@ -134,8 +134,8 @@ func getUserIP(r *http.Request) (string, error) {
 }
 
 func getUserIDFromToken(token string) (string, error) {
-	// TODO: get user id from token
-	// Ths is a stub
+	// This is a stub until authentication is implemented: the real
+	// implementation will validate the token and return its subject.
 	return "123", nil
 }
 

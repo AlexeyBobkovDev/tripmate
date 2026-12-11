@@ -2,6 +2,7 @@ package trips_postgres_repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -18,7 +19,7 @@ func (s *TripsRepository) DeleteTrip(
 	ctx context.Context,
 	ownerID int64,
 	tripID int64,
-) error {
+) (err error) {
 	ctx, cancel := context.WithTimeout(ctx, s.pool.OpTimeout())
 	defer cancel()
 
@@ -26,7 +27,15 @@ func (s *TripsRepository) DeleteTrip(
 	if err != nil {
 		return fmt.Errorf("create transaction to delete trip: %w", err)
 	}
-	defer func() { _ = tx.Rollback(ctx) }()
+	defer func() {
+		if err != nil {
+			if rollbackErr := tx.Rollback(ctx); rollbackErr != nil {
+				err = errors.Join(err, rollbackErr)
+			}
+			return
+		}
+		err = tx.Commit(ctx)
+	}()
 
 	cmdTag, err := tx.Exec(ctx, deleteTripQuery, ownerID, tripID)
 	if err != nil {
@@ -36,5 +45,5 @@ func (s *TripsRepository) DeleteTrip(
 		return fmt.Errorf("the trip %d does not exist: %w", tripID, core_errors.ErrNotFound)
 	}
 
-	return tx.Commit(ctx)
+	return nil
 }

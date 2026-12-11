@@ -46,7 +46,8 @@ func TestTripDomainToDTO(t *testing.T) {
 		nil,
 	)
 
-	dto := tripDomainToDTO(trip)
+	dto, err := tripDomainToDTO(trip)
+	require.NoError(t, err)
 
 	require.NotNil(t, dto)
 	assert.Equal(t, trip.Name, dto.Name)
@@ -111,7 +112,8 @@ func TestMealRequirementsDomainToDTO(t *testing.T) {
 		},
 	}
 
-	converted := mealRequirementsDomainToDTO(mealRequirements)
+	converted, err := mealRequirementsDomainToDTO(mealRequirements)
+	require.NoError(t, err)
 
 	require.Len(t, converted, 2)
 
@@ -145,7 +147,8 @@ func TestDailyScheduleDomainToDTO(t *testing.T) {
 		EndTime:   domain.LocalTime("18:00"),
 	}
 
-	dto := dailyScheduleDomainToDTO(dailySchedule)
+	dto, err := dailyScheduleDomainToDTO(dailySchedule)
+	require.NoError(t, err)
 
 	require.NotNil(t, dto)
 	parsedStart, err := time.Parse("15:04", "09:00")

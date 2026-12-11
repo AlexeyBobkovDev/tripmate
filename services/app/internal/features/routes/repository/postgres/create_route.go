@@ -6,9 +6,21 @@ import (
 	"fmt"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
+	core_postgres_pool "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool"
 )
 
 var errStopIDMappingMissing = errors.New("stop id mapping is missing")
+
+func finishRouteTx(ctx context.Context, tx core_postgres_pool.Tx, err error) error {
+	if err != nil {
+		if rollbackErr := tx.Rollback(ctx); rollbackErr != nil {
+			return errors.Join(err, rollbackErr)
+		}
+		return err
+	}
+
+	return tx.Commit(ctx)
+}
 
 const createRouteQuery = `
 INSERT INTO app.routes (
@@ -124,7 +136,12 @@ func (r *RoutesRepository) CreateRoute(
 	if err != nil {
 		return nil, fmt.Errorf("create transaction: %w", err)
 	}
-	defer func() { err = tx.Commit(ctx) }()
+	defer func() {
+		err = finishRouteTx(ctx, tx, err)
+		if err != nil {
+			route = nil
+		}
+	}()
 
 	var routeResponse domain.Route
 
@@ -143,7 +160,6 @@ func (r *RoutesRepository) CreateRoute(
 		&routeResponse.CreatedAt,
 		&routeResponse.UpdatedAt,
 	); err != nil {
-		_ = tx.Rollback(ctx)
 		return nil, fmt.Errorf("failed to create route: %w", err)
 	}
 
@@ -160,7 +176,6 @@ func (r *RoutesRepository) CreateRoute(
 			&routeResponse.Days[day_ind].Date,
 			&routeResponse.Days[day_ind].DayNumber,
 		); err != nil {
-			_ = tx.Rollback(ctx)
 			return nil, fmt.Errorf("failed to create route day: %w", err)
 		}
 
@@ -206,7 +221,6 @@ func (r *RoutesRepository) CreateRoute(
 				&routeResponse.Days[day_ind].Stops[stop_ind].ArrivalTime,
 				&routeResponse.Days[day_ind].Stops[stop_ind].DepartureTime,
 			); err != nil {
-				_ = tx.Rollback(ctx)
 				return nil, fmt.Errorf("failed to create route stop: %w", err)
 			}
 			mapStopIDInTripToStopIDInDB[int64(generatedRoute.Days[day_ind].Stops[stop_ind].Position)] = routeResponse.Days[day_ind].Stops[stop_ind].ID
@@ -226,7 +240,6 @@ func (r *RoutesRepository) CreateRoute(
 					&scannedOpeningHour.ClosesAt,
 					&scannedOpeningHour.IsClosed,
 				); err != nil {
-					_ = tx.Rollback(ctx)
 					return nil, fmt.Errorf("failed to insert opening hours: %w", err)
 				}
 				routeResponse.Days[day_ind].Stops[stop_ind].WorkingHours = append(routeResponse.Days[day_ind].Stops[stop_ind].WorkingHours, openingHour)
@@ -273,7 +286,6 @@ func (r *RoutesRepository) CreateRoute(
 				&routeResponse.Days[day_ind].Legs[leg_ind].Distance,
 				&durationSeconds,
 			); err != nil {
-				_ = tx.Rollback(ctx)
 				return nil, fmt.Errorf("failed to create route leg: %w", err)
 			}
 			routeResponse.Days[day_ind].Legs[leg_ind].Duration = durationFromSeconds(durationSeconds)

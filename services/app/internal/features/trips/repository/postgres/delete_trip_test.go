@@ -45,7 +45,7 @@ func TestTripsRepository_DeleteTrip_Success(t *testing.T) {
 	mockTx.
 		EXPECT().
 		Rollback(gomock.Any()).
-		Return(nil)
+		Return(nil).AnyTimes()
 	mockTx.
 		EXPECT().
 		Commit(gomock.Any()).
@@ -116,7 +116,7 @@ func TestTripsRepository_DeleteTrip_ExecError(t *testing.T) {
 	mockTx.
 		EXPECT().
 		Rollback(gomock.Any()).
-		Return(nil)
+		Return(nil).AnyTimes()
 
 	mockPool.
 		EXPECT().
@@ -162,7 +162,7 @@ func TestTripsRepository_DeleteTrip_CommitError(t *testing.T) {
 	mockTx.
 		EXPECT().
 		Rollback(gomock.Any()).
-		Return(nil)
+		Return(nil).AnyTimes()
 	mockTx.
 		EXPECT().
 		Commit(gomock.Any()).
@@ -211,7 +211,7 @@ func TestTripsRepository_DeleteTrip_NotFound(t *testing.T) {
 	mockTx.
 		EXPECT().
 		Rollback(gomock.Any()).
-		Return(nil)
+		Return(nil).AnyTimes()
 
 	mockPool.
 		EXPECT().

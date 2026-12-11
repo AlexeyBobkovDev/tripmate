@@ -36,15 +36,28 @@ func (s *RouteStop) Validate() error {
 	if s == nil {
 		return core_errors.ErrNilRouteStop
 	}
+	if err := s.validateIdentity(); err != nil {
+		return err
+	}
+	if err := s.validateDetails(); err != nil {
+		return err
+	}
+
+	return s.validateSchedule()
+}
+
+func (s *RouteStop) validateIdentity() error {
 	if err := validateID(s.ID); err != nil {
 		return err
 	}
 	if err := validateID(s.PlaceID); err != nil {
 		return err
 	}
-	if err := validateRouteStopPosition(s.Position); err != nil {
-		return err
-	}
+
+	return validateRouteStopPosition(s.Position)
+}
+
+func (s *RouteStop) validateDetails() error {
 	if err := validateRouteStopName(s.Name); err != nil {
 		return err
 	}
@@ -70,6 +83,11 @@ func (s *RouteStop) Validate() error {
 			return err
 		}
 	}
+
+	return nil
+}
+
+func (s *RouteStop) validateSchedule() error {
 	if err := validateRouteStopVisitDurationMinutes(s.VisitDurationMinutes); err != nil {
 		return err
 	}
@@ -85,9 +103,6 @@ func (s *RouteStop) Validate() error {
 	if err := validateDepartureTime(s.DepartureTime); err != nil {
 		return err
 	}
-	if err := validateRouteStopTimesOrder(s.ArrivalTime, s.VisitDurationMinutes, s.DepartureTime); err != nil {
-		return err
-	}
 
-	return nil
+	return validateRouteStopTimesOrder(s.ArrivalTime, s.VisitDurationMinutes, s.DepartureTime)
 }

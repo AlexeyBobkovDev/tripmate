@@ -35,96 +35,57 @@ func (t *TripPatch) Validate() error {
 	if err := validateVersion(t.Version); err != nil {
 		return err
 	}
-	if t.Name.Set {
-		if t.Name.Value == nil {
-			return core_errors.ErrInvalidArgument
-		}
-		if err := validateTripName(*t.Name.Value); err != nil {
-			return err
-		}
+	if err := validateNullable(t.Name, validateTripName); err != nil {
+		return err
 	}
-	if t.PlanningArea.Set {
-		if t.PlanningArea.Value == nil {
-			return core_errors.ErrInvalidArgument
-		}
-		if err := validatePlanningArea(*t.PlanningArea.Value); err != nil {
-			return err
-		}
+	if err := validateNullable(t.PlanningArea, validatePlanningArea); err != nil {
+		return err
 	}
-	if t.StartCoordinates.Set {
-		if t.StartCoordinates.Value == nil {
-			return core_errors.ErrInvalidArgument
-		}
-		if err := validateCoordinates(*t.StartCoordinates.Value); err != nil {
-			return err
-		}
+	if err := validateNullable(t.StartCoordinates, validateCoordinates); err != nil {
+		return err
 	}
-
-	if t.StartDate.Set {
-		if t.StartDate.Value == nil {
-			return core_errors.ErrInvalidArgument
-		}
-		if err := validateTripStartDate(*t.StartDate.Value); err != nil {
-			return err
-		}
+	if err := validateNullable(t.StartDate, validateTripStartDate); err != nil {
+		return err
 	}
-	if t.EndDate.Set {
-		if t.EndDate.Value == nil {
-			return core_errors.ErrInvalidArgument
-		}
-		if err := validateTripEndDate(*t.EndDate.Value); err != nil {
-			return err
-		}
+	if err := validateNullable(t.EndDate, validateTripEndDate); err != nil {
+		return err
 	}
-	if t.StartDate.Set && t.EndDate.Set {
-		if t.StartDate.Value != nil && t.EndDate.Value != nil {
-			if t.StartDate.Value.After(*t.EndDate.Value) {
-				return core_errors.ErrInvalidTripEndDate
-			}
-		}
+	if err := validatePatchedDateRange(t.StartDate, t.EndDate); err != nil {
+		return err
+	}
+	if err := validateNullable(t.DailySchedule, DailySchedule.Validate); err != nil {
+		return err
+	}
+	if err := validateNullable(t.MealRequirements, validateMealRequirements); err != nil {
+		return err
+	}
+	if err := validateNullable(t.Budget, validateBudget); err != nil {
+		return err
+	}
+	if err := validateNullable(t.Interests, validateInterests); err != nil {
+		return err
+	}
+	if err := validateNullable(t.TimeZone, validateTimeZone); err != nil {
+		return err
 	}
 
-	if t.DailySchedule.Set {
-		if t.DailySchedule.Value == nil {
-			return core_errors.ErrInvalidArgument
-		}
-		if err := t.DailySchedule.Value.Validate(); err != nil {
-			return err
-		}
+	return nil
+}
+
+func validatePatchedDateRange(startDate, endDate Nullable[time.Time]) error {
+	if !startDate.Set || !endDate.Set || startDate.Value == nil || endDate.Value == nil {
+		return nil
+	}
+	if startDate.Value.After(*endDate.Value) {
+		return core_errors.ErrInvalidTripEndDate
 	}
 
-	if t.MealRequirements.Set {
-		if t.MealRequirements.Value == nil {
-			return core_errors.ErrInvalidArgument
-		}
-		for _, mealRequirement := range *t.MealRequirements.Value {
-			if err := mealRequirement.Validate(); err != nil {
-				return err
-			}
-		}
-	}
+	return nil
+}
 
-	if t.Budget.Set {
-		if t.Budget.Value == nil {
-			return core_errors.ErrInvalidArgument
-		}
-		if err := validateBudget(*t.Budget.Value); err != nil {
-			return err
-		}
-	}
-	if t.Interests.Set {
-		if t.Interests.Value == nil {
-			return core_errors.ErrInvalidArgument
-		}
-		if err := validateInterests(*t.Interests.Value); err != nil {
-			return err
-		}
-	}
-	if t.TimeZone.Set {
-		if t.TimeZone.Value == nil {
-			return core_errors.ErrInvalidArgument
-		}
-		if err := validateTimeZone(*t.TimeZone.Value); err != nil {
+func validateMealRequirements(mealRequirements []MealRequirement) error {
+	for _, mealRequirement := range mealRequirements {
+		if err := mealRequirement.Validate(); err != nil {
 			return err
 		}
 	}

@@ -9,19 +9,28 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 )
 
-func tripDomainToDTO(trip *domain.Trip) *route_generator_api_v1.GenerateRouteRequest {
+func tripDomainToDTO(trip *domain.Trip) (*route_generator_api_v1.GenerateRouteRequest, error) {
+	dailySchedule, err := dailyScheduleDomainToDTO(trip.DailySchedule)
+	if err != nil {
+		return nil, err
+	}
+	mealRequirements, err := mealRequirementsDomainToDTO(trip.MealRequirements)
+	if err != nil {
+		return nil, err
+	}
+
 	return &route_generator_api_v1.GenerateRouteRequest{
 		Name:             trip.Name,
 		PlanningArea:     trip.PlanningArea,
 		StartCoordinates: coordinatesDomainToDTO(trip.StartCoordinates),
 		StartDate:        timestamppb.New(trip.StartDate),
 		EndDate:          timestamppb.New(trip.EndDate),
-		DailySchedule:    dailyScheduleDomainToDTO(trip.DailySchedule),
-		MealRequirements: mealRequirementsDomainToDTO(trip.MealRequirements),
+		DailySchedule:    dailySchedule,
+		MealRequirements: mealRequirements,
 		Budget:           budgetDomainToDTO(trip.Budget),
 		Interests:        interestsDomainToDTO(trip.Interests),
 		TimeZone:         trip.TimeZone,
-	}
+	}, nil
 }
 
 func interestsDomainToDTO(interests []domain.Interest) []route_generator_api_v1.Interest {
@@ -53,25 +62,43 @@ func coordinatesDomainToDTO(coordinates domain.Coordinates) *route_generator_com
 	}
 }
 
-func dailyScheduleDomainToDTO(dailySchedule domain.DailySchedule) *route_generator_common_v1.DailySchedule {
-	return &route_generator_common_v1.DailySchedule{
-		StartTime: timestamppb.New(parseTimeString(string(dailySchedule.StartTime))),
-		EndTime:   timestamppb.New(parseTimeString(string(dailySchedule.EndTime))),
+func dailyScheduleDomainToDTO(dailySchedule domain.DailySchedule) (*route_generator_common_v1.DailySchedule, error) {
+	startTime, err := parseTimeString(string(dailySchedule.StartTime))
+	if err != nil {
+		return nil, err
 	}
+	endTime, err := parseTimeString(string(dailySchedule.EndTime))
+	if err != nil {
+		return nil, err
+	}
+
+	return &route_generator_common_v1.DailySchedule{
+		StartTime: timestamppb.New(startTime),
+		EndTime:   timestamppb.New(endTime),
+	}, nil
 }
 
-func mealRequirementsDomainToDTO(mealRequirements []domain.MealRequirement) []*route_generator_common_v1.MealRequirement {
+func mealRequirementsDomainToDTO(mealRequirements []domain.MealRequirement) ([]*route_generator_common_v1.MealRequirement, error) {
 	converted := make([]*route_generator_common_v1.MealRequirement, len(mealRequirements))
 	for ind, mealReq := range mealRequirements {
+		startTime, err := parseTimeString(string(mealReq.Window.Start))
+		if err != nil {
+			return nil, err
+		}
+		endTime, err := parseTimeString(string(mealReq.Window.End))
+		if err != nil {
+			return nil, err
+		}
+
 		converted[ind] = &route_generator_common_v1.MealRequirement{
 			Type:      mealTypeDomainToDTO(mealReq.Type),
-			StartTime: timestamppb.New(parseTimeString(string(mealReq.Window.Start))),
-			EndTime:   timestamppb.New(parseTimeString(string(mealReq.Window.End))),
+			StartTime: timestamppb.New(startTime),
+			EndTime:   timestamppb.New(endTime),
 			Duration:  durationpb.New(mealReq.Duration),
 			Budget:    budgetDomainToDTO(mealReq.Budget),
 		}
 	}
-	return converted
+	return converted, nil
 }
 
 func mealTypeDomainToDTO(mealType domain.MealType) route_generator_common_v1.MealType {

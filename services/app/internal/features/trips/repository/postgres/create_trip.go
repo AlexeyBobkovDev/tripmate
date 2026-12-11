@@ -2,6 +2,7 @@ package trips_postgres_repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -70,7 +71,7 @@ func (r *TripsRepository) CreateTrip(
 	ctx context.Context,
 	ownerID int64,
 	trip *domain.TripCreate,
-) (*domain.Trip, error) {
+) (createdTrip *domain.Trip, err error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
@@ -78,7 +79,18 @@ func (r *TripsRepository) CreateTrip(
 	if err != nil {
 		return nil, fmt.Errorf("begin create trip transaction: %w", err)
 	}
-	defer func() { _ = tx.Rollback(ctx) }()
+	defer func() {
+		if err != nil {
+			if rollbackErr := tx.Rollback(ctx); rollbackErr != nil {
+				err = errors.Join(err, rollbackErr)
+			}
+			return
+		}
+		err = tx.Commit(ctx)
+		if err != nil {
+			createdTrip = nil
+		}
+	}()
 
 	var tripResponse domain.Trip
 
@@ -137,52 +149,16 @@ func (r *TripsRepository) CreateTrip(
 		EndTime:   domain.LocalTime(scannedEndTime.Format("15:04")),
 	}
 
-	for _, mealRequirement := range trip.MealRequirements {
-		var (
-			scannedMealRequirement           domain.MealRequirement
-			scannedStartTime, scannedEndTime time.Time
-		)
-
-		mealStartTime, err := time.Parse("15:04", string(mealRequirement.Window.Start))
-		if err != nil {
-			return nil, core_errors.ErrInvalidTripStartTime
-		}
-		mealEndTime, err := time.Parse("15:04", string(mealRequirement.Window.End))
-		if err != nil {
-			return nil, core_errors.ErrInvalidTripEndTime
-		}
-
-		var duration int
-		err = tx.QueryRow(
-			ctx,
-			createTripMealRequirementsQuery,
-			tripResponse.ID,
-			mealRequirement.Type,
-			mealStartTime,
-			mealEndTime,
-			mealRequirement.Duration.Minutes(),
-			mealRequirement.Budget.AmountMinorUnits,
-			mealRequirement.Budget.Currency,
-		).Scan(
-			&scannedMealRequirement.Type,
-			&scannedStartTime,
-			&scannedEndTime,
-			&duration,
-			&scannedMealRequirement.Budget.AmountMinorUnits,
-			&scannedMealRequirement.Budget.Currency,
-		)
-		if err != nil {
-			return nil, fmt.Errorf("failed to create trip meal requirements: %w", err)
-		}
-
-		scannedMealRequirement.Window = domain.TimeWindow{
-			Start: domain.LocalTime(scannedStartTime.Format("15:04")),
-			End:   domain.LocalTime(scannedEndTime.Format("15:04")),
-		}
-		scannedMealRequirement.Duration = time.Duration(duration) * time.Minute
-
-		tripResponse.MealRequirements = append(tripResponse.MealRequirements, scannedMealRequirement)
+	insertedMealRequirements, err := insertMealRequirements(
+		ctx,
+		tx,
+		tripResponse.ID,
+		trip.MealRequirements,
+		createTripMealRequirementsQuery,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create trip meal requirements: %w", err)
 	}
-	_ = tx.Commit(ctx)
+	tripResponse.MealRequirements = append(tripResponse.MealRequirements, insertedMealRequirements...)
 	return &tripResponse, nil
 }

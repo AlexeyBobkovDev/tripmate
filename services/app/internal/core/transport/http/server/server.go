@@ -49,7 +49,7 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 
 	select {
 	case <-ctx.Done():
-		shutDownCtx, shutDownCancel := context.WithTimeout(context.Background(), 5*time.Second)
+		shutDownCtx, shutDownCancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer shutDownCancel()
 
 		if errShutdown := server.Shutdown(shutDownCtx); errShutdown != nil {
@@ -114,7 +114,11 @@ func (s *HTTPServer) RegisterSwagger() {
 		func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(docs.SwaggerInfo.ReadDoc()))
+			if _, err := w.Write([]byte(docs.SwaggerInfo.ReadDoc())); err != nil {
+				// The headers are already sent, so the error cannot be
+				// reported to the client anymore.
+				return
+			}
 		},
 	)
 }

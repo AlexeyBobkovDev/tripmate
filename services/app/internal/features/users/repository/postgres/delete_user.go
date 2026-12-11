@@ -2,6 +2,7 @@ package users_postgres_repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -28,7 +29,7 @@ WHERE owner_id=$1
 func (s *UsersRepository) DeleteUser(
 	ctx context.Context,
 	userID int64,
-) error {
+) (err error) {
 	ctx, cancel := context.WithTimeout(ctx, s.pool.OpTimeout())
 	defer cancel()
 
@@ -36,7 +37,15 @@ func (s *UsersRepository) DeleteUser(
 	if err != nil {
 		return fmt.Errorf("create transaction to delete user: %w", err)
 	}
-	defer func() { _ = tx.Rollback(ctx) }()
+	defer func() {
+		if err != nil {
+			if rollbackErr := tx.Rollback(ctx); rollbackErr != nil {
+				err = errors.Join(err, rollbackErr)
+			}
+			return
+		}
+		err = tx.Commit(ctx)
+	}()
 
 	cmdTag, err := tx.Exec(ctx, deleteUserQuery, userID)
 	if err != nil {
@@ -51,5 +60,5 @@ func (s *UsersRepository) DeleteUser(
 		return fmt.Errorf("update trip deleted_at field: %w", err)
 	}
 
-	return tx.Commit(ctx)
+	return nil
 }

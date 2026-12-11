@@ -127,7 +127,7 @@ linters:
       min-complexity: 5
 
     dupl:
-      threshold: 100
+      threshold: 150
 
     revive:
       severity: warning

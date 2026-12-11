@@ -26,6 +26,8 @@ func dateAtMidnight(year int, month time.Month, dayOfMonth int, location *time.L
 	return time.Date(year, month, dayOfMonth, 0, 0, 0, 0, location)
 }
 
+var closedOpeningHours = domain.OpeningHours{IsClosed: true}
+
 func TestOrganizeWorkingHours_Contract_IsDeterministicAndChronological(t *testing.T) {
 	monday := dateAtMidnight(2030, time.May, 6, time.UTC)
 	want := []domain.WorkingHours{
@@ -78,7 +80,7 @@ func TestOrganizeWorkingHours_Contract_ExceptionShape(t *testing.T) {
 
 		require.NoError(t, err)
 		require.Equal(t, []domain.WorkingHours{
-			{Date: monday, OpeningHours: domain.OpeningHours{IsClosed: true}},
+			{Date: monday, OpeningHours: closedOpeningHours},
 		}, workingHours)
 	})
 
@@ -157,7 +159,7 @@ func TestOrganizeWorkingHours_Contract_ClosedExceptionOnMiddleDayOnlyClosesThatD
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []domain.WorkingHours{
 		{Date: monday, OpensAt: new(9), ClosesAt: new(18)},
-		{Date: tuesday, OpeningHours: domain.OpeningHours{IsClosed: true}},
+		{Date: tuesday, OpeningHours: closedOpeningHours},
 		{Date: wednesday, OpensAt: new(9), ClosesAt: new(18)},
 	}, workingHours)
 }
@@ -252,7 +254,7 @@ func TestOrganizeWorkingHours_Contract_WeeklyClosedDayIsKept(t *testing.T) {
 
 	require.NoError(t, err)
 	require.Equal(t, []domain.WorkingHours{
-		{Date: monday, OpeningHours: domain.OpeningHours{IsClosed: true}},
+		{Date: monday, OpeningHours: closedOpeningHours},
 	}, workingHours)
 }
 

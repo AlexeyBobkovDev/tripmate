@@ -67,3 +67,14 @@ func validateSystemDatesOrder(
 
 	return nil
 }
+
+func validateNullable[T any](field Nullable[T], validate func(T) error) error {
+	if !field.Set {
+		return nil
+	}
+	if field.Value == nil {
+		return core_errors.ErrInvalidArgument
+	}
+
+	return validate(*field.Value)
+}

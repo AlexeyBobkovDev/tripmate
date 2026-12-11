@@ -2,6 +2,7 @@ package routes_postgres_repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -16,7 +17,7 @@ func (r *RoutesRepository) DeleteRoute(
 	ctx context.Context,
 	tripID int64,
 	routeID int64,
-) error {
+) (err error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
@@ -24,7 +25,15 @@ func (r *RoutesRepository) DeleteRoute(
 	if err != nil {
 		return fmt.Errorf("create transaction: %w", err)
 	}
-	defer func() { _ = tx.Rollback(ctx) }()
+	defer func() {
+		if err != nil {
+			if rollbackErr := tx.Rollback(ctx); rollbackErr != nil {
+				err = errors.Join(err, rollbackErr)
+			}
+			return
+		}
+		err = tx.Commit(ctx)
+	}()
 
 	cmdTag, err := tx.Exec(
 		ctx,
@@ -38,5 +47,5 @@ func (r *RoutesRepository) DeleteRoute(
 	if cmdTag.RowsAffected() == 0 {
 		return fmt.Errorf("the route %d does not exist: %w", routeID, core_errors.ErrNotFound)
 	}
-	return tx.Commit(ctx)
+	return nil
 }

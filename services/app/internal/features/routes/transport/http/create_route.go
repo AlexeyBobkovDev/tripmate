@@ -1,14 +1,10 @@
 package routes_transport_http
 
 import (
-	"errors"
 	"net/http"
-	"strconv"
 
-	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 	core_http_response "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/response"
-	core_utils "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/utils"
 )
 
 // CreateRoute godoc
@@ -31,35 +27,15 @@ func (h *RoutesHTTPHandler) CreateRoute(rw http.ResponseWriter, r *http.Request)
 	logger := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(rw, logger)
 
-	ownerID, err := strconv.ParseInt(core_utils.GetPathParam(r, OwnerIDParam), 10, 64)
+	ownerID, err := parsePositivePathParam(r, OwnerIDParam)
 	if err != nil {
-		responseHandler.ErrorResponse(
-			errors.Join(err, core_errors.ErrBadRequest),
-			"Bad Request",
-		)
-		return
-	}
-	if ownerID <= 0 {
-		responseHandler.ErrorResponse(
-			core_errors.ErrBadRequest,
-			"ownerID must be greater than zero",
-		)
+		responseHandler.ErrorResponse(err, "Bad Request")
 		return
 	}
 
-	tripID, err := strconv.ParseInt(core_utils.GetPathParam(r, TripIDParam), 10, 64)
+	tripID, err := parsePositivePathParam(r, TripIDParam)
 	if err != nil {
-		responseHandler.ErrorResponse(
-			errors.Join(err, core_errors.ErrBadRequest),
-			"Bad Request",
-		)
-		return
-	}
-	if tripID <= 0 {
-		responseHandler.ErrorResponse(
-			core_errors.ErrBadRequest,
-			"tripID must be greater than zero",
-		)
+		responseHandler.ErrorResponse(err, "Bad Request")
 		return
 	}
 

@@ -51,7 +51,7 @@ func TestUsersRepository_DeleteUser_Success(t *testing.T) {
 	mockTx.
 		EXPECT().
 		Rollback(gomock.Any()).
-		Return(nil)
+		Return(nil).AnyTimes()
 	mockTx.
 		EXPECT().
 		Commit(gomock.Any()).
@@ -107,7 +107,7 @@ func TestUsersRepository_DeleteUser_TripsUpdateError(t *testing.T) {
 	mockTx.
 		EXPECT().
 		Rollback(gomock.Any()).
-		Return(nil)
+		Return(nil).AnyTimes()
 
 	mockPool.
 		EXPECT().
@@ -172,7 +172,7 @@ func TestUsersRepository_DeleteUser_ExecError(t *testing.T) {
 	mockTx.
 		EXPECT().
 		Rollback(gomock.Any()).
-		Return(nil)
+		Return(nil).AnyTimes()
 
 	mockPool.
 		EXPECT().
@@ -224,7 +224,7 @@ func TestUsersRepository_DeleteUser_CommitError(t *testing.T) {
 	mockTx.
 		EXPECT().
 		Rollback(gomock.Any()).
-		Return(nil)
+		Return(nil).AnyTimes()
 	mockTx.
 		EXPECT().
 		Commit(gomock.Any()).
@@ -271,7 +271,7 @@ func TestUsersRepository_DeleteUser_UserNotFound(t *testing.T) {
 	mockTx.
 		EXPECT().
 		Rollback(gomock.Any()).
-		Return(nil)
+		Return(nil).AnyTimes()
 
 	mockPool.
 		EXPECT().

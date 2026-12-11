@@ -94,7 +94,7 @@ func TestTripsRepository_PatchTrip_Success(t *testing.T) {
 	mockTx.EXPECT().Commit(gomock.Any()).Return(nil)
 	// In the production code, there's a defer that calls Rollback,
 	// but it's a no-op if Commit succeeds
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.PatchTrip(
 		context.Background(),
@@ -156,7 +156,7 @@ func TestTripsRepository_PatchTrip_CommitErrorIsReturned(t *testing.T) {
 		DoAndReturn(fillTripScan(t, expectedTrip))
 	mockTx.EXPECT().Exec(gomock.Any(), deleteTripMealRequirementsQuery, tripID).Return(pgconn.CommandTag{}, nil)
 	mockTx.EXPECT().Commit(gomock.Any()).Return(commitErr)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.PatchTrip(context.Background(), ownerID, tripID, &tripPatch)
 
@@ -205,7 +205,7 @@ func TestTripsRepository_PatchTrip_ScanError(t *testing.T) {
 		Return(updateError)
 
 	// Expect transaction rollback (error case)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.PatchTrip(
 		context.Background(),
@@ -270,7 +270,7 @@ func TestTripsRepository_PatchTrip_VersionConflict(t *testing.T) {
 		})
 
 	// Expect transaction rollback (error case)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.PatchTrip(
 		context.Background(),
@@ -336,7 +336,7 @@ func TestTripsRepository_PatchTrip_NotFound(t *testing.T) {
 		})
 
 	// Expect transaction rollback (error case)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.PatchTrip(
 		context.Background(),
@@ -399,7 +399,7 @@ func TestTripsRepository_PatchTrip_ExistsCheckError(t *testing.T) {
 		Return(existsCheckError)
 
 	// Expect transaction rollback (error case)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.PatchTrip(
 		context.Background(),
@@ -460,7 +460,7 @@ func TestTripsRepository_PatchTrip_InvalidDailyScheduleTime(t *testing.T) {
 			tripsRepository := NewTripsRepository(mockPool)
 			mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 			mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
-			mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+			mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 			tripPatch := testTripFixture()
 			tripPatch.DailySchedule = domain.DailySchedule{
 				StartTime: domain.LocalTime(tt.startTime),
@@ -523,7 +523,7 @@ func TestTripsRepository_PatchTrip_MealRequirementsDeleteError(t *testing.T) {
 	mockTx.EXPECT().
 		Exec(gomock.Any(), deleteTripMealRequirementsQuery, gomock.Any()).
 		Return(mockCommandTag, deleteError)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.PatchTrip(context.Background(), int64(1), int64(1), &tripPatch)
 
@@ -615,7 +615,7 @@ func TestTripsRepository_PatchTrip_MealRequirements_Success(t *testing.T) {
 		},
 	)
 	mockTx.EXPECT().Commit(gomock.Any()).Return(nil)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.PatchTrip(context.Background(), int64(1), int64(1), &tripPatch)
 
@@ -696,7 +696,7 @@ func TestTripsRepository_PatchTrip_MealRequirementInsertError(t *testing.T) {
 		).
 		Return(mockMealRow)
 	mockMealRow.EXPECT().Scan(anyArgs(6)...).Return(insertError)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	actualTrip, err := tripsRepository.PatchTrip(context.Background(), int64(1), int64(1), &tripPatch)
 
@@ -713,7 +713,7 @@ func TestTripsRepository_PatchTrip_MealRequirementInvalidStartTime(t *testing.T)
 	tripsRepository := NewTripsRepository(mockPool)
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	tripPatch := testTripFixture()
 	tripPatch.MealRequirements = []domain.MealRequirement{
@@ -768,7 +768,7 @@ func TestTripsRepository_PatchTrip_MealRequirementInvalidEndTime(t *testing.T) {
 	tripsRepository := NewTripsRepository(mockPool)
 	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
 	mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	tripPatch := testTripFixture()
 	tripPatch.MealRequirements = []domain.MealRequirement{

@@ -38,6 +38,17 @@ func (t *Trip) Validate() error {
 	if t == nil {
 		return core_errors.ErrNilTrip
 	}
+	if err := t.validateIdentity(); err != nil {
+		return err
+	}
+	if err := t.validateSchedule(); err != nil {
+		return err
+	}
+
+	return t.validateTail()
+}
+
+func (t *Trip) validateIdentity() error {
 	if err := validateID(t.ID); err != nil {
 		return err
 	}
@@ -53,9 +64,11 @@ func (t *Trip) Validate() error {
 	if err := validatePlanningArea(t.PlanningArea); err != nil {
 		return err
 	}
-	if err := validateCoordinates(t.StartCoordinates); err != nil {
-		return err
-	}
+
+	return validateCoordinates(t.StartCoordinates)
+}
+
+func (t *Trip) validateSchedule() error {
 	if err := validateTripStartDate(t.StartDate); err != nil {
 		return err
 	}
@@ -70,6 +83,11 @@ func (t *Trip) Validate() error {
 			return err
 		}
 	}
+
+	return nil
+}
+
+func (t *Trip) validateTail() error {
 	if err := validateBudget(t.Budget); err != nil {
 		return err
 	}
@@ -88,11 +106,8 @@ func (t *Trip) Validate() error {
 	if err := validateDeletedAt(t.DeletedAt); err != nil {
 		return err
 	}
-	if err := validateTripDatesOrder(t.StartDate, t.EndDate, t.CreatedAt, t.UpdatedAt, t.DeletedAt); err != nil {
-		return err
-	}
 
-	return nil
+	return validateTripDatesOrder(t.StartDate, t.EndDate, t.CreatedAt, t.UpdatedAt, t.DeletedAt)
 }
 
 func (t *Trip) ApplyPatch(patch *TripPatch) error {

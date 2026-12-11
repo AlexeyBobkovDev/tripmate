@@ -1,8 +1,15 @@
 package routes_service
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func parseTimeString(timeStr string) time.Time {
-	parsedTime, _ := time.Parse("15:04", timeStr)
-	return parsedTime
+func parseTimeString(timeStr string) (time.Time, error) {
+	parsedTime, err := time.Parse("15:04", timeStr)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("parse time %q: %w", timeStr, err)
+	}
+
+	return parsedTime, nil
 }

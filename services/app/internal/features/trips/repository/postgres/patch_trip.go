@@ -86,7 +86,7 @@ func (r *TripsRepository) PatchTrip(
 	ownerID int64,
 	tripID int64,
 	trip *domain.Trip,
-) (*domain.Trip, error) {
+) (patchedTrip *domain.Trip, err error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
@@ -94,7 +94,18 @@ func (r *TripsRepository) PatchTrip(
 	if err != nil {
 		return nil, fmt.Errorf("begin patch trip transaction: %w", err)
 	}
-	defer func() { _ = tx.Rollback(ctx) }()
+	defer func() {
+		if err != nil {
+			if rollbackErr := tx.Rollback(ctx); rollbackErr != nil {
+				err = errors.Join(err, rollbackErr)
+			}
+			return
+		}
+		err = tx.Commit(ctx)
+		if err != nil {
+			patchedTrip = nil
+		}
+	}()
 
 	var tripResponse domain.Trip
 	startTime, err := time.Parse("15:04", string(trip.DailySchedule.StartTime))
@@ -188,53 +199,17 @@ func (r *TripsRepository) PatchTrip(
 	}
 
 	// Insert new meal requirements
-	for _, mealRequirement := range trip.MealRequirements {
-		var (
-			scannedMealRequirement           domain.MealRequirement
-			scannedStartTime, scannedEndTime time.Time
-		)
-
-		mealStartTime, err := time.Parse("15:04", string(mealRequirement.Window.Start))
-		if err != nil {
-			return nil, core_errors.ErrInvalidTripStartTime
-		}
-		mealEndTime, err := time.Parse("15:04", string(mealRequirement.Window.End))
-		if err != nil {
-			return nil, core_errors.ErrInvalidTripEndTime
-		}
-
-		var duration int
-		err = tx.QueryRow(
-			ctx,
-			insertTripMealRequirementsQuery,
-			tripResponse.ID,
-			mealRequirement.Type,
-			mealStartTime,
-			mealEndTime,
-			mealRequirement.Duration.Minutes(),
-			mealRequirement.Budget.AmountMinorUnits,
-			mealRequirement.Budget.Currency,
-		).Scan(
-			&scannedMealRequirement.Type,
-			&scannedStartTime,
-			&scannedEndTime,
-			&duration,
-			&scannedMealRequirement.Budget.AmountMinorUnits,
-			&scannedMealRequirement.Budget.Currency,
-		)
-		if err != nil {
-			return nil, fmt.Errorf("failed to patch trip's meal requirement: %w", err)
-		}
-
-		scannedMealRequirement.Window = domain.TimeWindow{
-			Start: domain.LocalTime(scannedStartTime.Format("15:04")),
-			End:   domain.LocalTime(scannedEndTime.Format("15:04")),
-		}
-		scannedMealRequirement.Duration = time.Duration(duration) * time.Minute
-
-		tripResponse.MealRequirements = append(tripResponse.MealRequirements, scannedMealRequirement)
+	insertedMealRequirements, err := insertMealRequirements(
+		ctx,
+		tx,
+		tripResponse.ID,
+		trip.MealRequirements,
+		insertTripMealRequirementsQuery,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to patch trip's meal requirement: %w", err)
 	}
+	tripResponse.MealRequirements = append(tripResponse.MealRequirements, insertedMealRequirements...)
 
-	_ = tx.Commit(ctx)
 	return &tripResponse, nil
 }

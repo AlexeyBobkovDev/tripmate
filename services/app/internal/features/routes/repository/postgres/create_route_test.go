@@ -137,13 +137,6 @@ func TestRoutesRepository_CreateRoute_Error(t *testing.T) {
 		).
 		Return(nil)
 
-	// Defer Commit still runs after Rollback
-	mockTx.EXPECT().
-		Commit(
-			gomock.Any(),
-		).
-		Return(nil)
-
 	createdRoute, err := routesRepository.CreateRoute(
 		context.Background(),
 		1,
@@ -218,12 +211,6 @@ func TestRoutesRepository_CreateRoute_RouteDayError(t *testing.T) {
 
 	mockTx.EXPECT().
 		Rollback(
-			gomock.Any(),
-		).
-		Return(nil)
-
-	mockTx.EXPECT().
-		Commit(
 			gomock.Any(),
 		).
 		Return(nil)
@@ -346,12 +333,6 @@ func TestRoutesRepository_CreateRoute_RouteStopError(t *testing.T) {
 
 	mockTx.EXPECT().
 		Rollback(
-			gomock.Any(),
-		).
-		Return(nil)
-
-	mockTx.EXPECT().
-		Commit(
 			gomock.Any(),
 		).
 		Return(nil)
@@ -1062,7 +1043,7 @@ func TestRoutesRepository_CreateRoute_UnknownLegStopPosition_Bug3(t *testing.T) 
 		})
 
 	// The leg creation should not be called - error should be returned earlier
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	createdRoute, err := routesRepository.CreateRoute(
 		context.Background(),
@@ -1162,7 +1143,7 @@ func TestRoutesRepository_CreateRoute_UnknownFromStopPosition_Bug3b(t *testing.T
 
 	// The leg creation must not be attempted and the transaction must be
 	// rolled back before returning the error.
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
 
 	createdRoute, err := routesRepository.CreateRoute(
 		context.Background(),

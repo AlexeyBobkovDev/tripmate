@@ -143,6 +143,10 @@ func TestRoutesService_CreateRoute_Success(t *testing.T) {
 		},
 		StartDate: startDate,
 		EndDate:   endDate,
+		DailySchedule: domain.DailySchedule{
+			StartTime: domain.LocalTime("09:00"),
+			EndTime:   domain.LocalTime("18:00"),
+		},
 		Budget: domain.Money{
 			AmountMinorUnits: 1500000,
 			Currency:         "RUB",
@@ -222,7 +226,7 @@ func TestRoutesService_CreateRoute_GenerateRouteError(t *testing.T) {
 	mockTripsRepository.
 		EXPECT().
 		GetTrip(t.Context(), int64(1), int64(1)).
-		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1}, nil)
+		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1, DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"}}, nil)
 
 	returnedRoute, err := routesService.CreateRoute(t.Context(), int64(1), int64(1))
 	require.Error(t, err)
@@ -247,7 +251,7 @@ func TestRoutesService_CreateRoute_RepositoryError(t *testing.T) {
 	mockTripsRepository.
 		EXPECT().
 		GetTrip(t.Context(), int64(1), int64(1)).
-		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1}, nil)
+		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1, DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"}}, nil)
 
 	repoError := errRepoError
 	mockRoutesRepository.
@@ -318,7 +322,7 @@ func TestRoutesService_CreateRoute_RejectsNilGeneratedRoute_Bug6(t *testing.T) {
 	mockTripsRepository.
 		EXPECT().
 		GetTrip(t.Context(), int64(1), int64(1)).
-		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1}, nil)
+		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1, DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"}}, nil)
 
 	var (
 		returnedRoute *domain.Route

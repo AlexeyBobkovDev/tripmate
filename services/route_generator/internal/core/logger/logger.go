@@ -70,7 +70,7 @@ func NewLogger(config Config) (*Logger, error) {
 	if err != nil {
 		return nil, fmt.Errorf("resolve log folder: %w", err)
 	}
-	if err := os.MkdirAll(folder, 0o750); err != nil {
+	if err = os.MkdirAll(folder, 0o750); err != nil {
 		return nil, fmt.Errorf("create log folder %q: %w", config.Folder, err)
 	}
 

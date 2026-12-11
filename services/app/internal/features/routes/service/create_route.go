@@ -31,7 +31,11 @@ func (s *RoutesService) CreateRoute(
 		return nil, fmt.Errorf("get trip %d for owner %d: %w", tripID, ownerID, err)
 	}
 
-	generatedRoute, err := s.generateRouteClient.GenerateRoute(ctx, tripDomainToDTO(trip))
+	request, err := tripDomainToDTO(trip)
+	if err != nil {
+		return nil, fmt.Errorf("convert trip %d to DTO: %w", tripID, err)
+	}
+	generatedRoute, err := s.generateRouteClient.GenerateRoute(ctx, request)
 	if err != nil {
 		return nil, fmt.Errorf("generate route for trip %d: %w", tripID, err)
 	}
