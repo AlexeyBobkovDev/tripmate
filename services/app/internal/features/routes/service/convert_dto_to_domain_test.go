@@ -261,6 +261,26 @@ func TestWorkingHoursDomainFromDTO_NilEntryDoesNotPanic(t *testing.T) {
 	assert.Empty(t, result)
 }
 
+// A repeated message field can contain nil elements when the response is
+// built programmatically. Each converter must skip them instead of crashing.
+func TestRouteConverters_NilRepeatedEntriesDoNotPanic(t *testing.T) {
+	t.Run("nil day", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			_ = daysDomainFromDTO([]*route_generator_api_v1.RouteDay{nil})
+		})
+	})
+	t.Run("nil stop", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			_ = stopsDomainFromDTO([]*route_generator_api_v1.RouteStop{nil})
+		})
+	})
+	t.Run("nil leg", func(t *testing.T) {
+		require.NotPanics(t, func() {
+			_ = legsDomainFromDTO([]*route_generator_api_v1.RouteLeg{nil})
+		})
+	})
+}
+
 func TestConvertDtoToDomain_RouteDomainFromDTO(t *testing.T) {
 	date := time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
 

@@ -57,6 +57,45 @@ func TestUsersTransportHTTP_CreateUser_Success(t *testing.T) {
 	assert.Equal(t, testExpectedUserResponse(), user)
 }
 
+// The domain explicitly accepts Unicode letters in names, and the database
+// stores them, so the transport must not reject a Cyrillic name with the
+// ASCII-only "alpha" tag.
+func TestUsersTransportHTTP_CreateUser_AcceptsUnicodeName(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockUsersService := mocks.NewMockUsersService(ctrl)
+	usersTransport := NewUsersHTTPHandler(mockUsersService)
+
+	userResponse := testUserResponse()
+	mockUsersService.
+		EXPECT().
+		CreateUser(gomock.Any(), gomock.Any(), "StrongPass1!").
+		Return(&userResponse, nil)
+
+	body := `{
+		"name": "Алексей",
+		"surname": "Бобков",
+		"username": "alexey",
+		"birth_date": "1990-01-01",
+		"description": "Описание",
+		"email": "alexey@example.com",
+		"phone_number": "+79998887766",
+		"password": "StrongPass1!"
+	}`
+
+	rec, req := testutils.SetupHTTP(
+		t,
+		http.MethodPost,
+		"/api/v1/users",
+		strings.NewReader(body),
+	)
+
+	req = withTestLogger(t, req)
+
+	usersTransport.CreateUser(rec, req)
+
+	assert.Equal(t, http.StatusCreated, rec.Code)
+}
+
 func TestUsersTransportHTTP_CreateUser_ServiceError(t *testing.T) {
 	serviceError := core_postgres_pool_errors.ErrViolatedForeignKey
 	userCreate := testutils.UserCreateTest()

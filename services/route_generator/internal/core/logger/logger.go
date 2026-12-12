@@ -81,6 +81,7 @@ func NewLogger(config Config) (*Logger, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open log folder %q: %w", folder, err)
 	}
+	defer root.Close()
 	file, err := root.OpenFile(
 		logFilePath,
 		os.O_CREATE|os.O_APPEND|os.O_WRONLY,

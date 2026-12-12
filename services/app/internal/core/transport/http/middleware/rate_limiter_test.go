@@ -165,6 +165,27 @@ func TestRateLimiter_IsAllowedResetsAnExpiredWindow(t *testing.T) {
 	assert.Equal(t, 0, limiter.curWindow.reqAmount, "a fresh window must start empty")
 }
 
+// After more than one idle window, requests from the stale window must not be
+// counted with full weight: the sliding window approximation only applies to
+// the immediately preceding window.
+func TestRateLimiter_IsAllowedForgetsWindowsOlderThanOneWindow(t *testing.T) {
+	limiter := NewRateLimiter(1, time.Minute)
+
+	now := time.Now()
+	limiter.prevWindow = &Window{
+		start:     now.Add(-3 * time.Minute),
+		end:       now.Add(-2 * time.Minute),
+		reqAmount: 0,
+	}
+	limiter.curWindow = &Window{
+		start:     now.Add(-2*time.Minute - 30*time.Second),
+		end:       now.Add(-90 * time.Second),
+		reqAmount: 1,
+	}
+
+	assert.True(t, limiter.IsAllowed(), "a request from more than one window ago must not count")
+}
+
 func TestRateLimiter_Reset(t *testing.T) {
 	limiter := NewRateLimiter(1, time.Minute)
 	limiter.Add()

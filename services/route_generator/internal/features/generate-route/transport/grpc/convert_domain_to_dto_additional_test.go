@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"buf.build/go/protovalidate"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -145,6 +146,51 @@ func TestConvertLegFromDomainToDTO_AllTravelModes(t *testing.T) {
 			assert.Equal(t, tt.want, converted.GetTravelMode())
 		})
 	}
+}
+
+// contractValidStop returns a stop whose fields are all inside the buf.validate
+// rules published for api.v1.RouteStop, so that a single violation is visible.
+func contractValidStop() domain.RouteStop {
+	moment := time.Now().Add(24 * time.Hour)
+
+	return domain.RouteStop{
+		PlaceID:              1,
+		Position:             1,
+		Name:                 "Museum",
+		Description:          "Art museum",
+		Categories:           []domain.Category{domain.CategoryMuseum},
+		Interests:            []domain.Interest{domain.InterestHistory},
+		Address:              "Museum st.",
+		VisitDurationMinutes: 60,
+		Coordinates:          domain.Coordinates{Latitude: 56.1, Longitude: 44.2},
+		ArrivalTime:          moment,
+		DepartureTime:        moment.Add(time.Hour),
+	}
+}
+
+// The server validates its own responses with the same buf.validate rules as
+// the request (see core_interceptor.Validation). Values that the database and
+// the domain accept must therefore not be rejected by that contract.
+func TestConvertStopFromDomainToDTO_SatisfiesThePublishedContract(t *testing.T) {
+	t.Run("visit duration above the protobuf limit", func(t *testing.T) {
+		stop := contractValidStop()
+		// visit_duration_minutes is a SMALLINT (> 0) in PostgreSQL and the
+		// domain validator accepts the whole non-negative range.
+		stop.VisitDurationMinutes = 1440
+
+		require.NoError(t, protovalidate.Validate(convertStopFromDomainToDTO(stop)))
+	})
+
+	t.Run("opening at midnight", func(t *testing.T) {
+		stop := contractValidStop()
+		stop.WorkingHours = []domain.WorkingHours{{
+			Date:     time.Now().Add(24 * time.Hour),
+			OpensAt:  new(0),
+			ClosesAt: new(60),
+		}}
+
+		require.NoError(t, protovalidate.Validate(convertStopFromDomainToDTO(stop)))
+	})
 }
 
 func TestWorkingHoursDomainToDTO_Empty(t *testing.T) {

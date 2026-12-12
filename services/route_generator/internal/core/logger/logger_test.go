@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 
@@ -120,6 +121,40 @@ func TestNewLogger(t *testing.T) {
 		require.NotContains(t, string(data), "too verbose")
 		require.Contains(t, string(data), "kept")
 	})
+}
+
+// NewLogger opens the log folder with os.OpenRoot but never closes that root
+// handle: Logger.Close only closes the log file. The directory descriptor is
+// released only when the garbage collector runs the os.File finalizer.
+func TestNewLogger_ClosesTheRootDirectory(t *testing.T) {
+	const fdDir = "/proc/self/fd"
+	if _, err := os.Stat(fdDir); err != nil {
+		t.Skip("counting file descriptors requires /proc")
+	}
+
+	// Keep the finalizers from hiding the leak while the test measures it.
+	gcPercent := debug.SetGCPercent(-1)
+	t.Cleanup(func() { debug.SetGCPercent(gcPercent) })
+
+	countFDs := func() int {
+		entries, err := os.ReadDir(fdDir)
+		require.NoError(t, err)
+		return len(entries)
+	}
+
+	before := countFDs()
+	for range 5 {
+		logger, err := NewLogger(Config{Level: "DEBUG", Folder: t.TempDir()})
+		require.NoError(t, err)
+		require.NoError(t, logger.Close())
+	}
+
+	require.LessOrEqual(
+		t,
+		countFDs(),
+		before,
+		"closing the logger must also release the root directory descriptor",
+	)
 }
 
 func TestClose(t *testing.T) {

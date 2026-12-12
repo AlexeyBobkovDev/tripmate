@@ -317,6 +317,16 @@ func TestValidateRouteDayDate(t *testing.T) {
 	}
 }
 
+// A route day date is a calendar date: generateItinerary builds it as
+// midnight. Comparing it as an instant against time.Now() rejects the current
+// day for its whole length, so a route generated for today can never be valid.
+func TestValidateRouteDayDate_AcceptsTheCurrentDay(t *testing.T) {
+	now := time.Now().UTC()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+
+	require.NoError(t, validateRouteDayDate(today), "a route day on the current calendar date is not in the past")
+}
+
 func TestValidateRouteDayDayNumber(t *testing.T) {
 	tests := []struct {
 		want      error

@@ -3,6 +3,7 @@ package users_postgres_repository
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -310,4 +311,14 @@ func TestUsersRepository_PatchUser_ErrConflict(t *testing.T) {
 	require.ErrorIs(t, err, core_errors.ErrConflict)
 	require.ErrorIs(t, err, core_postgres_pool_errors.ErrNoRows)
 	require.Nil(t, actualUser)
+}
+
+// A successful patch must refresh app.users.updated_at, otherwise clients keep
+// seeing the creation timestamp after a modification (soft deletes already set
+// it explicitly).
+func TestUsersRepository_PatchUserQuery_BumpsUpdatedAt(t *testing.T) {
+	setClause, _, found := strings.Cut(patchUserQuery, "WHERE")
+	require.True(t, found)
+
+	require.Contains(t, strings.ToUpper(setClause), "UPDATED_AT")
 }

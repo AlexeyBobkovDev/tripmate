@@ -104,3 +104,48 @@ func TestRoutesRepository_CreateRoute_Integration_InvalidTrip_ForeignKeyViolatio
 	require.ErrorIs(t, err, core_postgres_pool_errors.ErrViolatedForeignKey)
 	require.Nil(t, createdRoute)
 }
+
+// Working hours carry a date and an opening-hours status in the domain, and
+// CreateRoute returns them. They must survive a database round trip as well,
+// otherwise POST and GET return different representations of the same stop.
+func TestRoutesRepository_CreateRoute_Integration_WorkingHoursRoundTrip(t *testing.T) {
+	checkIfDatabaseIsDirty(t)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	routesRepository := NewRoutesRepository(poolForIntegrationTesting)
+	trip := newTripForRoutes(t, ctx)
+
+	routeCreate := routeCreateFixture(1)
+	for ind := range routeCreate.Days[0].Stops {
+		routeCreate.Days[0].Stops[ind].OpeningHoursStatus = domain.OpeningHoursStatusKnown
+	}
+	opensAt, closesAt := 540, 1080
+	workingDate := routeCreate.Days[0].Date
+	routeCreate.Days[0].Stops[0].WorkingHours = []domain.WorkingHours{
+		{
+			Date:   workingDate,
+			Status: domain.OpeningHoursStatusKnown,
+			OpeningHours: domain.OpeningHours{
+				OpensAt:  &opensAt,
+				ClosesAt: &closesAt,
+			},
+		},
+	}
+
+	createdRoute, err := routesRepository.CreateRoute(ctx, trip.OwnerID, trip, routeCreate)
+	require.NoError(t, err)
+	require.NotNil(t, createdRoute)
+
+	retrievedRoute, err := routesRepository.GetRoute(ctx, trip.ID, createdRoute.ID)
+	require.NoError(t, err)
+	require.NotNil(t, retrievedRoute)
+
+	require.Equal(
+		t,
+		createdRoute.Days[0].Stops[0].WorkingHours,
+		retrievedRoute.Days[0].Stops[0].WorkingHours,
+		"working hours must round-trip through PostgreSQL",
+	)
+}

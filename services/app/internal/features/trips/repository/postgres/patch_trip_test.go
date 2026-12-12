@@ -3,6 +3,7 @@ package trips_postgres_repository
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -782,4 +783,14 @@ func TestTripsRepository_PatchTrip_MealRequirementInvalidEndTime(t *testing.T) {
 
 	require.ErrorIs(t, err, core_errors.ErrInvalidTripEndTime)
 	assert.Nil(t, actualTrip)
+}
+
+// A successful patch must refresh app.trips.updated_at, otherwise clients keep
+// seeing the creation timestamp after a modification (soft deletes already set
+// it explicitly).
+func TestTripsRepository_PatchTripQuery_BumpsUpdatedAt(t *testing.T) {
+	setClause, _, found := strings.Cut(patchTripQuery, "WHERE")
+	require.True(t, found)
+
+	require.Contains(t, strings.ToUpper(setClause), "UPDATED_AT")
 }

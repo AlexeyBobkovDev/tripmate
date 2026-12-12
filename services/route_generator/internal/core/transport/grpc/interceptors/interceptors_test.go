@@ -77,6 +77,30 @@ func TestRequestIDInterceptor(t *testing.T) {
 	require.NotEqual(t, requestIDs[0], requestIDs[1], "each request must receive a unique request ID")
 }
 
+// The interceptor only needs to add a request ID; replacing the metadata drops
+// every client header (authorization, trace propagation, custom metadata).
+func TestRequestIDInterceptor_PreservesIncomingMetadata(t *testing.T) {
+	interceptor := RequestIDInterceptor()
+	ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs(
+		"authorization", "Bearer token",
+		"x-custom", "value",
+	))
+
+	handler := func(ctx context.Context, req any) (any, error) {
+		md, ok := metadata.FromIncomingContext(ctx)
+		require.True(t, ok)
+		require.Equal(t, []string{"Bearer token"}, md.Get("authorization"))
+		require.Equal(t, []string{"value"}, md.Get("x-custom"))
+		require.Len(t, md.Get("X-Request-ID"), 1)
+		return req, nil
+	}
+
+	response, err := interceptor(ctx, "request", unaryInfo(), handler)
+
+	require.NoError(t, err)
+	require.Equal(t, "request", response)
+}
+
 func TestTraceInterceptor(t *testing.T) {
 	logger := newTestLogger(t)
 	interceptor := TraceInterceptor()

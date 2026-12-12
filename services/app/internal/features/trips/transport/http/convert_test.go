@@ -1,6 +1,7 @@
 package trips_transport_http
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -38,6 +39,34 @@ func TestTripDTOFromDomain_MealDurationConversionDoesNotMutateSource(t *testing.
 	assert.Equal(t, expectedDuration, first.MealRequirements[0].Duration)
 	assert.Equal(t, expectedDuration, second.MealRequirements[0].Duration)
 	assert.Equal(t, originalDuration, trip.MealRequirements[0].Duration)
+}
+
+// The request DTO accepts duration_minutes in minutes, and the domain stores
+// the same value as a time.Duration. When a trip is returned to the client the
+// field keeps its duration_minutes name, so it must be encoded in minutes too;
+// encoding the raw time.Duration writes nanoseconds.
+func TestTripResponse_MealDurationIsEncodedInMinutes(t *testing.T) {
+	trip := testTripResponse()
+	trip.MealRequirements = []domain.MealRequirement{
+		{
+			Type:     domain.MealBreakfast,
+			Window:   domain.TimeWindow{Start: "08:00", End: "10:00"},
+			Duration: 90 * time.Minute,
+			Budget:   domain.Money{AmountMinorUnits: 50000, Currency: "RUB"},
+		},
+	}
+
+	raw, err := json.Marshal(tripDTOFromDomain(&trip))
+	require.NoError(t, err)
+
+	var body struct {
+		MealRequirements []struct {
+			DurationMinutes int64 `json:"duration_minutes"`
+		} `json:"meal_requirements"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &body))
+	require.Len(t, body.MealRequirements, 1)
+	assert.Equal(t, int64(90), body.MealRequirements[0].DurationMinutes)
 }
 
 func TestTripDTOFromDomain_MapsTripFields(t *testing.T) {

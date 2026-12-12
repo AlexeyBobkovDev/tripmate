@@ -159,6 +159,20 @@ func TestDailyScheduleDomainToDTO(t *testing.T) {
 	assert.True(t, dto.EndTime.AsTime().Equal(parsedEnd))
 }
 
+// parseTimeString returns a time in year 0, but google.protobuf.Timestamp is
+// only valid from 0001-01-01. Wrapping such a time with timestamppb.New builds
+// an invalid timestamp that violates the protobuf contract sent over gRPC.
+func TestDailyScheduleDomainToDTO_ProducesValidTimestamps(t *testing.T) {
+	dto, err := dailyScheduleDomainToDTO(domain.DailySchedule{
+		StartTime: "09:00",
+		EndTime:   "18:00",
+	})
+	require.NoError(t, err)
+
+	require.NoError(t, dto.StartTime.CheckValid())
+	require.NoError(t, dto.EndTime.CheckValid())
+}
+
 func TestBudgetDomainToDTO(t *testing.T) {
 	dto := budgetDomainToDTO(domain.Money{AmountMinorUnits: 1500000, Currency: "RUB"})
 

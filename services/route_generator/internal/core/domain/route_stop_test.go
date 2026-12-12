@@ -9,6 +9,15 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
+// opening_hours_status is persisted as an enum, but Validate never checks it:
+// any string passes and only fails later when it reaches the database.
+func TestRouteStop_Validate_RejectsUnknownOpeningHoursStatus(t *testing.T) {
+	stop := validStop(time.Now().Add(24 * time.Hour))
+	stop.OpeningHoursStatus = OpeningHoursStatus("sometimes-open")
+
+	require.ErrorIs(t, stop.Validate(), core_errors.ErrUnsupportedOpeningHoursStatus)
+}
+
 func TestRouteStop_Validate(t *testing.T) {
 	futureDate := time.Now().Add(24 * time.Hour)
 

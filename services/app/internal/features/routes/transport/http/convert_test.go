@@ -1,6 +1,7 @@
 package routes_transport_http
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -48,6 +49,23 @@ func TestRouteDTOFromDomain_MapsRouteFields(t *testing.T) {
 	assert.Equal(t, route.Days[0].Legs[0].TravelMode, dto.Days[0].Legs[0].TravelMode)
 	assert.Equal(t, route.Days[0].Legs[0].Distance, dto.Days[0].Legs[0].Distance)
 	assert.Equal(t, route.Days[0].Legs[0].Duration, dto.Days[0].Legs[0].Duration)
+}
+
+// TripID identifies the trip a route belongs to. Serializing it as
+// "owner_id" makes clients believe the value is a user id, and the routes API
+// has no owner field at all.
+func TestRouteResponse_TripIDIsSerializedAsTripID(t *testing.T) {
+	response := RouteResponse{TripID: 42}
+
+	raw, err := json.Marshal(response)
+	require.NoError(t, err)
+
+	var body map[string]any
+	require.NoError(t, json.Unmarshal(raw, &body))
+
+	assert.EqualValues(t, 42, body["trip_id"])
+	_, hasOwnerID := body["owner_id"]
+	assert.False(t, hasOwnerID, "TripID must not be exposed as owner_id")
 }
 
 func TestRouteDTOFromDomain_EmptyDaysStaysEmpty(t *testing.T) {

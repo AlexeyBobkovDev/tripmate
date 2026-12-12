@@ -129,6 +129,85 @@ func TestGenerateRouteGRPCTransport_GenerateRoute(t *testing.T) {
 	})
 }
 
+// A route for the current day is a legitimate result (the trip start may be
+// later today), but the day date is a calendar date built at midnight, while
+// the response contract requires a timestamp strictly after now.
+func TestGenerateRouteGRPCTransport_SameDayRouteIsAccepted(t *testing.T) {
+	ctrl := gomock.NewController(t)
+
+	now := time.Now()
+	dayDate := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+	stopStart := now.Add(time.Hour)
+	generatedRoute := &domain.Route{
+		Status: domain.RouteStatusGenerated,
+		Days: []domain.RouteDay{{
+			ID:        1,
+			Date:      dayDate,
+			DayNumber: 1,
+			Stops: []domain.RouteStop{{
+				PlaceID:              1,
+				Position:             1,
+				Name:                 "Museum",
+				Description:          "Art museum",
+				Categories:           []domain.Category{domain.CategoryMuseum},
+				Interests:            []domain.Interest{domain.InterestHistory},
+				Address:              "Museum st.",
+				VisitDurationMinutes: 60,
+				Coordinates:          domain.Coordinates{Latitude: 56.1, Longitude: 44.2},
+				ArrivalTime:          stopStart,
+				DepartureTime:        stopStart.Add(time.Hour),
+			}},
+			Legs: []domain.RouteLeg{{
+				ID:         1,
+				FromStopID: 1,
+				ToStopID:   2,
+				TravelMode: domain.TravelModeWalking,
+				Distance:   1000,
+				Duration:   time.Hour,
+			}},
+		}},
+	}
+
+	mockService := mocks.NewMockGenerateRouteService(ctrl)
+	mockService.EXPECT().
+		GenerateRoute(gomock.Any(), gomock.Any()).
+		Return(generatedRoute, nil)
+	transport := transport_grpc_generate_route.NewGenerateRouteServer(mockService)
+
+	request := newTripRequest()
+	request.StartDate = timestamppb.New(now)
+	request.EndDate = timestamppb.New(now)
+	request.DailySchedule = &route_generator_common_v1.DailySchedule{
+		StartTime: timestamppb.New(time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)),
+		EndTime:   timestamppb.New(time.Date(now.Year(), now.Month(), now.Day(), 23, 59, 0, 0, time.UTC)),
+	}
+
+	response, err := runWithValidation(transport, request)
+
+	require.NoError(t, err, "a route whose day is the current date must pass response validation")
+	require.NotNil(t, response)
+}
+
+// A status error returned by the service already carries its gRPC code and
+// message. Rebuilding it from err.Error() embeds the whole "rpc error: code =
+// ... desc = ..." rendering into the client-facing message.
+func TestGenerateRouteGRPCTransport_DoesNotDoubleWrapStatusErrors(t *testing.T) {
+	ctrl := gomock.NewController(t)
+
+	mockService := mocks.NewMockGenerateRouteService(ctrl)
+	mockService.EXPECT().
+		GenerateRoute(gomock.Any(), gomock.Any()).
+		Return(nil, status.Error(codes.InvalidArgument, "invalid trip data"))
+	transport := transport_grpc_generate_route.NewGenerateRouteServer(mockService)
+
+	response, err := transport.GenerateRoute(context.Background(), newTripRequest())
+
+	require.Nil(t, response)
+	require.Error(t, err)
+	require.Equal(t, codes.InvalidArgument, status.Code(err))
+	require.Equal(t, "invalid trip data", status.Convert(err).Message())
+}
+
 // runWithValidation exercises the request exactly as the production server does:
 // the validation interceptor runs before the transport handler. Calling the bare
 // handler (as the previous version of this test did) never validates anything and

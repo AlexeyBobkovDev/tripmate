@@ -91,6 +91,58 @@ func TestTripsRepository_GetTrip_ScheduleRoundTrip(t *testing.T) {
 	assert.Equal(t, expectedTrip.DailySchedule, actualTrip.DailySchedule)
 }
 
+// pgx decodes a timestamptz into time.Local, so the location of the scanned
+// value depends on the process time zone. The repository must format the same
+// instant it stored (the wall clock written by CreateTrip/PatchTrip), not the
+// driver's local representation, otherwise the schedule shifts whenever the
+// service runs outside UTC.
+func TestTripsRepository_GetTrip_ScheduleIsIndependentOfScanLocation(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockRow := mocks.NewMockRow(ctrl)
+	mockPool := mocks.NewMockPool(ctrl)
+	tripsRepository := NewTripsRepository(mockPool)
+
+	expectedTrip := testTripFixture()
+	expectedTrip.DailySchedule = domain.DailySchedule{
+		StartTime: "09:00",
+		EndTime:   "18:00",
+	}
+
+	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
+	mockPool.
+		EXPECT().
+		QueryRow(gomock.Any(), getTripQuery, gomock.Any(), gomock.Any()).
+		Return(mockRow)
+
+	fillScan := fillTripScan(t, expectedTrip)
+	// Non-UTC location, as returned by pgx when time.Local is not UTC.
+	scanLocation := time.FixedZone("UTC+3", 3*60*60)
+	mockRow.EXPECT().
+		Scan(anyArgs(tripScanDestinationsAmount)...).
+		DoAndReturn(func(dest ...any) error {
+			if err := fillScan(dest...); err != nil {
+				return err
+			}
+			*dest[9].(*time.Time) = dest[9].(*time.Time).In(scanLocation)
+			*dest[10].(*time.Time) = dest[10].(*time.Time).In(scanLocation)
+			return nil
+		})
+
+	mockMealRows := mocks.NewMockRows(ctrl)
+	mockPool.EXPECT().
+		Query(gomock.Any(), getTripMealRequirementsQuery, gomock.Any()).
+		Return(mockMealRows, nil)
+	mockMealRows.EXPECT().Next().Return(false).AnyTimes()
+	mockMealRows.EXPECT().Err().Return(nil)
+	mockMealRows.EXPECT().Close()
+
+	actualTrip, err := tripsRepository.GetTrip(context.Background(), int64(1), int64(1))
+
+	require.NoError(t, err)
+	require.NotNil(t, actualTrip)
+	assert.Equal(t, expectedTrip.DailySchedule, actualTrip.DailySchedule)
+}
+
 func TestTripsRepository_GetTrip_ScanError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockRow := mocks.NewMockRow(ctrl)

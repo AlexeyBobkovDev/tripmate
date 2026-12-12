@@ -12,6 +12,7 @@ import (
 	"go.uber.org/mock/gomock"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
+	core_postgres_pool "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/repository/postgres/pool"
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/repository/postgres/pool/mocks"
 	generate_route_service "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/service"
 )
@@ -217,6 +218,29 @@ func TestFindCandidates_PlacesRowsErrNoRowsIsIgnored(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Empty(t, places)
+}
+
+// OPTIMEOUT is a required setting and the pool exposes it so that database
+// operations can be bounded. FindCandidates never asks for it, so a stalled
+// query keeps the RPC alive until the client gives up.
+func TestFindCandidates_BoundsTheQueryByTheOperationTimeout(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+
+	mockPool.EXPECT().OpTimeout().Return(time.Minute).AnyTimes()
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetPlaces, gomock.Any(), gomock.Any()).
+		DoAndReturn(func(ctx context.Context, _ string, _ ...any) (core_postgres_pool.Rows, error) {
+			_, hasDeadline := ctx.Deadline()
+			require.True(t, hasDeadline, "the database query must be bounded by the configured OPTIMEOUT")
+			return nil, errors.New("stop after the deadline check")
+		})
+
+	_, _ = repository.FindCandidates(
+		context.Background(),
+		generate_route_service.FindCandidatesCriteria{},
+	)
 }
 
 // placeRowExpectation prepares a single place so that the opening-hours

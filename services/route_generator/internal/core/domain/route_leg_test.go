@@ -9,6 +9,21 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
+// A leg connects two different stops. validateStopsAndLegs already rejects
+// from == to, but RouteLeg.Validate itself accepts a self-loop.
+func TestRouteLeg_Validate_RejectsSelfLoop(t *testing.T) {
+	leg := RouteLeg{
+		ID:         1,
+		FromStopID: 1,
+		ToStopID:   1,
+		TravelMode: TravelModeWalking,
+		Distance:   5,
+		Duration:   10 * time.Minute,
+	}
+
+	require.ErrorIs(t, leg.Validate(), core_errors.ErrInvalidRouteLegStopReference)
+}
+
 func TestRouteLeg_Validate(t *testing.T) {
 	tests := []struct {
 		wantErr error
