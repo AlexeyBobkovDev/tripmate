@@ -60,9 +60,9 @@ func FromContext(ctx context.Context) *Logger {
 	return log
 }
 
-func NewLogger(config Config) (*Logger, error) {
+func NewLogger(config Config) (zapLogger *Logger, err error) {
 	zapLvl := zap.NewAtomicLevel()
-	if err := zapLvl.UnmarshalText([]byte(config.Level)); err != nil {
+	if err = zapLvl.UnmarshalText([]byte(config.Level)); err != nil {
 		return nil, fmt.Errorf("parse log level %q: %w", config.Level, err)
 	}
 
@@ -81,7 +81,23 @@ func NewLogger(config Config) (*Logger, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open log folder %q: %w", folder, err)
 	}
-	defer root.Close()
+	defer func() {
+		if errRootClose := root.Close(); errRootClose != nil {
+			err = errors.Join(
+				err,
+				fmt.Errorf("close log folder %q: %w", folder, errRootClose),
+			)
+		}
+		if err != nil && zapLogger != nil && zapLogger.file != nil {
+			if errCloseFile := zapLogger.file.Close(); errCloseFile != nil {
+				err = errors.Join(
+					err,
+					fmt.Errorf("close log file %q: %w", logFilePath, errCloseFile),
+				)
+			}
+			zapLogger = nil
+		}
+	}()
 	file, err := root.OpenFile(
 		logFilePath,
 		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
@@ -101,10 +117,10 @@ func NewLogger(config Config) (*Logger, error) {
 		zapcore.NewCore(zapEncoder, zapcore.AddSync(file), zapLvl),
 	)
 
-	zapLogger := zap.New(core, zap.AddCaller())
+	zapLog := zap.New(core, zap.AddCaller())
 
 	return &Logger{
-		Logger: zapLogger,
+		Logger: zapLog,
 		file:   file,
 	}, nil
 }
