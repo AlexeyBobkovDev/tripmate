@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"encoding/json"
 	"time"
 
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -19,6 +20,15 @@ type MealRequirement struct {
 	Type     MealType      `json:"meal_type"                               example:"breakfast"`
 	Budget   Money         `json:"budget"`
 	Duration time.Duration `json:"duration_minutes"  swaggertype:"integer" example:"60"`
+}
+
+func (m MealRequirement) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		Window   TimeWindow `json:"window"`
+		Type     MealType   `json:"meal_type"`
+		Budget   Money      `json:"budget"`
+		Duration int64      `json:"duration_minutes"`
+	}{m.Window, m.Type, m.Budget, int64(m.Duration / time.Minute)})
 }
 
 func (ml *MealRequirement) Validate() error {
