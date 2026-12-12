@@ -276,6 +276,60 @@ func TestTripsService_PatchTrip_RejectsMultiDayDates(t *testing.T) {
 	assert.True(t, existingTrip.EndDate.Equal(startDate))
 }
 
+func TestTripsService_PatchTrip_PatchRepositoryError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockRepo := mocks.NewMockTripsRepository(ctrl)
+	srv := NewTripsService(mockRepo)
+
+	startDate := time.Now().Add(24 * time.Hour)
+	existingTrip := &domain.Trip{
+		ID:               1,
+		OwnerID:          1,
+		Version:          1,
+		Name:             "Old Trip",
+		PlanningArea:     "Moscow",
+		StartCoordinates: domain.Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+		StartDate:        startDate,
+		EndDate:          startDate,
+		DailySchedule:    domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"},
+		MealRequirements: []domain.MealRequirement{},
+		Budget:           domain.Money{AmountMinorUnits: 100000, Currency: "RUB"},
+		Interests:        []domain.Interest{domain.InterestHistory},
+		TimeZone:         "Europe/Moscow",
+		CreatedAt:        time.Now().Add(-72 * time.Hour),
+		UpdatedAt:        time.Now().Add(-72 * time.Hour),
+	}
+
+	newName := "Updated Trip"
+	tripPatch := domain.NewTripPatch(
+		1,
+		1,
+		domain.Nullable[string]{Value: &newName, Set: true},
+		domain.Nullable[string]{Value: nil, Set: false},
+		domain.Nullable[domain.Coordinates]{Value: nil, Set: false},
+		domain.Nullable[time.Time]{Value: nil, Set: false},
+		domain.Nullable[time.Time]{Value: nil, Set: false},
+		domain.Nullable[domain.DailySchedule]{Value: nil, Set: false},
+		domain.Nullable[[]domain.MealRequirement]{Value: nil, Set: false},
+		domain.Nullable[domain.Money]{Value: nil, Set: false},
+		domain.Nullable[[]domain.Interest]{Value: nil, Set: false},
+		domain.Nullable[string]{Value: nil, Set: false},
+	)
+
+	patchErr := errors.New("patch repository error")
+
+	mockRepo.EXPECT().
+		GetTrip(context.Background(), int64(1), int64(1)).
+		Return(existingTrip, nil)
+	mockRepo.EXPECT().
+		PatchTrip(context.Background(), int64(1), int64(1), gomock.Any()).
+		Return(nil, patchErr)
+
+	res, err := srv.PatchTrip(context.Background(), int64(1), int64(1), tripPatch)
+	require.ErrorIs(t, err, patchErr)
+	assert.Nil(t, res)
+}
+
 func TestTripsService_PatchTrip_RepositoryError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 

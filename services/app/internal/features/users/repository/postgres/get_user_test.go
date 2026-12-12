@@ -11,6 +11,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
+	core_postgres_pool_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/errors"
 	pool_mocks "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/mocks"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
 )
@@ -128,6 +130,7 @@ func TestUsersRepository_GetUser_ScanError(t *testing.T) {
 		name          string
 		scanError     error
 		errorContains []string
+		errorIs       []error
 	}{
 		{
 			name:          "database error",
@@ -143,6 +146,12 @@ func TestUsersRepository_GetUser_ScanError(t *testing.T) {
 			name:          "context timeout",
 			scanError:     context.DeadlineExceeded,
 			errorContains: []string{"get user", "deadline exceeded"},
+		},
+		{
+			name:          "mapped no rows becomes not found",
+			scanError:     core_postgres_pool_errors.ErrNoRows,
+			errorContains: []string{"get user"},
+			errorIs:       []error{core_errors.ErrNotFound},
 		},
 	}
 
@@ -179,6 +188,9 @@ func TestUsersRepository_GetUser_ScanError(t *testing.T) {
 
 			for _, expected := range tt.errorContains {
 				require.ErrorContains(t, err, expected)
+			}
+			for _, expected := range tt.errorIs {
+				require.ErrorIs(t, err, expected)
 			}
 		})
 	}

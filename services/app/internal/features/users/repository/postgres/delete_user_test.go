@@ -241,6 +241,47 @@ func TestUsersRepository_DeleteUser_CommitError(t *testing.T) {
 	require.ErrorIs(t, err, txCommitError)
 }
 
+func TestUsersRepository_DeleteUser_RollbackErrorIsJoined(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockCommandTag := mocks.NewMockCommandTag(ctrl)
+	mockTx := mocks.NewMockTx(ctrl)
+	mockPool := mocks.NewMockPool(ctrl)
+	usersRepository := NewUsersRepository(mockPool)
+
+	userID := int64(1)
+	txExecError := errors.New("Tx exec error")
+	rollbackError := errors.New("rollback error")
+
+	mockPool.
+		EXPECT().
+		OpTimeout().
+		Return(5 * time.Second)
+
+	mockTx.
+		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteUserQuery,
+			userID,
+		).
+		Return(mockCommandTag, txExecError)
+	mockTx.
+		EXPECT().
+		Rollback(gomock.Any()).
+		Return(rollbackError)
+
+	mockPool.
+		EXPECT().
+		Begin(
+			gomock.Any(),
+		).
+		Return(mockTx, nil)
+
+	err := usersRepository.DeleteUser(context.Background(), userID)
+	require.ErrorIs(t, err, txExecError)
+	require.ErrorIs(t, err, rollbackError)
+}
+
 func TestUsersRepository_DeleteUser_UserNotFound(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockCommandTag := mocks.NewMockCommandTag(ctrl)

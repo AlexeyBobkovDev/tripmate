@@ -41,6 +41,34 @@ func TestNewLogger(t *testing.T) {
 		require.Nil(t, logger)
 	})
 
+	t.Run("relative folder with a removed working directory fails", func(t *testing.T) {
+		dir := t.TempDir()
+		t.Chdir(dir)
+		require.NoError(t, os.RemoveAll(dir))
+
+		logger, err := NewLogger(Config{Level: "DEBUG", Folder: "logs"})
+
+		require.Error(t, err)
+		require.Nil(t, logger)
+		require.ErrorContains(t, err, "resolve log folder")
+	})
+
+	t.Run("unreadable folder fails to open", func(t *testing.T) {
+		if os.Geteuid() == 0 {
+			t.Skip("root can open directories without read permission")
+		}
+
+		folder := t.TempDir()
+		require.NoError(t, os.Chmod(folder, 0o300))
+		t.Cleanup(func() { _ = os.Chmod(folder, 0o700) })
+
+		logger, err := NewLogger(Config{Level: "DEBUG", Folder: folder})
+
+		require.Error(t, err)
+		require.Nil(t, logger)
+		require.ErrorContains(t, err, "open log folder")
+	})
+
 	t.Run("file creation failure is returned", func(t *testing.T) {
 		if os.Geteuid() == 0 {
 			t.Skip("root can write into read-only directories")

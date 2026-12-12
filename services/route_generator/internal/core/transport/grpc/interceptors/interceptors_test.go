@@ -12,6 +12,7 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
+	route_generator_api_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1"
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/logger"
 )
 
@@ -153,6 +154,84 @@ func TestTraceInterceptor(t *testing.T) {
 		require.Nil(t, response)
 		require.Equal(t, codes.Internal, status.Code(err))
 		require.ErrorContains(t, err, "multiple X-Request-ID keys")
+	})
+}
+
+func TestValidationInterceptor(t *testing.T) {
+	interceptor := Validation()
+
+	validRequest := func() *route_generator_api_v1.GenerateRouteRequest {
+		return &route_generator_api_v1.GenerateRouteRequest{
+			Name:         "Trip",
+			PlanningArea: "Moscow",
+			Interests:    []route_generator_api_v1.Interest{route_generator_api_v1.Interest_INTEREST_HISTORY},
+			TimeZone:     "Europe/Moscow",
+		}
+	}
+
+	t.Run("rejects a request that is not a protobuf message", func(t *testing.T) {
+		response, err := interceptor(context.Background(), "request", unaryInfo(), func(ctx context.Context, req any) (any, error) {
+			t.Fatal("handler must not be called")
+			return nil, nil
+		})
+
+		require.Nil(t, response)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+		require.Equal(t, "request is not a protobuf message", status.Convert(err).Message())
+	})
+
+	t.Run("rejects an invalid request before calling the handler", func(t *testing.T) {
+		response, err := interceptor(context.Background(), &route_generator_api_v1.GenerateRouteRequest{}, unaryInfo(), func(ctx context.Context, req any) (any, error) {
+			t.Fatal("handler must not be called")
+			return nil, nil
+		})
+
+		require.Nil(t, response)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+		require.Contains(t, status.Convert(err).Message(), "invalid request")
+	})
+
+	t.Run("passes a valid request and response through", func(t *testing.T) {
+		request := validRequest()
+
+		response, err := interceptor(context.Background(), request, unaryInfo(), func(ctx context.Context, req any) (any, error) {
+			require.Same(t, request, req)
+			return request, nil
+		})
+
+		require.NoError(t, err)
+		require.Same(t, request, response)
+	})
+
+	t.Run("propagates the handler error", func(t *testing.T) {
+		handlerErr := status.Error(codes.NotFound, "not found")
+
+		response, err := interceptor(context.Background(), validRequest(), unaryInfo(), func(ctx context.Context, req any) (any, error) {
+			return nil, handlerErr
+		})
+
+		require.Nil(t, response)
+		require.Equal(t, handlerErr, err)
+	})
+
+	t.Run("rejects a response that is not a protobuf message", func(t *testing.T) {
+		response, err := interceptor(context.Background(), validRequest(), unaryInfo(), func(ctx context.Context, req any) (any, error) {
+			return "response", nil
+		})
+
+		require.Nil(t, response)
+		require.Equal(t, codes.Internal, status.Code(err))
+		require.Equal(t, "unknown response is not a proto message", status.Convert(err).Message())
+	})
+
+	t.Run("rejects an invalid response", func(t *testing.T) {
+		response, err := interceptor(context.Background(), validRequest(), unaryInfo(), func(ctx context.Context, req any) (any, error) {
+			return &route_generator_api_v1.GenerateRouteRequest{}, nil
+		})
+
+		require.Nil(t, response)
+		require.Equal(t, codes.Internal, status.Code(err))
+		require.Contains(t, status.Convert(err).Message(), "validate response")
 	})
 }
 

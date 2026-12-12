@@ -121,6 +121,31 @@ func TestTripsRepository_GetTrips_ScanError(t *testing.T) {
 	assert.Nil(t, trips)
 }
 
+func TestTripsRepository_GetTrips_RowsErr(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockRows := mocks.NewMockRows(ctrl)
+	mockPool := mocks.NewMockPool(ctrl)
+	tripsRepository := NewTripsRepository(mockPool)
+
+	rowsError := errors.New("rows error")
+
+	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
+	mockPool.EXPECT().
+		Query(gomock.Any(), getTripsQuery, int64(1)).
+		Return(mockRows, nil)
+
+	gomock.InOrder(
+		mockRows.EXPECT().Next().Return(false),
+		mockRows.EXPECT().Err().Return(rowsError),
+	)
+	mockRows.EXPECT().Close()
+
+	trips, err := tripsRepository.GetTrips(context.Background(), int64(1))
+
+	require.ErrorIs(t, err, rowsError)
+	assert.Nil(t, trips)
+}
+
 func TestTripsRepository_GetTrips_NoRowsError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockRows := mocks.NewMockRows(ctrl)

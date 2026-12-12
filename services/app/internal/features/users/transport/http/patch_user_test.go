@@ -9,8 +9,10 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 	core_http_types "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/types"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/users/transport/http/mocks"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/testutils"
@@ -115,6 +117,12 @@ func TestPatchUserRequest_Validate(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("nil request returns nil request error", func(t *testing.T) {
+		var request *PatchUserRequest
+
+		require.ErrorIs(t, request.Validate(), core_errors.ErrNilPatchUserRequest)
+	})
 }
 
 func TestUsersTransportHTTP_PatchUser_ServiceError(t *testing.T) {

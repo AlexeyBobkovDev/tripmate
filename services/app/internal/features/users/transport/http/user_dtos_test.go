@@ -26,6 +26,12 @@ func TestCreateUserRequest_Validate(t *testing.T) {
 		require.Error(t, err)
 		require.ErrorIs(t, err, core_errors.ErrInvalidBirthDateFormat)
 	})
+
+	t.Run("nil request returns nil request error", func(t *testing.T) {
+		var request *CreateUserRequest
+
+		require.ErrorIs(t, request.Validate(), core_errors.ErrNilCreateUserRequest)
+	})
 }
 
 func TestCreateUserDomainFromDTO(t *testing.T) {

@@ -2,16 +2,33 @@ package core_app
 
 import (
 	"context"
+	"net"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/logger"
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/repository/postgres/pool/mocks"
 	core_server "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/transport/grpc/server"
 )
+
+func freeAddr(t *testing.T) string {
+	t.Helper()
+
+	var listenConfig net.ListenConfig
+
+	listener, err := listenConfig.Listen(t.Context(), "tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	addr := listener.Addr().String()
+	require.NoError(t, listener.Close())
+
+	return addr
+}
 
 func setLoggerEnv(t *testing.T) {
 	t.Helper()
@@ -61,6 +78,22 @@ func TestApplication_Close(t *testing.T) {
 		require.NoError(t, app.Close())
 	})
 
+	t.Run("closes the pool when the logger is nil", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		mockPool := mocks.NewMockPool(ctrl)
+		mockPool.EXPECT().Close()
+
+		app := &Application{Pool: mockPool}
+
+		require.NoError(t, app.Close())
+	})
+
+	t.Run("closes the logger when the pool is nil", func(t *testing.T) {
+		app := &Application{Logger: newTestLogger(t)}
+
+		require.NoError(t, app.Close())
+	})
+
 	t.Run("returns the logger close error", func(t *testing.T) {
 		logger := newTestLogger(t)
 		require.NoError(t, logger.Close())
@@ -81,6 +114,52 @@ func TestApplication_Run(t *testing.T) {
 
 	require.Error(t, err)
 	require.ErrorContains(t, err, "listen on tcp address")
+}
+
+func TestApplication_Run_GracefulShutdown(t *testing.T) {
+	logger := newTestLogger(t)
+	t.Cleanup(func() { _ = logger.Close() })
+
+	addr := freeAddr(t)
+	server := core_server.NewGRPCServer(core_server.Config{Addr: addr}, logger)
+	server.RegisterHealth()
+	app := &Application{Logger: logger, server: server}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	done := make(chan error, 1)
+	go func() {
+		done <- app.Run(ctx)
+	}()
+
+	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	require.NoError(t, err)
+	defer func() { _ = conn.Close() }()
+
+	client := healthpb.NewHealthClient(conn)
+	require.Eventually(t, func() bool {
+		select {
+		case err := <-done:
+			t.Fatalf("server stopped before becoming ready: %v", err)
+		default:
+		}
+
+		checkCtx, checkCancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+		defer checkCancel()
+
+		response, err := client.Check(checkCtx, &healthpb.HealthCheckRequest{})
+		return err == nil && response.GetStatus() == healthpb.HealthCheckResponse_SERVING
+	}, 5*time.Second, 20*time.Millisecond)
+
+	cancel()
+
+	select {
+	case err := <-done:
+		require.NoError(t, err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("server did not stop after context cancellation")
+	}
 }
 
 func TestNewApplication_LoggerFailure(t *testing.T) {

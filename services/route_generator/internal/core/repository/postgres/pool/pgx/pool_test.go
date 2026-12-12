@@ -10,11 +10,22 @@ import (
 )
 
 func TestWithOperationTimeout(t *testing.T) {
-	pool := &Pool{}
+	for _, tt := range []struct {
+		name    string
+		timeout time.Duration
+	}{
+		{name: "positive timeout", timeout: 15 * time.Second},
+		{name: "zero timeout is stored as-is", timeout: 0},
+		{name: "negative timeout is stored as-is", timeout: -time.Second},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			pool := &Pool{}
 
-	WithOperationTimeout(15 * time.Second)(pool)
+			WithOperationTimeout(tt.timeout)(pool)
 
-	require.Equal(t, 15*time.Second, pool.OpTimeout())
+			require.Equal(t, tt.timeout, pool.OpTimeout())
+		})
+	}
 }
 
 func TestNewPool_ConfigurationErrors(t *testing.T) {
@@ -30,6 +41,14 @@ func TestNewPool_ConfigurationErrors(t *testing.T) {
 		require.Panics(t, func() {
 			_, _ = NewPool(context.Background(), 42)
 		})
+	})
+
+	t.Run("nil option is rejected before the config type is inspected", func(t *testing.T) {
+		pool, err := NewPool(context.Background(), 42, nil)
+
+		require.Error(t, err)
+		require.Nil(t, pool)
+		require.ErrorContains(t, err, "option must not be nil")
 	})
 
 	t.Run("malformed DSN returns a parse error", func(t *testing.T) {

@@ -129,6 +129,49 @@ func TestTripsRepository_DeleteTrip_ExecError(t *testing.T) {
 	require.ErrorIs(t, err, txExecError)
 }
 
+func TestTripsRepository_DeleteTrip_RollbackErrorIsJoined(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockCommandTag := mocks.NewMockCommandTag(ctrl)
+	mockTx := mocks.NewMockTx(ctrl)
+	mockPool := mocks.NewMockPool(ctrl)
+	tripsRepository := NewTripsRepository(mockPool)
+
+	ownerID := int64(1)
+	tripID := int64(1)
+	txExecError := errors.New("Tx exec error")
+	rollbackError := errors.New("rollback error")
+
+	mockPool.
+		EXPECT().
+		OpTimeout().
+		Return(5 * time.Second)
+
+	mockTx.
+		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteTripQuery,
+			ownerID,
+			tripID,
+		).
+		Return(mockCommandTag, txExecError)
+	mockTx.
+		EXPECT().
+		Rollback(gomock.Any()).
+		Return(rollbackError)
+
+	mockPool.
+		EXPECT().
+		Begin(
+			gomock.Any(),
+		).
+		Return(mockTx, nil)
+
+	err := tripsRepository.DeleteTrip(context.Background(), ownerID, tripID)
+	require.ErrorIs(t, err, txExecError)
+	require.ErrorIs(t, err, rollbackError)
+}
+
 func TestTripsRepository_DeleteTrip_CommitError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockCommandTag := mocks.NewMockCommandTag(ctrl)

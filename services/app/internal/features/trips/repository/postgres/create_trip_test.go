@@ -272,6 +272,30 @@ func TestTripsRepository_CreateTrip_InvalidDailyScheduleTime(t *testing.T) {
 	}
 }
 
+func TestTripsRepository_CreateTrip_RollbackErrorIsJoined(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockTx := mocks.NewMockTx(ctrl)
+	tripsRepository := NewTripsRepository(mockPool)
+
+	rollbackError := errors.New("rollback error")
+	tripCreate := testTripCreateFixture(1)
+	tripCreate.DailySchedule = domain.DailySchedule{
+		StartTime: domain.LocalTime("not-a-time"),
+		EndTime:   domain.LocalTime("18:00"),
+	}
+
+	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
+	mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
+	mockTx.EXPECT().Rollback(gomock.Any()).Return(rollbackError)
+
+	actualTrip, err := tripsRepository.CreateTrip(context.Background(), tripCreate.OwnerID, tripCreate)
+
+	require.ErrorIs(t, err, core_errors.ErrInvalidTripStartTime)
+	require.ErrorIs(t, err, rollbackError)
+	assert.Nil(t, actualTrip)
+}
+
 func TestTripsRepository_CreateTrip_MealRequirementInvalidStartTime(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)

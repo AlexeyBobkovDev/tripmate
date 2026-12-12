@@ -71,6 +71,12 @@ func TestPatchTripRequest_Validate(t *testing.T) {
 		require.Error(t, err)
 		require.ErrorIs(t, err, core_errors.ErrInvalidTripEndDate)
 	})
+
+	t.Run("nil request returns nil request error", func(t *testing.T) {
+		var request *PatchTripRequest
+
+		require.ErrorIs(t, request.Validate(), core_errors.ErrNilPatchTripRequest)
+	})
 }
 
 func TestPatchTripDomainFromDTO(t *testing.T) {

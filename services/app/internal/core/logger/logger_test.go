@@ -2,12 +2,15 @@ package core_logger
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
 )
 
 func TestNewLogger(t *testing.T) {
@@ -94,7 +97,26 @@ func TestClose(t *testing.T) {
 			_ = logger.Close()
 		})
 	})
+
+	t.Run("sync error is returned", func(t *testing.T) {
+		syncErr := errors.New("sync failed")
+		core := zapcore.NewCore(
+			zapcore.NewConsoleEncoder(zap.NewDevelopmentEncoderConfig()),
+			failingSyncer{err: syncErr},
+			zapcore.DebugLevel,
+		)
+		logger := &Logger{Logger: zap.New(core)}
+
+		require.ErrorIs(t, logger.Close(), syncErr)
+	})
 }
+
+type failingSyncer struct {
+	err error
+}
+
+func (s failingSyncer) Write(p []byte) (int, error) { return len(p), nil }
+func (s failingSyncer) Sync() error                 { return s.err }
 
 func TestContextRoundtrip(t *testing.T) {
 	t.Run("same logger comes back", func(t *testing.T) {
@@ -151,5 +173,24 @@ func TestNewConfig(t *testing.T) {
 		_, err := NewConfig()
 
 		require.Error(t, err)
+	})
+
+	t.Run("must variant returns the parsed config", func(t *testing.T) {
+		folder := t.TempDir()
+		t.Setenv("LOGGER_LEVEL", "ERROR")
+		t.Setenv("LOGGER_FOLDER", folder)
+
+		config := NewConfigMust()
+
+		require.Equal(t, "ERROR", config.Level)
+		require.Equal(t, folder, config.Folder)
+	})
+
+	t.Run("must variant panics on invalid config", func(t *testing.T) {
+		require.NoError(t, os.Unsetenv("LOGGER_FOLDER"))
+
+		require.Panics(t, func() {
+			NewConfigMust()
+		})
 	})
 }

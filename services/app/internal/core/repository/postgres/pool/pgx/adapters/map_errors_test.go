@@ -133,12 +133,25 @@ func TestPgxRowScan(t *testing.T) {
 type fakeRows struct {
 	pgx.Rows
 
-	scanErr error
-	err     error
+	scanErr    error
+	err        error
+	closed     *bool
+	commandTag pgconn.CommandTag
+	next       bool
 }
 
 func (r fakeRows) Scan(dest ...any) error { return r.scanErr }
 func (r fakeRows) Err() error             { return r.err }
+func (r fakeRows) Next() bool             { return r.next }
+func (r fakeRows) Close() {
+	if r.closed != nil {
+		*r.closed = true
+	}
+}
+
+func (r fakeRows) CommandTag() pgconn.CommandTag {
+	return r.commandTag
+}
 
 func TestPgxRows(t *testing.T) {
 	t.Run("Scan maps errors", func(t *testing.T) {
@@ -163,6 +176,26 @@ func TestPgxRows(t *testing.T) {
 		rows := PgxRows{Rows: fakeRows{}}
 
 		require.NoError(t, rows.Err())
+	})
+
+	t.Run("Next forwards the underlying result", func(t *testing.T) {
+		require.True(t, PgxRows{Rows: fakeRows{next: true}}.Next())
+		require.False(t, PgxRows{Rows: fakeRows{next: false}}.Next())
+	})
+
+	t.Run("Close closes the underlying rows", func(t *testing.T) {
+		closed := false
+		rows := PgxRows{Rows: fakeRows{closed: &closed}}
+
+		rows.Close()
+
+		require.True(t, closed)
+	})
+
+	t.Run("CommandTag wraps the underlying tag", func(t *testing.T) {
+		rows := PgxRows{Rows: fakeRows{commandTag: pgconn.NewCommandTag("UPDATE 2")}}
+
+		require.Equal(t, int64(2), rows.CommandTag().RowsAffected())
 	})
 }
 
@@ -204,5 +237,66 @@ func TestPgxTxExec(t *testing.T) {
 	t.Run("commit passes success through", func(t *testing.T) {
 		tx := &PgxTx{Tx: &fakeTx{}}
 		require.NoError(t, tx.Commit(context.Background()))
+	})
+
+	t.Run("rollback error is mapped", func(t *testing.T) {
+		tx := &PgxTx{Tx: &fakeTx{rollbackErr: pgx.ErrTxClosed}}
+		err := tx.Rollback(context.Background())
+
+		require.ErrorIs(t, err, core_postgres_pool_errors.ErrUnknown)
+	})
+
+	t.Run("rollback passes success through", func(t *testing.T) {
+		tx := &PgxTx{Tx: &fakeTx{}}
+		require.NoError(t, tx.Rollback(context.Background()))
+	})
+
+	t.Run("exec wraps the command tag", func(t *testing.T) {
+		tx := &PgxTx{Tx: &fakeTx{execTag: pgconn.NewCommandTag("UPDATE 3")}}
+
+		tag, err := tx.Exec(context.Background(), "UPDATE trips SET name = $1", "x")
+
+		require.NoError(t, err)
+		require.Equal(t, int64(3), tag.RowsAffected())
+	})
+
+	t.Run("exec error is mapped", func(t *testing.T) {
+		tx := &PgxTx{Tx: &fakeTx{execErr: pgx.ErrNoRows}}
+
+		tag, err := tx.Exec(context.Background(), "SELECT 1")
+
+		require.Nil(t, tag)
+		require.ErrorIs(t, err, core_postgres_pool_errors.ErrNoRows)
+	})
+
+	t.Run("query wraps rows", func(t *testing.T) {
+		tx := &PgxTx{Tx: &fakeTx{queryRows: fakeRows{next: true}}}
+
+		rows, err := tx.Query(context.Background(), "SELECT 1")
+
+		require.NoError(t, err)
+		require.True(t, rows.Next())
+	})
+
+	t.Run("query error is mapped", func(t *testing.T) {
+		tx := &PgxTx{Tx: &fakeTx{queryErr: pgx.ErrNoRows}}
+
+		rows, err := tx.Query(context.Background(), "SELECT 1")
+
+		require.Nil(t, rows)
+		require.ErrorIs(t, err, core_postgres_pool_errors.ErrNoRows)
+	})
+
+	t.Run("query row wraps the underlying row", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+
+		mockRow := pool_mocks.NewMockRow(ctrl)
+		mockRow.EXPECT().Scan(gomock.Any()).Return(pgx.ErrNoRows)
+
+		tx := &PgxTx{Tx: &fakeTx{queryRow: mockRow}}
+
+		err := tx.QueryRow(context.Background(), "SELECT 1").Scan(new(string))
+
+		require.ErrorIs(t, err, core_postgres_pool_errors.ErrNoRows)
 	})
 }
