@@ -26,7 +26,8 @@ SET
     amount_minor_units=$12,
     currency=$13,
     interests=$14,
-    time_zone=$15
+    time_zone=$15,
+	updated_at=NOW()
 WHERE owner_id=$1 AND id=$2 AND version=$3 AND deleted_at IS NULL
 RETURNING
 	id,
