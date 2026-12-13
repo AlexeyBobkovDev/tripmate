@@ -40,43 +40,51 @@ func (h *HTTPResponseHandler) JSONResponse(
 }
 
 func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
-	var codedError *core_errors.CodedError
-	if !errors.As(err, &codedError) {
-		h.log.Error(
-			"unclassified application error",
-			zap.String("message", msg),
-			zap.Error(err),
-		)
-
-		h.errorResponse(
-			http.StatusInternalServerError,
-			errInternalServerError,
-			"an unexpected error occurred",
-		)
-		return
-	}
-
 	var (
 		statusCode int
 		logFunc    func(string, ...zap.Field)
 	)
 
-	switch codedError.Category {
-	case core_errors.CategoryBadRequest:
+	switch {
+	case errors.Is(err, core_errors.ErrBadRequest):
 		statusCode = http.StatusBadRequest
 		logFunc = h.log.Warn
-	case core_errors.CategoryNotFound:
+	case errors.Is(err, core_errors.ErrNotFound):
 		statusCode = http.StatusNotFound
 		logFunc = h.log.Debug
-	case core_errors.CategoryConflict:
+	case errors.Is(err, core_errors.ErrConflict):
 		statusCode = http.StatusConflict
 		logFunc = h.log.Warn
-	case core_errors.CategoryDatabase:
-		statusCode = http.StatusInternalServerError
-		logFunc = h.log.Error
 	default:
-		statusCode = http.StatusInternalServerError
-		logFunc = h.log.Error
+		var codedError *core_errors.CodedError
+		if !errors.As(err, &codedError) {
+			h.log.Error(
+				"unclassified application error",
+				zap.String("message", msg),
+				zap.Error(err),
+			)
+
+			h.errorResponse(
+				http.StatusInternalServerError,
+				errInternalServerError,
+				"an unexpected error occurred",
+			)
+			return
+		}
+		switch codedError.Category {
+		case core_errors.CategoryBadRequest:
+			statusCode = http.StatusBadRequest
+			logFunc = h.log.Warn
+		case core_errors.CategoryNotFound:
+			statusCode = http.StatusNotFound
+			logFunc = h.log.Debug
+		case core_errors.CategoryConflict:
+			statusCode = http.StatusConflict
+			logFunc = h.log.Warn
+		default:
+			statusCode = http.StatusInternalServerError
+			logFunc = h.log.Error
+		}
 	}
 
 	logFunc(msg, zap.Error(err))
