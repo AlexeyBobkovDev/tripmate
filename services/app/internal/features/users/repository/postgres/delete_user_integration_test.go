@@ -28,7 +28,7 @@ func TestUsersRepository_DeleteUser_Integration_Success(t *testing.T) {
 	require.NoError(t, err)
 
 	var deletedAt time.Time
-	var version int
+	var version int64
 	err = usersRepository.pool.QueryRow(
 		ctx,
 		`SELECT deleted_at, version FROM app.users WHERE id=$1;`,
@@ -127,7 +127,7 @@ func TestUsersRepository_DeleteUser_Integration_SoftDeletesUserTrips(t *testing.
 	require.NoError(t, err)
 
 	var userDeletedAt time.Time
-	var userVersion int
+	var userVersion int64
 	err = usersRepository.pool.QueryRow(
 		ctx,
 		`SELECT deleted_at, version FROM app.users WHERE id=$1;`,

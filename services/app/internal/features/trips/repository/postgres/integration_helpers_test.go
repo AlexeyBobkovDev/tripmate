@@ -141,7 +141,7 @@ func assertTripMatchesCreate(
 
 	assert.NotZero(t, actual.ID)
 	assert.Equal(t, expected.OwnerID, actual.OwnerID)
-	assert.Equal(t, 1, actual.Version)
+	assert.Equal(t, int64(1), actual.Version)
 
 	assert.Equal(t, expected.Name, actual.Name)
 	assert.Equal(t, expected.PlanningArea, actual.PlanningArea)

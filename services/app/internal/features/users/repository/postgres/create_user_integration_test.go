@@ -34,7 +34,7 @@ func TestUsersRepository_CreateUser_Integration_Success(t *testing.T) {
 	})
 
 	assert.NotZero(t, actualUser.ID)
-	assert.Equal(t, 1, actualUser.Version)
+	assert.Equal(t, int64(1), actualUser.Version)
 	assert.NotZero(t, actualUser.CreatedAt)
 	assert.NotZero(t, actualUser.UpdatedAt)
 
