@@ -108,21 +108,17 @@ The repository currently includes:
 - Docker Compose development environment.
 - Automated testing, formatting, linting, build checks, and security analysis.
 
-### Route-generation prototype
+### Route-generation status
 
-The route-generator establishes the service boundary for itinerary generation.
-
-However, its current implementation is still a prototype:
+The route-generator is a working service boundary with an early planning pipeline:
 
 - It validates incoming trip data.
-- It returns a placeholder route.
-- It contains hard-coded sample attraction data and dates.
-- It does not yet implement real place discovery.
-- It does not perform geographical route optimization.
-- It does not check live attraction opening hours.
-- It does not calculate real road-network travel routes.
-
-The route-generator PostgreSQL repository method is also currently a stub.
+- It selects candidate places from the PostgreSQL place catalog for the planning area and interests.
+- It organizes opening hours (weekly schedule and date exceptions) into per-day intervals.
+- It assembles a day itinerary (stops and legs) inside the daily window, honoring meal windows.
+- It does not yet calculate real road-network distances or durations.
+- Travel legs and stop times are still simplified prototypes.
+- It generates a single day per route so far.
 
 The presence of a functioning gRPC boundary and route-generation endpoint should therefore not be interpreted as a completed optimization engine.
 
@@ -236,7 +232,7 @@ sequenceDiagram
     A-->>C: 201 Created
 ```
 
-The current generator returns a prototype response rather than an optimized itinerary.
+The current generator returns a real but simplified itinerary; optimization is still under development.
 
 ### Repository structure
 
@@ -254,6 +250,17 @@ tripmate/
 │   └── docker-compose.dev.yml     # Local multi-container environment
 │
 ├── docs/
+│   ├── README.md                 # Documentation index
+│   ├── tech-doc.md               # Technical design overview
+│   ├── testing.md                # Test strategy and conventions
+│   ├── operations.md             # Configuration, migrations, runbook
+│   ├── api/
+│   │   ├── http.md               # HTTP API reference
+│   │   └── grpc.md               # gRPC service contract
+│   ├── database/
+│   │   ├── app.md                # Application database schema
+│   │   └── route-generator.md    # Route-generator database schema
+│   ├── bug-audit-2026-12-12.md   # Engineering bug audit
 │   └── diagrams/
 │       └── app_database_diagram.png
 │
@@ -335,6 +342,22 @@ Provides a reproducible local environment for running the multi-service system a
 **Testcontainers**
 
 Allows integration tests to exercise real dependencies in containers rather than relying exclusively on mocks.
+
+---
+
+## 📚 Documentation
+
+Deep-dive documentation lives in [`docs/`](docs/README.md):
+
+| Document | Contents |
+|---|---|
+| [docs/tech-doc.md](docs/tech-doc.md) | Technical design overview |
+| [docs/api/http.md](docs/api/http.md) | HTTP API reference |
+| [docs/api/grpc.md](docs/api/grpc.md) | gRPC service contract |
+| [docs/database/app.md](docs/database/app.md) | Application database schema |
+| [docs/database/route-generator.md](docs/database/route-generator.md) | Route-generator database schema |
+| [docs/testing.md](docs/testing.md) | Test strategy and conventions |
+| [docs/operations.md](docs/operations.md) | Configuration, migrations, runbook |
 
 ---
 
