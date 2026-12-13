@@ -332,3 +332,32 @@ func TestGenerateRouteGRPCTransport_RejectsMissingMessageFields(t *testing.T) {
 		}
 	})
 }
+
+// An absent Timestamp is a nil message, and (*timestamppb.Timestamp)(nil).AsTime()
+// returns the Unix epoch - so a daily schedule without a start time silently
+// becomes "00:00" and is accepted, as long as the end time is after midnight.
+// A malformed request must be rejected by the validation interceptor instead.
+func TestGenerateRouteGRPCTransport_RejectsDailyScheduleWithoutStartTime(t *testing.T) {
+	ctrl := gomock.NewController(t)
+
+	mockService := mocks.NewMockGenerateRouteService(ctrl)
+	mockService.EXPECT().
+		GenerateRoute(gomock.Any(), gomock.Any()).
+		Return(nil, status.Error(codes.Internal, "the service must not be reached"))
+	transport := transport_grpc_generate_route.NewGenerateRouteServer(mockService)
+
+	request := newTripRequest()
+	request.DailySchedule = &route_generator_common_v1.DailySchedule{
+		EndTime: timestamppb.New(time.Date(2030, time.May, 10, 18, 0, 0, 0, time.UTC)),
+	}
+
+	response, err := runWithValidation(transport, request)
+
+	require.Nil(t, response)
+	require.Equal(
+		t,
+		codes.InvalidArgument,
+		status.Code(err),
+		"a daily schedule without start_time must be rejected before the service is called",
+	)
+}

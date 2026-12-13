@@ -243,6 +243,69 @@ func TestFindCandidates_BoundsTheQueryByTheOperationTimeout(t *testing.T) {
 	)
 }
 
+// route_generator.place_opening_hours stores minutes since the start of the
+// week: the migration constrains opens_at to
+// [(day_of_week-1)*1440, day_of_week*1440). domain.WorkingHours pairs each
+// interval with a concrete Date, the exception intervals are stored
+// day-relative (0..1439), and the contract of organizeWorkingHours assumes
+// minutes from midnight of that Date. FindCandidates therefore has to
+// normalize the recurring schedule; otherwise Wednesday 09:00 reaches the
+// organizer as 3420 ("57:00") while an exception on the same day stays 540.
+func TestFindCandidates_OpeningHoursAreRelativeToTheirDay(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockPool := mocks.NewMockPool(ctrl)
+	mockPlaceRows := mocks.NewMockRows(ctrl)
+	mockScheduleRows := mocks.NewMockRows(ctrl)
+	mockExceptionRows := mocks.NewMockRows(ctrl)
+	repository := NewGenerateRouteRepository(mockPool)
+
+	criteria := generate_route_service.FindCandidatesCriteria{
+		CityName:  "Nizhny Novgorod",
+		Interests: []domain.Interest{domain.InterestHistory},
+		Date:      time.Date(2030, time.May, 8, 9, 0, 0, 0, time.UTC), // Wednesday
+	}
+
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetPlaces, criteria.CityName, criteria.Interests).
+		Return(mockPlaceRows, nil)
+	expectRows(mockPlaceRows, 15, func(args ...any) error {
+		*args[0].(*int64) = 7
+		*args[13].(*string) = "active"
+		*args[14].(*domain.OpeningHoursStatus) = domain.OpeningHoursStatusKnown
+		return nil
+	})
+
+	// Wednesday (day_of_week = 3) 09:00-18:00 as stored by the database.
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHours, int64(7)).
+		Return(mockScheduleRows, nil)
+	expectRows(mockScheduleRows, 4, func(args ...any) error {
+		*args[0].(*int) = 3
+		*args[1].(**int) = new(2*1440 + 9*60)
+		*args[2].(**int) = new(2*1440 + 18*60)
+		*args[3].(*bool) = false
+		return nil
+	})
+
+	mockPool.EXPECT().
+		Query(gomock.Any(), queryGetOpeningHoursExceptions, int64(7), criteria.Date).
+		Return(mockExceptionRows, nil)
+	expectRows(mockExceptionRows, 4, func(args ...any) error {
+		*args[0].(*time.Time) = criteria.Date
+		return nil
+	})
+
+	places, err := repository.FindCandidates(context.Background(), criteria)
+
+	require.NoError(t, err)
+	require.Len(t, places, 1)
+	require.Len(t, places[0].Schedule, 1)
+	require.NotNil(t, places[0].Schedule[0].OpensAt)
+	require.NotNil(t, places[0].Schedule[0].ClosesAt)
+	assert.Equal(t, 9*60, *places[0].Schedule[0].OpensAt, "opening time must be minutes from midnight of the working-hours date")
+	assert.Equal(t, 18*60, *places[0].Schedule[0].ClosesAt, "closing time must be minutes from midnight of the working-hours date")
+}
+
 // placeRowExpectation prepares a single place so that the opening-hours
 // queries are reached.
 func placeRowExpectation(t *testing.T, mockPool *mocks.MockPool) {

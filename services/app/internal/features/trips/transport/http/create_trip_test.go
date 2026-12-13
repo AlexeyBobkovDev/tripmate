@@ -72,6 +72,44 @@ func TestTripsTransportHTTP_CreateTrip_Success(t *testing.T) {
 	assert.Equal(t, testExpectedTripResponse().DeletedAt, trip.DeletedAt)
 }
 
+// Zero is a valid coordinate (the equator / the prime meridian) and the domain
+// accepts it (Coordinates.Validate allows -90..90 and -180..180), but the HTTP
+// DTO marks the float fields as `required`, which go-playground treats as
+// "non-zero". A trip starting at latitude 0 or longitude 0 is therefore
+// rejected with 400 before the service is even called.
+func TestTripsTransportHTTP_CreateTrip_AcceptsZeroCoordinates(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockTripsService := mocks.NewMockTripsService(ctrl)
+	tripsTransport := NewTripsHTTPHandler(mockTripsService)
+
+	tripResponse := testTripResponse()
+	mockTripsService.
+		EXPECT().
+		CreateTrip(gomock.Any(), gomock.Any(), gomock.Any()).
+		Return(&tripResponse, nil)
+
+	body := `{
+		"name": "Trip on the equator",
+		"planning_area": "Equator",
+		"start_location": {"latitude": 0, "longitude": 37.6208},
+		"start_date": "2035-03-10",
+		"end_date": "2035-03-10",
+		"daily_schedule": {"start_time": "09:00", "end_time": "18:00"},
+		"meal_requirements": [],
+		"budget": {"amount_minor_units": 1500000, "currency": "RUB"},
+		"interests": ["history"],
+		"time_zone": "Europe/Moscow"
+	}`
+
+	rec, req := testutils.SetupHTTP(t, http.MethodPost, "/trips/1", strings.NewReader(body))
+	req.SetPathValue("ownerID", "1")
+	req = withTestLogger(t, req)
+
+	tripsTransport.CreateTrip(rec, req)
+
+	assert.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
+}
+
 func TestTripsTransportHTTP_CreateTrip_ServiceError(t *testing.T) {
 	serviceError := core_postgres_pool_errors.ErrViolatedForeignKey
 

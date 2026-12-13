@@ -397,3 +397,49 @@ func TestRoutesService_CreateRoute_RejectsDayWithoutStops(t *testing.T) {
 	require.Error(t, err, "a day without stops must be rejected")
 	assert.Nil(t, returnedRoute)
 }
+
+// TestRoutesService_CreateRoute_RejectsDayWithoutStops_RealTrip is the same
+// intent as the test above, but with a trip that can actually be converted to a
+// gRPC request. The test above passes for the wrong reason: its trip has no
+// daily schedule, so tripDomainToDTO fails before the generated route is even
+// examined. Here the generator response reaches the persistence boundary and is
+// stored even though its only day has no stops - the converted route is never
+// validated (the validation call in CreateRoute is commented out).
+func TestRoutesService_CreateRoute_RejectsDayWithoutStops_RealTrip(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockRoutesRepository := mocks.NewMockRoutesRepository(ctrl)
+	mockTripsRepository := trips_mocks.NewMockTripsRepository(ctrl)
+	mockGenerateRouteClient := &fakeRouteGeneratorClient{
+		generateRouteResponse: &route_generator_api_v1.GenerateRouteResponse{
+			Status: route_generator_api_v1.RouteStatus_ROUTE_STATUS_GENERATED,
+			Days: []*route_generator_api_v1.RouteDay{
+				{Id: 1, DayNumber: 1},
+			},
+		},
+	}
+	tripsService := trips_service.NewTripsService(mockTripsRepository)
+	routesService := NewRoutesService(mockRoutesRepository, tripsService, mockGenerateRouteClient)
+
+	startDate := time.Now().Add(24 * time.Hour)
+	mockTripsRepository.
+		EXPECT().
+		GetTrip(gomock.Any(), int64(1), int64(1)).
+		Return(&domain.Trip{
+			ID:            1,
+			OwnerID:       1,
+			Version:       1,
+			StartDate:     startDate,
+			EndDate:       startDate,
+			DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"},
+		}, nil)
+
+	mockRoutesRepository.
+		EXPECT().
+		CreateRoute(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+		Times(0)
+
+	returnedRoute, err := routesService.CreateRoute(t.Context(), int64(1), int64(1))
+
+	require.Error(t, err, "a generated day without stops must be rejected")
+	assert.Nil(t, returnedRoute)
+}

@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
+	users_postgres_repository "github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/users/repository/postgres"
 )
 
 func TestRoutesRepository_GetRoutes_Integration_Success(t *testing.T) {
@@ -102,6 +103,32 @@ func TestRoutesRepository_GetRoutes_Integration_NonExistentTrip_Empty(t *testing
 	routes, err := routesRepository.GetRoutes(ctx, int64(999999))
 	require.NoError(t, err)
 	assert.Empty(t, routes)
+}
+
+// DeleteUser soft-deletes the user and their trips, but routes are only removed
+// by a trip DELETE (ON DELETE CASCADE). Route queries do not check the trip's
+// deleted_at, so a deleted account's itinerary stays readable through
+// GET /routes/{tripID} while GET /trips/{ownerID}/{tripID} returns 404.
+func TestRoutesRepository_GetRoutes_Integration_DeletedUserRoutesAreNotReturned(t *testing.T) {
+	checkIfDatabaseIsDirty(t)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	routesRepository := NewRoutesRepository(poolForIntegrationTesting)
+	usersRepository := users_postgres_repository.NewUsersRepository(poolForIntegrationTesting)
+
+	trip := newTripForRoutes(t, ctx)
+	createdRoute, err := routesRepository.CreateRoute(ctx, trip.OwnerID, trip, routeCreateFixture(1))
+	require.NoError(t, err)
+	require.NotNil(t, createdRoute)
+
+	require.NoError(t, usersRepository.DeleteUser(ctx, trip.OwnerID))
+
+	routes, err := routesRepository.GetRoutes(ctx, trip.ID)
+	if err == nil {
+		assert.Empty(t, routes, "routes of a deleted user's trip must not be returned")
+	}
 }
 
 // TestRoutesRepository_GetRoutes_Integration_Ordering inserts days and stops in

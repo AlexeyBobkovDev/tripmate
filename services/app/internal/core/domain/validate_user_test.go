@@ -193,6 +193,24 @@ func TestValidateUserEmail(t *testing.T) {
 	}
 }
 
+// app.users.email has CHECK (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'), so the
+// domain must reject every address that check rejects. mail.ParseAddress is
+// much more lenient (it accepts dot-less domains, display names and surrounding
+// whitespace); PATCH /users/{id} has no `email` validator tag, so such an
+// address reaches the database and the CHECK violation is returned as a 500.
+func TestValidateUserEmail_RejectsAddressesTheDatabaseCannotStore(t *testing.T) {
+	tests := []string{
+		"alex@localhost",
+		"Alex Bob <alex@example.com>",
+		"alex@example.com ",
+	}
+	for _, input := range tests {
+		t.Run(input, func(t *testing.T) {
+			require.ErrorIs(t, validateUserEmail(input), core_errors.ErrInvalidUserEmail)
+		})
+	}
+}
+
 func TestValidatePhoneNumber(t *testing.T) {
 	tests := []struct {
 		want  error

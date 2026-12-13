@@ -2,12 +2,53 @@ package core_pgx_pool
 
 import (
 	"context"
+	"runtime"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/require"
 )
+
+// goroutinesWithStack counts goroutines whose stack mentions the fragment.
+// runtime.Stack separates goroutine dumps with an empty line.
+func goroutinesWithStack(fragment string) int {
+	buf := make([]byte, 1<<20)
+	n := runtime.Stack(buf, true)
+	count := 0
+	for goroutine := range strings.SplitSeq(string(buf[:n]), "\n\n") {
+		if strings.Contains(goroutine, fragment) {
+			count++
+		}
+	}
+	return count
+}
+
+// pgxpool.NewWithConfig starts housekeeping goroutines immediately, before
+// Ping runs. When Ping fails NewPool returns without closing the pool, so those
+// goroutines (and any connections they open) live until the process exits.
+func TestNewPool_DoesNotLeakThePoolWhenTheConnectionCheckFails(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	before := goroutinesWithStack("pgxpool.(*Pool)")
+
+	pool, err := NewPool(
+		ctx,
+		"postgres://user:pass@127.0.0.1:1/db?sslmode=disable&connect_timeout=1",
+	)
+
+	require.Error(t, err)
+	require.Nil(t, pool)
+	require.Eventually(
+		t,
+		func() bool { return goroutinesWithStack("pgxpool.(*Pool)") <= before },
+		2*time.Second,
+		10*time.Millisecond,
+		"a pool created before the connection check must be closed when the check fails",
+	)
+}
 
 func TestWithOperationTimeout(t *testing.T) {
 	for _, tt := range []struct {
