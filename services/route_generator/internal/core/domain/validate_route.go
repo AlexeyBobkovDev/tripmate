@@ -121,7 +121,12 @@ func validateRouteDayDate(date time.Time) error {
 	if date.IsZero() {
 		return core_errors.ErrInvalidRouteDayDate
 	}
-	if date.Before(time.Now().UTC()) {
+	now := time.Now().In(date.Location())
+
+	dateMidnight := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, date.Location())
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, date.Location())
+
+	if dateMidnight.Before(today) {
 		return core_errors.ErrInvalidRouteDayDate
 	}
 	return nil

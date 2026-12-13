@@ -12,7 +12,11 @@ option go_package = "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripma
 message RouteDay {
   int64 id = 1 [(buf.validate.field).int64.gt = 0];
 
-  google.protobuf.Timestamp date = 2 [(buf.validate.field).timestamp.gt_now = true];
+  google.protobuf.Timestamp date = 2 [(buf.validate.field).cel = {
+    id: "route_day.date.gte_now"
+    message: "date must not be in the past"
+    expression: "this >= now"
+  }];
   int64 day_number = 3 [(buf.validate.field).int64.gt = 0];
 
   repeated RouteStop stops = 4 [(buf.validate.field).repeated.min_items = 1];
