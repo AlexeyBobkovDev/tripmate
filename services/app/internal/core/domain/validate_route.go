@@ -132,6 +132,8 @@ func validateRouteDayDayNumber(dayNumber int) error {
 	return nil
 }
 
+// validateStopsAndLegs checks that stop IDs are unique and that every leg
+// references two distinct existing stops.
 func validateStopsAndLegs(stops []RouteStop, legs []RouteLeg) error {
 	existingStops := map[int64]struct{}{}
 

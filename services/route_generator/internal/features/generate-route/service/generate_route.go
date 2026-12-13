@@ -7,6 +7,9 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
 )
 
+// GenerateRoute validates the trip, loads candidate places for its city and
+// interests, resolves their working hours and builds the itinerary. Validation,
+// repository and itinerary errors are wrapped with context.
 func (s *GenerateRouteService) GenerateRoute(
 	ctx context.Context,
 	trip *domain.Trip,

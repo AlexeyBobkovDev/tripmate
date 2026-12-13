@@ -6,10 +6,12 @@ import (
 	"time"
 )
 
+// AppConfig holds process-wide application settings.
 type AppConfig struct {
 	TimeZone *time.Location
 }
 
+// NewAppConfig loads the application time zone from TIME_ZONE, defaulting to UTC.
 func NewAppConfig() (AppConfig, error) {
 	tz := os.Getenv("TIME_ZONE")
 	if tz == "" {
@@ -25,6 +27,7 @@ func NewAppConfig() (AppConfig, error) {
 	}, nil
 }
 
+// NewAppConfigMust is like NewAppConfig but panics when the time zone is invalid.
 func NewAppConfigMust() AppConfig {
 	config, err := NewAppConfig()
 	if err != nil {

@@ -11,6 +11,9 @@ import (
 	core_utils "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/utils"
 )
 
+// DeleteTrip handles DELETE /trips/{ownerID}/{tripID}. It responds 204 on
+// success, or an error status (400, 404, or 500) with an ErrorResponse body.
+//
 // DeleteTrip godoc
 //
 //	@Summary		Delete Trip

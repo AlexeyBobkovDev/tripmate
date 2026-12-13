@@ -8,6 +8,9 @@ import (
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 )
 
+// RecoveryMiddleware recovers panics from downstream handlers, logs them, and
+// responds 500. It must run after LoggerMiddleware because it reads the logger
+// from the request context.
 func RecoveryMiddleware() Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {

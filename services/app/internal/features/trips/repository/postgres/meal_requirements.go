@@ -9,6 +9,9 @@ import (
 	core_postgres_pool "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool"
 )
 
+// insertMealRequirements inserts each meal requirement through tx using query
+// and returns them as stored, with durations converted from minutes. It returns
+// ErrInvalidTripStartTime or ErrInvalidTripEndTime for unparsable windows.
 func insertMealRequirements(
 	ctx context.Context,
 	tx core_postgres_pool.Tx,

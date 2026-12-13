@@ -68,6 +68,8 @@ func validateSystemDatesOrder(
 	return nil
 }
 
+// validateNullable applies validate to field when it is set. It returns
+// ErrInvalidArgument when the field is set but has a nil value.
 func validateNullable[T any](field Nullable[T], validate func(T) error) error {
 	if !field.Set {
 		return nil

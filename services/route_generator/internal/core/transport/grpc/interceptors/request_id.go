@@ -8,6 +8,8 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
+// RequestIDInterceptor replaces the incoming metadata with one containing a
+// newly generated X-Request-ID.
 func RequestIDInterceptor() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,

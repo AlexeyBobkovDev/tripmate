@@ -6,6 +6,9 @@ import (
 	"strings"
 )
 
+// CORSMiddleware allows cross-origin requests only from the configured origins
+// and methods. It responds 403 to a disallowed origin or preflight method, 204
+// to an allowed preflight, and passes other requests through.
 func CORSMiddleware(config CORSConfig) Middleware {
 	allowedOrigins := make(map[string]struct{}, len(config.Origins))
 	for _, allowedOrigin := range config.Origins {

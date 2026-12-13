@@ -2,6 +2,8 @@ package users_transport_http
 
 import "time"
 
+// UserResponse is the HTTP representation of a user, with BirthDate formatted
+// as a date.
 type UserResponse struct {
 	CreatedAt   time.Time  `json:"created_at"     example:"2006-01-02T15:06:07.292454Z"`
 	UpdatedAt   time.Time  `json:"updated_at"     example:"2006-01-02T15:06:07.292454Z"`

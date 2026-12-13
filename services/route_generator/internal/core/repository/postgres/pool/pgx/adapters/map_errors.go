@@ -12,6 +12,9 @@ import (
 	core_postgres_pool_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/repository/postgres/pool/errors"
 )
 
+// MapErrors converts pgx and PostgreSQL errors into project sentinel errors:
+// no rows, foreign-key violations, unique violations (ErrConflict) and unknown
+// errors. The results match the sentinels with errors.Is.
 func MapErrors(err error) error {
 	if err == nil {
 		return nil

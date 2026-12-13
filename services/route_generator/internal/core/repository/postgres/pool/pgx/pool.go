@@ -15,11 +15,14 @@ import (
 
 var errNilOption = errors.New("new postgres pool: option must not be nil")
 
+// Pool adapts *pgxpool.Pool to core_postgres_pool.Pool and maps driver errors
+// to project sentinel errors.
 type Pool struct {
 	*pgxpool.Pool
 	opTimeout time.Duration
 }
 
+// Exec runs a statement and maps pgx errors to project sentinel errors.
 func (p *Pool) Exec(
 	ctx context.Context,
 	sql string,
@@ -32,6 +35,7 @@ func (p *Pool) Exec(
 	return core_pgx_pool_adapters.PgxCommandTag{CommandTag: cmdTag}, nil
 }
 
+// QueryRow returns a single row whose Scan maps pgx errors.
 func (p *Pool) QueryRow(
 	ctx context.Context,
 	sql string,
@@ -41,6 +45,7 @@ func (p *Pool) QueryRow(
 	return core_pgx_pool_adapters.PgxRow{Row: row}
 }
 
+// Query returns rows and maps pgx errors; the caller must close the rows.
 func (p *Pool) Query(ctx context.Context, sql string, args ...any) (core_postgres_pool.Rows, error) {
 	rows, err := p.Pool.Query(ctx, sql, args...)
 	if err != nil {
@@ -49,6 +54,7 @@ func (p *Pool) Query(ctx context.Context, sql string, args ...any) (core_postgre
 	return core_pgx_pool_adapters.PgxRows{Rows: rows}, nil
 }
 
+// Begin starts a transaction with default options and maps pgx errors.
 func (p *Pool) Begin(ctx context.Context) (core_postgres_pool.Tx, error) {
 	tx, err := p.BeginTx(ctx, pgx.TxOptions{})
 	if err != nil {
@@ -57,14 +63,19 @@ func (p *Pool) Begin(ctx context.Context) (core_postgres_pool.Tx, error) {
 	return &core_pgx_pool_adapters.PgxTx{Tx: tx}, nil
 }
 
+// Option customizes a Pool at construction.
 type Option func(*Pool)
 
+// WithOperationTimeout sets the per-operation timeout reported by OpTimeout.
 func WithOperationTimeout(opTimeout time.Duration) Option {
 	return func(p *Pool) {
 		p.opTimeout = opTimeout
 	}
 }
 
+// NewPool connects a pgx pool using either a DSN string or a Config, pings it
+// and registers the route_generator enum types. It panics when cfg has any other
+// type and returns errNilOption when an option is nil.
 func NewPool(ctx context.Context, cfg any, opts ...Option) (*Pool, error) {
 	for _, opt := range opts {
 		if opt == nil {
@@ -138,6 +149,7 @@ func NewPool(ctx context.Context, cfg any, opts ...Option) (*Pool, error) {
 	return poolWithTimeout, nil
 }
 
+// OpTimeout returns the configured per-operation timeout, or zero when unset.
 func (p *Pool) OpTimeout() time.Duration {
 	return p.opTimeout
 }

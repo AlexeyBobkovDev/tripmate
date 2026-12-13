@@ -7,6 +7,9 @@ import (
 	core_http_response "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/response"
 )
 
+// GetRoute handles GET /routes/{tripID}/{routeID}. It responds 200 with the
+// route, or an error status (400, 404, or 500) with an ErrorResponse body.
+//
 // GetRoute godoc
 //
 //	@Summary		Get Route

@@ -8,6 +8,9 @@ import (
 	generate_route_dto "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/dto"
 )
 
+// organizePlacesWorkingHours converts repository place records into domain
+// places, resolving working hours according to each place's OpeningHoursStatus.
+// It returns ErrUnsupportedOpeningHoursStatus for unknown statuses.
 func organizePlacesWorkingHours(
 	trip *domain.Trip,
 	places []generate_route_dto.PlaceRecord,
@@ -54,6 +57,10 @@ func organizePlacesWorkingHours(
 	return organizedPlaces, nil
 }
 
+// organizeWorkingHours expands the weekly schedule and date exceptions into
+// concrete working hours for every day from startDate to endDate inclusive. It
+// returns ErrInvalidWorkingHoursData when a day has neither an exception nor a
+// schedule entry.
 func organizeWorkingHours(
 	startDate time.Time,
 	endDate time.Time,
@@ -106,12 +113,16 @@ func organizeWorkingHours(
 	return workingHours, nil
 }
 
+// dateToKey encodes a date and its weekday as year*100000 + month*1000 + day*10 +
+// Monday-based weekday index, for use as a map key.
 func dateToKey(timestamp time.Time) int {
 	y, m, d := timestamp.Date()
 	weekDay := timestamp.Weekday()
 	return y*100000 + int(m)*1000 + d*10 + (int(weekDay)+6)%7
 }
 
+// keyToDate decodes a key produced by dateToKey into midnight of that day in
+// location, defaulting to UTC when location is nil.
 func keyToDate(key int, location *time.Location) time.Time {
 	y, m, d := key/100000%10000, key/1000%100, key/10%100
 	if location == nil {

@@ -7,6 +7,10 @@ import (
 	core_http_response "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/response"
 )
 
+// CreateRoute handles POST /routes/{ownerID}/{tripID}. It responds 201 with the
+// created route, or an error status (400, 409, or 500) with an ErrorResponse
+// body.
+//
 // CreateRoute godoc
 //
 //	@Summary		Create Route

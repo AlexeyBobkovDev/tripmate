@@ -10,6 +10,10 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+// Validation returns a unary client interceptor that validates proto requests
+// before sending them and replies after receiving them. It returns
+// codes.InvalidArgument for an invalid request and codes.Internal for a failed
+// call or an invalid reply.
 func Validation() grpc.UnaryClientInterceptor {
 	return func(
 		ctx context.Context,

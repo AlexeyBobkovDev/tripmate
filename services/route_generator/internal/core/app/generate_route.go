@@ -19,6 +19,8 @@ import (
 
 var errCloseLogger = errors.New("failed to close logger")
 
+// Application wires the logger, database pool and gRPC server for the route
+// generator process.
 type Application struct {
 	Logger *core_logger.Logger
 	Pool   core_postgres_pool.Pool
@@ -26,12 +28,14 @@ type Application struct {
 	server *core_server.GRPCServer
 }
 
+// Run starts the gRPC server and blocks until it stops or ctx is canceled.
 func (app *Application) Run(ctx context.Context) error {
 	app.Logger.Debug("initializing new time zone")
 
 	return app.server.Run(ctx)
 }
 
+// Close releases the database pool and logger; nil fields are skipped.
 func (app *Application) Close() error {
 	if app.Pool != nil {
 		app.Pool.Close()
@@ -43,6 +47,8 @@ func (app *Application) Close() error {
 	return nil
 }
 
+// NewApplication builds the logger, PostgreSQL pool, gRPC server and
+// generate-route feature, returning them ready to Run.
 func NewApplication(ctx context.Context) (*Application, error) {
 	logger, err := core_logger.NewLogger(core_logger.NewConfigMust())
 	if err != nil {

@@ -6,6 +6,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
+// MealType identifies a meal slot in the daily plan.
 type MealType string
 
 const (
@@ -14,6 +15,8 @@ const (
 	MealDinner    MealType = "dinner"
 )
 
+// MealRequirement describes a meal the itinerary must schedule: its type,
+// allowed time window, budget and duration.
 type MealRequirement struct {
 	Type     MealType      `json:"meal_type"`
 	Window   TimeWindow    `json:"window"`
@@ -21,6 +24,11 @@ type MealRequirement struct {
 	Duration time.Duration `json:"duration_minutes"`
 }
 
+// Validate checks that the requirement is non-nil, has a supported meal type, a
+// valid time window, a positive duration that fits inside the window, and a
+// valid budget. It returns ErrNilMealRequirement, ErrUnsupportedMealType,
+// ErrInvalidMealTimeDuration, ErrInvalidMealTimeEndTime or a window/budget
+// error; all match with errors.Is.
 func (ml *MealRequirement) Validate() error {
 	if ml == nil {
 		return core_errors.ErrNilMealRequirement
@@ -59,11 +67,15 @@ func (ml *MealRequirement) Validate() error {
 	return nil
 }
 
+// TimeWindow is a start/end pair of local times describing an interval of the day.
 type TimeWindow struct {
 	Start LocalTime `json:"start"    example:"09:00"`
 	End   LocalTime `json:"end"      example:"18:00"`
 }
 
+// Validate checks that both bounds are valid times and that the start is before
+// the end. It returns ErrInvalidTripEndTime when the window is empty or
+// inverted; every error matches with errors.Is.
 func (tw TimeWindow) Validate() error {
 	if err := tw.Start.Validate(); err != nil {
 		return err

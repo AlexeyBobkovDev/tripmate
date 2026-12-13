@@ -11,6 +11,8 @@ import (
 
 var errStopIDMappingMissing = errors.New("stop id mapping is missing")
 
+// finishRouteTx commits tx when err is nil and rolls it back otherwise,
+// joining a rollback failure with err.
 func finishRouteTx(ctx context.Context, tx core_postgres_pool.Tx, err error) error {
 	if err != nil {
 		if rollbackErr := tx.Rollback(ctx); rollbackErr != nil {
@@ -123,6 +125,10 @@ RETURNING opens_at,
 	is_closed;
 `
 
+// CreateRoute persists a generated route for trip in one transaction, creating
+// its days, stops, opening hours, and legs. It returns the stored route with
+// assigned IDs. The transaction is committed on success and rolled back on
+// error; ctx is bounded by the pool's operation timeout.
 func (r *RoutesRepository) CreateRoute(
 	ctx context.Context,
 	ownerID int64,

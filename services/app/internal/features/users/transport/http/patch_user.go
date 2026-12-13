@@ -17,6 +17,8 @@ import (
 	core_utils "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/utils"
 )
 
+// PatchUserRequest is the JSON body for partially updating a user; fields that
+// are not set are left unchanged.
 type PatchUserRequest struct {
 	Name        core_http_types.Nullable[string] `json:"name"                             swaggertype:"string"     example:"Name"`
 	Surname     core_http_types.Nullable[string] `json:"surname"                          swaggertype:"string"     example:"Surname"`
@@ -28,6 +30,8 @@ type PatchUserRequest struct {
 	Version     int64                            `json:"version"        validate:"min=1"                           example:"1"`
 }
 
+// Validate checks that BirthDate, when present, uses the 2006-01-02 layout. It
+// returns ErrNilPatchUserRequest for a nil receiver or ErrInvalidBirthDateFormat.
 func (request *PatchUserRequest) Validate() error {
 	if request == nil {
 		return core_errors.ErrNilPatchUserRequest
@@ -43,6 +47,9 @@ func (request *PatchUserRequest) Validate() error {
 	return nil
 }
 
+// PatchUser handles PATCH /users/{userID}. It responds 200 with the patched
+// user, or an error status (400, 404, 409, or 500) with an ErrorResponse body.
+//
 // PatchUser godoc
 //
 //	@Summary		Patch User
@@ -116,6 +123,9 @@ func (h *UsersHTTPHandler) PatchUser(w http.ResponseWriter, r *http.Request) {
 	responseHandler.JSONResponse(http.StatusOK, response)
 }
 
+// patchUserDTOToDomain converts the request into a domain.UserPatch. It returns
+// an error wrapping ErrBadRequest when BirthDate is set to null and a parse
+// error when it is malformed.
 func patchUserDTOToDomain(request PatchUserRequest) (*domain.UserPatch, error) {
 	var birthDate *time.Time
 	if request.BirthDate.Set {

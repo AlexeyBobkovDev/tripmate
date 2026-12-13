@@ -7,6 +7,9 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 )
 
+// CreateUser validates user and passwordToHash, hashes the password, and stores
+// the user. Validation errors are returned as sentinels matching errors.Is; a
+// hashing or storage failure is wrapped.
 func (s *UsersService) CreateUser(
 	ctx context.Context,
 	user *domain.UserCreate,

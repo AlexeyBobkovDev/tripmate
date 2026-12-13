@@ -4,11 +4,15 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// DailySchedule is the time window available for activities on each trip day.
 type DailySchedule struct {
 	StartTime LocalTime `json:"start_time" example:"09:00"`
 	EndTime   LocalTime `json:"end_time"   example:"18:00"`
 }
 
+// Validate checks that both times are valid and that StartTime is before
+// EndTime. It returns ErrInvalidTripEndTime when the window is empty or
+// inverted.
 func (ds DailySchedule) Validate() error {
 	if err := ds.StartTime.Validate(); err != nil {
 		return err

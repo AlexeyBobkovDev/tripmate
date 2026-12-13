@@ -16,6 +16,8 @@ import (
 	core_middleware "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/middleware"
 )
 
+// HTTPServer serves the API, health check, and Swagger UI on a configured
+// address.
 type HTTPServer struct {
 	mux         *http.ServeMux
 	config      Config
@@ -23,6 +25,7 @@ type HTTPServer struct {
 	Middlewares []core_middleware.Middleware
 }
 
+// Handler returns the server's mux wrapped in its middlewares.
 func (s *HTTPServer) Handler() http.Handler {
 	return core_middleware.ChainMiddleware(
 		s.mux,
@@ -30,6 +33,9 @@ func (s *HTTPServer) Handler() http.Handler {
 	)
 }
 
+// Run starts the HTTP server and blocks until ctx is canceled or the server
+// fails. On cancellation it shuts down gracefully within five seconds, falling
+// back to a forced close, and returns any server or shutdown error.
 func (s *HTTPServer) Run(ctx context.Context) error {
 	server := &http.Server{
 		Addr:    s.config.Addr,
@@ -77,6 +83,8 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 	return nil
 }
 
+// RegisterRouters mounts each router under /api/<version>/ with its
+// middlewares. It panics when a router is nil.
 func (s *HTTPServer) RegisterRouters(routers ...*APIRouter) {
 	for _, router := range routers {
 		if router == nil || router.mux == nil {
@@ -94,12 +102,15 @@ func (s *HTTPServer) RegisterRouters(routers ...*APIRouter) {
 	}
 }
 
+// RegisterHealth adds a /health endpoint that always responds 200.
 func (s *HTTPServer) RegisterHealth() {
 	s.mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
 }
 
+// RegisterSwagger serves the Swagger UI at /swagger/ and the generated OpenAPI
+// document at /swagger/doc.json.
 func (s *HTTPServer) RegisterSwagger() {
 	s.mux.Handle(
 		"/swagger/",
@@ -123,6 +134,8 @@ func (s *HTTPServer) RegisterSwagger() {
 	)
 }
 
+// NewHTTPServer returns a server listening on config.Addr that logs with logger
+// and applies middlewares to every route.
 func NewHTTPServer(
 	config Config,
 	logger *core_logger.Logger,

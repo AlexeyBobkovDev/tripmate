@@ -6,6 +6,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
+// RouteStop is a scheduled visit to a place within a route day.
 type RouteStop struct {
 	Name        string
 	Description string
@@ -29,6 +30,11 @@ type RouteStop struct {
 	Coordinates          Coordinates
 }
 
+// Validate checks the stop's identity (place ID and position), details (name,
+// description, categories, interests, address, optional website and phone) and
+// schedule (visit duration, working hours, coordinates, arrival and departure
+// times). It returns ErrNilRouteStop or the first field error; all match with
+// errors.Is.
 func (s *RouteStop) Validate() error {
 	if s == nil {
 		return core_errors.ErrNilRouteStop

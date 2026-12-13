@@ -8,6 +8,8 @@ import (
 	core_server "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/server"
 )
 
+// RoutesService is the route operations exposed by the HTTP transport.
+//
 //go:generate mockgen -source=transport.go -destination=mocks/route_service.go -package mocks
 type RoutesService interface {
 	CreateRoute(
@@ -31,10 +33,12 @@ type RoutesService interface {
 	) error
 }
 
+// RoutesHTTPHandler serves the route endpoints.
 type RoutesHTTPHandler struct {
 	routesService RoutesService
 }
 
+// NewRoutesHTTPHandler returns a handler delegating to routesService.
 func NewRoutesHTTPHandler(
 	routesService RoutesService,
 ) *RoutesHTTPHandler {
@@ -43,6 +47,7 @@ func NewRoutesHTTPHandler(
 	}
 }
 
+// Routes returns the HTTP routes served by the handler.
 func (h *RoutesHTTPHandler) Routes() []*core_server.Route {
 	return []*core_server.Route{
 		{

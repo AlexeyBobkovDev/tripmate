@@ -8,6 +8,8 @@ import (
 	"github.com/kelseyhightower/envconfig"
 )
 
+// Config holds the PostgreSQL connection settings loaded from POSTGRES_*
+// environment variables.
 type Config struct {
 	User      string        `envconfig:"USER" required:"true"`
 	Password  string        `envconfig:"PASSWORD" required:"true"`
@@ -18,6 +20,7 @@ type Config struct {
 	OpTimeout time.Duration `envconfig:"OPTIMEOUT" required:"true"`
 }
 
+// BuildDSN renders the configuration as a postgres URL, including sslmode when set.
 func (cfg Config) BuildDSN() string {
 	u := &url.URL{
 		Scheme: "postgres",
@@ -34,6 +37,7 @@ func (cfg Config) BuildDSN() string {
 	return u.String()
 }
 
+// NewConfig loads the PostgreSQL configuration from the environment.
 func NewConfig() (Config, error) {
 	var config Config
 	if err := envconfig.Process("POSTGRES", &config); err != nil {
@@ -42,6 +46,7 @@ func NewConfig() (Config, error) {
 	return config, nil
 }
 
+// NewConfigMust is like NewConfig but panics when the configuration is invalid.
 func NewConfigMust() Config {
 	config, err := NewConfig()
 	if err != nil {

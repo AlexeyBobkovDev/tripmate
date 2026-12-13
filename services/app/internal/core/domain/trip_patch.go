@@ -6,6 +6,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// TripPatch carries optional trip updates; only fields with Set true are
+// applied.
 type TripPatch struct {
 	Name             Nullable[string]
 	PlanningArea     Nullable[string]
@@ -25,6 +27,9 @@ type TripPatch struct {
 	Version int64
 }
 
+// Validate checks the owner, version, and every set field, and that a patched
+// start date does not fall after a patched end date. It returns
+// ErrNilTripPatch for a nil receiver; all sentinel errors match with errors.Is.
 func (t *TripPatch) Validate() error {
 	if t == nil {
 		return core_errors.ErrNilTripPatch
@@ -93,6 +98,8 @@ func validateMealRequirements(mealRequirements []MealRequirement) error {
 	return nil
 }
 
+// NewTripPatch builds a TripPatch from the owner and version it targets plus
+// the optional field updates.
 func NewTripPatch(
 	ownerID int64,
 	version int64,

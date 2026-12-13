@@ -8,6 +8,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// GetUser returns userID. An invalid ID returns an error wrapping
+// ErrBadRequest; ErrNotFound is returned when the user does not exist.
 func (s *UsersService) GetUser(
 	ctx context.Context,
 	userID int64,

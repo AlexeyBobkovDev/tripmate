@@ -6,10 +6,13 @@ import (
 	"time"
 )
 
+// AppConfig holds application-wide settings shared by all services.
 type AppConfig struct {
 	TimeZone *time.Location
 }
 
+// NewAppConfig loads the application time zone from TIME_ZONE, falling back to
+// UTC when it is unset. It returns an error if the zone name cannot be resolved.
 func NewAppConfig() (AppConfig, error) {
 	tz := os.Getenv("TIME_ZONE")
 	if tz == "" {
@@ -25,6 +28,8 @@ func NewAppConfig() (AppConfig, error) {
 	}, nil
 }
 
+// NewAppConfigMust behaves like NewAppConfig but panics on failure. Use it only
+// during startup, where an invalid configuration is unrecoverable.
 func NewAppConfigMust() AppConfig {
 	config, err := NewAppConfig()
 	if err != nil {

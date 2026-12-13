@@ -1,5 +1,6 @@
 package domain
 
+// Interest is a traveler preference used to select places.
 type Interest string
 
 const (
@@ -9,6 +10,7 @@ const (
 	InterestArchitecture Interest = "architecture"
 )
 
+// AllowedInterests is the set of interests accepted by validation.
 var AllowedInterests = map[Interest]struct{}{
 	InterestHistory:      {},
 	InterestNature:       {},

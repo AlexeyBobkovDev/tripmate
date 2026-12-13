@@ -8,6 +8,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// GetRoutes returns every route of tripID. An invalid trip ID returns an error
+// wrapping ErrBadRequest.
 func (s *RoutesService) GetRoutes(
 	ctx context.Context,
 	tripID int64,

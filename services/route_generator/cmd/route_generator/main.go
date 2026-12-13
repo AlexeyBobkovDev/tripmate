@@ -13,6 +13,7 @@ import (
 	core_app "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/app"
 )
 
+// main runs the service and exits non-zero on failure.
 func main() {
 	if err := run(); err != nil {
 		log.Printf("application failed: %v", err)
@@ -20,6 +21,8 @@ func main() {
 	}
 }
 
+// run loads the app config, sets time.Local, and runs the application until
+// SIGINT or SIGTERM.
 func run() error {
 	cfg := core_config.NewAppConfigMust()
 	time.Local = cfg.TimeZone

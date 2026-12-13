@@ -10,6 +10,9 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+// Validation validates the request message with protovalidate before calling the
+// handler and the response message afterwards. It returns InvalidArgument for an
+// invalid request and Internal for a non-protobuf or invalid response.
 func Validation() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,

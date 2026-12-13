@@ -6,6 +6,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// RouteLeg connects two consecutive stops of a route day.
 type RouteLeg struct {
 	TravelMode TravelMode `json:"travel_mode"                              example:"walking"`
 
@@ -18,6 +19,9 @@ type RouteLeg struct {
 	Duration time.Duration `json:"duration"      swaggertype:"integer"      example:"800"`
 }
 
+// Validate checks the leg's identity, travel mode, distance, and duration. It
+// returns ErrNilRouteLeg for a nil receiver; all sentinel errors match with
+// errors.Is.
 func (l *RouteLeg) Validate() error {
 	if l == nil {
 		return core_errors.ErrNilRouteLeg

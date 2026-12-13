@@ -11,7 +11,10 @@ import (
 	core_utils "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/utils"
 )
 
-// GetTrip godoc
+// GetTrips handles GET /trips/{ownerID}. It responds 200 with the owner's
+// trips, or an error status (400, 404, or 500) with an ErrorResponse body.
+//
+// GetTrips godoc
 //
 //	@Summary		Gets Trip
 //	@Description	Gets trips

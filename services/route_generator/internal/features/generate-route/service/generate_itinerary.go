@@ -8,6 +8,8 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
 )
 
+// generateItinerary converts places into a single-day route dated trip.StartDate.
+// The context is accepted but currently unused.
 func generateItinerary(
 	ctx context.Context,
 	trip *domain.Trip,

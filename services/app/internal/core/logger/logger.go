@@ -17,11 +17,15 @@ type loggerContextKey struct{}
 
 var key = loggerContextKey{}
 
+// Logger writes structured logs to stdout and to a timestamped file in the
+// configured folder.
 type Logger struct {
 	*zap.Logger
 	file *os.File
 }
 
+// Close flushes the logger and closes its log file. It is safe to call on a nil
+// Logger. It returns the joined sync and file-close errors, if any.
 func (logger *Logger) Close() error {
 	if logger == nil {
 		return nil
@@ -44,6 +48,8 @@ func (logger *Logger) Close() error {
 	return errors.Join(syncErr, closeFileErr)
 }
 
+// ToContext returns a copy of ctx carrying log for later retrieval with
+// FromContext.
 func ToContext(ctx context.Context, log *Logger) context.Context {
 	return context.WithValue(
 		ctx,
@@ -52,6 +58,8 @@ func ToContext(ctx context.Context, log *Logger) context.Context {
 	)
 }
 
+// FromContext returns the Logger stored in ctx by ToContext. It panics when ctx
+// carries no Logger.
 func FromContext(ctx context.Context) *Logger {
 	log, ok := ctx.Value(key).(*Logger)
 	if !ok {
@@ -60,6 +68,9 @@ func FromContext(ctx context.Context) *Logger {
 	return log
 }
 
+// NewLogger builds a development-style zap logger that writes to stdout and to
+// a new timestamped log file in config.Folder, creating the folder if needed.
+// The caller must Close the returned logger to release the file.
 func NewLogger(config Config) (zapLogger *Logger, err error) {
 	zapLvl := zap.NewAtomicLevel()
 	if err = zapLvl.UnmarshalText([]byte(config.Level)); err != nil {

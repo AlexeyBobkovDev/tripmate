@@ -2,6 +2,8 @@ package generate_route_dto
 
 import "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
 
+// PlaceRecord is a place row loaded from PostgreSQL together with its weekly
+// schedule and date exceptions.
 type PlaceRecord struct {
 	CityName           string
 	Name               string

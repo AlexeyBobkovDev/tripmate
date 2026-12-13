@@ -12,6 +12,10 @@ import (
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/logger"
 )
 
+// TraceInterceptor logs the start and end of each request using the
+// X-Request-ID from the incoming metadata. It returns Internal status errors when
+// the metadata or the request ID is missing or duplicated, and must run after
+// LoggerInterceptor and RequestIDInterceptor.
 func TraceInterceptor() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,

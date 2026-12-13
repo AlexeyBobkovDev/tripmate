@@ -11,6 +11,9 @@ import (
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/logger"
 )
 
+// RecoveryInterceptor recovers panics from handlers, logs them with the context
+// logger and returns an Internal status error. It must run after
+// LoggerInterceptor.
 func RecoveryInterceptor() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,

@@ -6,6 +6,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
+// RouteDay is a single day of a route: its date, ordered stops and the legs
+// connecting them.
 type RouteDay struct {
 	Date time.Time
 
@@ -16,6 +18,10 @@ type RouteDay struct {
 	DayNumber int
 }
 
+// Validate checks that the day is non-nil, has a positive ID, a non-zero date
+// that is not in the past, a positive day number and at least one valid stop.
+// Legs are not validated. It returns ErrNilRouteDay or the first field error;
+// all match with errors.Is.
 func (d *RouteDay) Validate() error {
 	if d == nil {
 		return core_errors.ErrNilRouteDay

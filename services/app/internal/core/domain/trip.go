@@ -7,6 +7,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// Trip is a planned journey owned by a user.
 type Trip struct {
 	MealRequirements []MealRequirement
 	DailySchedule    DailySchedule
@@ -34,6 +35,9 @@ type Trip struct {
 	Version int64
 }
 
+// Validate checks the trip's identity, schedule, budget, interests, time zone,
+// and timestamps. It returns ErrNilTrip for a nil receiver; all sentinel errors
+// match with errors.Is.
 func (t *Trip) Validate() error {
 	if t == nil {
 		return core_errors.ErrNilTrip
@@ -110,6 +114,10 @@ func (t *Trip) validateTail() error {
 	return validateTripDatesOrder(t.StartDate, t.EndDate, t.CreatedAt, t.UpdatedAt, t.DeletedAt)
 }
 
+// ApplyPatch validates patch, merges its set fields into the trip, and
+// validates the result. The trip's Version must equal patch.Version or
+// ErrDifferentVersions is returned. The trip is modified only on success; on
+// error it is left unchanged.
 func (t *Trip) ApplyPatch(patch *TripPatch) error {
 	if err := patch.Validate(); err != nil {
 		return fmt.Errorf("validate trip patch: %w", err)
@@ -161,6 +169,8 @@ func (t *Trip) ApplyPatch(patch *TripPatch) error {
 	return nil
 }
 
+// NewTrip builds a Trip from persisted fields, including its identity,
+// version, and timestamps.
 func NewTrip(
 	id int64,
 	ownerID int64,

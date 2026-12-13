@@ -48,6 +48,8 @@ func convertStopsFromDomainToDTO(stops []domain.RouteStop) []*route_generator_ap
 	return convertedStop
 }
 
+// convertStopFromDomainToDTO maps a stop to its protobuf form, keeping optional
+// website and phone nil and mapping unknown enum values to their zero value.
 func convertStopFromDomainToDTO(stop domain.RouteStop) *route_generator_api_v1.RouteStop {
 	var (
 		websiteURL *string = nil
@@ -135,6 +137,8 @@ func categoriesDomainToDTO(categories []domain.Category) []route_generator_api_v
 	return convertedCategories
 }
 
+// workingHoursDomainToDTO maps working hours, setting OpensAt and ClosesAt only
+// when both are known.
 func workingHoursDomainToDTO(workingHours []domain.WorkingHours) []*route_generator_common_v1.WorkingHours {
 	convertedWorkingHours := make([]*route_generator_common_v1.WorkingHours, len(workingHours))
 	for ind, wh := range workingHours {
@@ -159,6 +163,8 @@ func convertLegsFromDomainToDTO(legs []domain.RouteLeg) []*route_generator_api_v
 	return convertedLegs
 }
 
+// convertLegFromDomainToDTO maps a leg, converting its duration to a protobuf
+// duration and an unknown travel mode to the zero value.
 func convertLegFromDomainToDTO(leg domain.RouteLeg) *route_generator_api_v1.RouteLeg {
 	travelModeMap := map[domain.TravelMode]route_generator_api_v1.TravelMode{
 		domain.TravelModeCycling: route_generator_api_v1.TravelMode_TRAVEL_MODE_CYCLING,

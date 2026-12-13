@@ -7,6 +7,9 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// DeleteRoute removes route routeID of tripID. Invalid IDs return an error
+// wrapping ErrBadRequest; ErrNotFound is returned when the route does not
+// exist.
 func (s *RoutesService) DeleteRoute(
 	ctx context.Context,
 	tripID int64,

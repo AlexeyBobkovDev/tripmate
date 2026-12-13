@@ -1,5 +1,6 @@
 package domain
 
+// Place is a candidate point of interest with its metadata and opening hours.
 type Place struct {
 	CityName           string
 	Name               string

@@ -30,6 +30,8 @@ func validateTripEndDate(endDate time.Time) error {
 	return nil
 }
 
+// validateTripDatesOrder checks that the trip is a single day (start equals
+// end), starts after it was created, and has consistent system timestamps.
 func validateTripDatesOrder(
 	startDate,
 	endDate time.Time,
@@ -82,6 +84,8 @@ func validateInterests(interests []Interest) error {
 	return nil
 }
 
+// validateTimeZone checks that timeZone is a resolvable IANA zone. Only
+// Europe/Moscow is currently supported.
 func validateTimeZone(timeZone string) error {
 	if len([]rune(strings.TrimSpace(timeZone))) == 0 {
 		return core_errors.ErrInvalidTimeZone

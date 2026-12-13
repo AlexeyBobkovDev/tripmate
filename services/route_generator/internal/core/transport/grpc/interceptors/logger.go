@@ -8,6 +8,8 @@ import (
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/logger"
 )
 
+// LoggerInterceptor stores logger in the request context so handlers and later
+// interceptors can retrieve it with core_logger.FromContext.
 func LoggerInterceptor(logger *core_logger.Logger) grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,

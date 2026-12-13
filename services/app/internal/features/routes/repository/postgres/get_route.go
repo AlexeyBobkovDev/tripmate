@@ -75,6 +75,8 @@ FROM app.opening_hours
 WHERE route_stop_id=$1;
 `
 
+// GetRoute loads route routeID of tripID with all its days, stops, opening
+// hours, and legs. It returns ErrNotFound when the route does not exist.
 func (r *RoutesRepository) GetRoute(
 	ctx context.Context,
 	tripID int64,

@@ -8,6 +8,8 @@ import (
 	core_server "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/server"
 )
 
+// UsersService is the user operations exposed by the HTTP transport.
+//
 //go:generate mockgen -source=transport.go -destination=mocks/user_service.go -package mocks
 type UsersService interface {
 	CreateUser(
@@ -30,10 +32,12 @@ type UsersService interface {
 	) (*domain.User, error)
 }
 
+// UsersHTTPHandler serves the user endpoints.
 type UsersHTTPHandler struct {
 	usersService UsersService
 }
 
+// NewUsersHTTPHandler returns a handler delegating to usersService.
 func NewUsersHTTPHandler(
 	usersService UsersService,
 ) *UsersHTTPHandler {
@@ -42,6 +46,7 @@ func NewUsersHTTPHandler(
 	}
 }
 
+// Routes returns the HTTP routes served by the handler.
 func (h *UsersHTTPHandler) Routes() []*core_server.Route {
 	return []*core_server.Route{
 		{

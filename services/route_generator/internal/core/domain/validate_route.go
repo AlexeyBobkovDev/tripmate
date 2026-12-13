@@ -117,6 +117,8 @@ func validateRouteStopTimesOrder(arrivalTime time.Time, visitDurationMinutes int
 	return nil
 }
 
+// validateRouteDayDate rejects zero dates and dates before today in the date's
+// own location.
 func validateRouteDayDate(date time.Time) error {
 	if date.IsZero() {
 		return core_errors.ErrInvalidRouteDayDate
@@ -139,6 +141,8 @@ func validateRouteDayDayNumber(dayNumber int) error {
 	return nil
 }
 
+// validateStopsAndLegs checks that stop positions are unique and that every leg
+// references two distinct existing stops. It is currently unused.
 func validateStopsAndLegs(stops []RouteStop, legs []RouteLeg) error {
 	existingStops := map[int64]struct{}{}
 
@@ -195,6 +199,8 @@ func validateRouteStopWorkingHours(workingHours []WorkingHours) error {
 	return nil
 }
 
+// validatePhoneNumber accepts only numbers that parse, are valid, and are
+// already written in canonical E.164 form.
 func validatePhoneNumber(phoneNumber string) error {
 	num, err := phonenumbers.Parse(phoneNumber, "")
 	if err != nil {

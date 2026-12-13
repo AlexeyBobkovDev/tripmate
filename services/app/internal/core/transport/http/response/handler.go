@@ -13,11 +13,15 @@ import (
 
 var errInternalServerError = errors.New("internal server error")
 
+// HTTPResponseHandler writes JSON and error responses to rw, logging them with
+// log.
 type HTTPResponseHandler struct {
 	rw  http.ResponseWriter
 	log *core_logger.Logger
 }
 
+// NewHTTPResponseHandler returns a response handler that writes to rw and logs
+// with log.
 func NewHTTPResponseHandler(
 	rw http.ResponseWriter,
 	log *core_logger.Logger,
@@ -28,6 +32,8 @@ func NewHTTPResponseHandler(
 	}
 }
 
+// JSONResponse writes responseBody as JSON with statusCode. Encoding errors are
+// logged because the headers have already been sent.
 func (h *HTTPResponseHandler) JSONResponse(
 	statusCode int,
 	responseBody any,
@@ -39,6 +45,10 @@ func (h *HTTPResponseHandler) JSONResponse(
 	}
 }
 
+// ErrorResponse maps err to an HTTP status using its sentinel error or
+// CodedError category, logs it, and writes an ErrorResponse body containing msg.
+// Unclassified errors are reported to the client as a generic 500 so internal
+// details are never exposed.
 func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 	var (
 		statusCode int
@@ -91,6 +101,7 @@ func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 	h.errorResponse(statusCode, err, msg)
 }
 
+// NoContent writes a 204 response with no body.
 func (h *HTTPResponseHandler) NoContent() {
 	h.rw.WriteHeader(http.StatusNoContent)
 }

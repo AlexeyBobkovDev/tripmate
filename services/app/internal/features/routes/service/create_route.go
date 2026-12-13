@@ -14,6 +14,10 @@ var (
 	errRouteGeneratorDays    = errors.New("route generator must return exactly one day")
 )
 
+// CreateRoute generates a route for tripID owned by ownerID and persists it.
+// The generator must return exactly one day. Invalid IDs return an error
+// wrapping ErrBadRequest; trip, generator, and persistence failures are wrapped
+// with context.
 func (s *RoutesService) CreateRoute(
 	ctx context.Context,
 	ownerID int64,

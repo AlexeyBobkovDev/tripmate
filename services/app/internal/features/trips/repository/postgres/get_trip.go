@@ -51,6 +51,9 @@ FROM app.meal_requirements
 WHERE trip_id=$1;
 `
 
+// GetTrip loads tripID of ownerID with its daily schedule and meal
+// requirements. Soft-deleted trips are treated as missing and return
+// ErrNotFound.
 func (r *TripsRepository) GetTrip(
 	ctx context.Context,
 	ownerID int64,

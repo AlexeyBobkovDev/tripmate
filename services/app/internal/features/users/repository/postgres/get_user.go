@@ -29,6 +29,8 @@ WHERE id=$1
 	AND deleted_at IS NULL;
 `
 
+// GetUser loads userID. Soft-deleted users are treated as missing and return
+// ErrNotFound.
 func (r *UsersRepository) GetUser(
 	ctx context.Context,
 	userID int64,

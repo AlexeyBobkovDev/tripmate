@@ -14,6 +14,8 @@ import (
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/logger"
 )
 
+// GRPCServer wraps grpc.Server with its logger, interceptors and listen
+// configuration.
 type GRPCServer struct {
 	*grpc.Server
 	logger       *core_logger.Logger
@@ -21,6 +23,9 @@ type GRPCServer struct {
 	config       Config
 }
 
+// Run listens on the configured address and serves until ctx is canceled, then
+// stops gracefully. It returns an error when the listener cannot be created or
+// the server fails.
 func (s *GRPCServer) Run(ctx context.Context) error {
 	var lc net.ListenConfig
 	listener, err := lc.Listen(ctx, "tcp", s.config.Addr)
@@ -57,12 +62,15 @@ func (s *GRPCServer) Run(ctx context.Context) error {
 	return nil
 }
 
+// RegisterHealth registers the standard gRPC health service reporting SERVING.
 func (s *GRPCServer) RegisterHealth() {
 	healthServer := health.NewServer()
 	healthServer.SetServingStatus("", healthpb.HealthCheckResponse_SERVING)
 	healthpb.RegisterHealthServer(s, healthServer)
 }
 
+// NewGRPCServer builds a gRPC server with the given unary interceptors chained in
+// order.
 func NewGRPCServer(
 	config Config,
 	logger *core_logger.Logger,

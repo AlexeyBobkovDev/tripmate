@@ -15,6 +15,8 @@ WHERE owner_id=$1
 	AND deleted_at IS NULL;
 `
 
+// DeleteTrip removes tripID of ownerID. It returns ErrNotFound when no such
+// active trip exists. The deletion is committed only on success.
 func (s *TripsRepository) DeleteTrip(
 	ctx context.Context,
 	ownerID int64,

@@ -1,5 +1,7 @@
 package domain
 
+// PlaceType classifies how a place is visited, for example exterior or guided
+// tour.
 type PlaceType string
 
 const (

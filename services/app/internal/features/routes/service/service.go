@@ -8,6 +8,8 @@ import (
 	trips_service "github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/trips/service"
 )
 
+// RoutesRepository is the persistence port used by RoutesService.
+//
 //go:generate mockgen -source=service.go -destination=mocks/route_repository.go -package mocks
 type RoutesRepository interface {
 	CreateRoute(
@@ -38,12 +40,16 @@ type RoutesRepository interface {
 	// ) (*domain.Route, error)
 }
 
+// RoutesService coordinates route generation, persistence, and retrieval.
 type RoutesService struct {
 	routesRepository    RoutesRepository
 	tripsService        *trips_service.TripsService
 	generateRouteClient route_generator_api_v1.RouteGeneratorServiceClient
 }
 
+// NewRoutesService returns a service that stores routes with routesRepository,
+// loads trips through tripsService, and generates routes with
+// generateRouteClient.
 func NewRoutesService(
 	routesRepository RoutesRepository,
 	tripsService *trips_service.TripsService,

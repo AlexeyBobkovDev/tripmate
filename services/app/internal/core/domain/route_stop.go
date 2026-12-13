@@ -6,6 +6,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// RouteStop is a single place visited during a route day, with its schedule
+// and details.
 type RouteStop struct {
 	ArrivalTime   time.Time `json:"arrival_time"          example:"2026-10-28T12:00:00Z"`
 	DepartureTime time.Time `json:"departure_time"        example:"2026-10-28T14:00:00Z"`
@@ -32,6 +34,9 @@ type RouteStop struct {
 	VisitDurationMinutes int `json:"visit_duration_minutes"   example:"60"`
 }
 
+// Validate checks the stop's identity, details, coordinates, and schedule. It
+// returns ErrNilRouteStop for a nil receiver; all sentinel errors match with
+// errors.Is.
 func (s *RouteStop) Validate() error {
 	if s == nil {
 		return core_errors.ErrNilRouteStop

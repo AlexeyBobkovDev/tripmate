@@ -67,6 +67,11 @@ RETURNING meal_type,
 	currency;
 `
 
+// CreateTrip inserts trip for ownerID with its meal requirements in one
+// transaction and returns the stored trip. Unparsable schedule times return
+// ErrInvalidTripStartTime or ErrInvalidTripEndTime. The transaction is committed
+// on success and rolled back on error; ctx is bounded by the pool's operation
+// timeout.
 func (r *TripsRepository) CreateTrip(
 	ctx context.Context,
 	ownerID int64,

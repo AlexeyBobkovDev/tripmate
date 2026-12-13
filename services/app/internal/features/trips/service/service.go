@@ -6,6 +6,8 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 )
 
+// TripsRepository is the persistence port used by TripsService.
+//
 //go:generate mockgen -source=service.go -destination=mocks/trip_repository.go -package mocks
 type TripsRepository interface {
 	CreateTrip(
@@ -35,10 +37,13 @@ type TripsRepository interface {
 	) (*domain.Trip, error)
 }
 
+// TripsService implements trip creation, retrieval, patching, and deletion over
+// a repository.
 type TripsService struct {
 	tripsRepository TripsRepository
 }
 
+// NewTripsService returns a service backed by tripsRepository.
 func NewTripsService(
 	tripsRepository TripsRepository,
 ) *TripsService {

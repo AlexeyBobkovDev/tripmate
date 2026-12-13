@@ -6,8 +6,12 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// LocalTime is a wall-clock time of day in "HH:MM" format.
 type LocalTime string
 
+// Validate parses the time and checks that its hour and minute are in range. It
+// returns ErrInvalidLocalTime, ErrInvalidLocalTimeHours, or
+// ErrInvalidLocalTimeMinutes, which match with errors.Is.
 func (lt LocalTime) Validate() error {
 	localTime, err := time.Parse("15:04", string(lt))
 	if err != nil {
@@ -23,6 +27,8 @@ func (lt LocalTime) Validate() error {
 	return nil
 }
 
+// MinutesSinceMidnight returns the time as minutes elapsed since midnight. It
+// returns ErrInvalidLocalTime when the value is not in "HH:MM" format.
 func (lt LocalTime) MinutesSinceMidnight() (int, error) {
 	localTime, err := time.Parse("15:04", string(lt))
 	if err != nil {

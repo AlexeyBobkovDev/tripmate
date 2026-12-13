@@ -6,6 +6,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
+// Sentinel database errors. Each is wrapped in a *CodedError with
+// CategoryDatabase and matches with errors.Is.
 var (
 	errNoRows             = errors.New("database: no rows found")
 	ErrNoRows             = core_errors.NewError(errNoRows, core_errors.CategoryDatabase)

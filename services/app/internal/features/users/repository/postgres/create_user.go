@@ -34,6 +34,8 @@ RETURNING
 	deleted_at
 `
 
+// CreateUser inserts user and returns the stored user. A duplicate username or
+// email returns ErrConflict. ctx is bounded by the pool's operation timeout.
 func (r *UsersRepository) CreateUser(
 	ctx context.Context,
 	user *domain.UserCreate,

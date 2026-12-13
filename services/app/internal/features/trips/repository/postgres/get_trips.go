@@ -17,6 +17,8 @@ WHERE owner_id=$1
 	AND deleted_at IS NULL;
 `
 
+// GetTrips loads every active trip of ownerID with full details. It returns an
+// empty, non-nil slice when there are none.
 func (r *TripsRepository) GetTrips(
 	ctx context.Context,
 	ownerID int64,

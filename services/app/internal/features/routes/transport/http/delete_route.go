@@ -11,6 +11,9 @@ import (
 	core_utils "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/utils"
 )
 
+// DeleteRoute handles DELETE /routes/{tripID}/{routeID}. It responds 204 on
+// success, or an error status (400, 404, or 500) with an ErrorResponse body.
+//
 // DeleteRoute godoc
 //
 //	@Summary		Delete Route

@@ -1,5 +1,6 @@
 package domain
 
+// Category identifies the kind of place, such as a museum or a park.
 type Category string
 
 const (
@@ -29,6 +30,7 @@ const (
 	CategoryEventVenue    Category = "event_venue"
 )
 
+// AllowedCategories is the set of categories accepted by validation.
 var AllowedCategories = map[Category]struct{}{
 	CategoryMuseum:        {},
 	CategoryArtGallery:    {},

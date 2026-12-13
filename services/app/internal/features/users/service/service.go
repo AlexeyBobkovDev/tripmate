@@ -6,6 +6,8 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 )
 
+// UsersRepository is the persistence port used by UsersService.
+//
 //go:generate mockgen -source=service.go -destination=mocks/user_repository.go -package mocks
 type UsersRepository interface {
 	CreateUser(
@@ -27,11 +29,15 @@ type UsersRepository interface {
 	) (*domain.User, error)
 }
 
+// UsersService implements user creation, retrieval, patching, and deletion,
+// hashing passwords through a PasswordManager.
 type UsersService struct {
 	usersRepository UsersRepository
 	passwordHasher  PasswordManager
 }
 
+// NewUsersService returns a service backed by usersRepository that hashes
+// passwords with passwordHasher.
 func NewUsersService(
 	usersRepository UsersRepository,
 	passwordHasher PasswordManager,

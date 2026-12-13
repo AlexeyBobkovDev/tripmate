@@ -15,6 +15,9 @@ import (
 	core_app "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/app"
 )
 
+// main starts the TripMate API server and exits with a non-zero status when
+// startup or shutdown fails.
+//
 //	@Title			TripMate API
 //	@Version		1.0
 //	@Description	TripMate is the service that helps you plan your route and just travel
@@ -35,6 +38,9 @@ func main() {
 	}
 }
 
+// run loads the configuration, builds the application, runs it until SIGINT or
+// SIGTERM, and releases its resources. It joins any close error with the run
+// error.
 func run() error {
 	cfg := core_config.NewAppConfigMust()
 	time.Local = cfg.TimeZone

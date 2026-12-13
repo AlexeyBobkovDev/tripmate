@@ -20,6 +20,8 @@ WHERE trip_id=$1
 ORDER BY id;
 `
 
+// GetRoutes loads every route of tripID with full details, ordered by ID. It
+// returns a nil slice when the trip has no routes.
 func (r *RoutesRepository) GetRoutes(
 	ctx context.Context,
 	tripID int64,

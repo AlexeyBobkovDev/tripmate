@@ -6,6 +6,8 @@ import (
 	"github.com/kelseyhightower/envconfig"
 )
 
+// PasswordHasherConfig holds the Argon2id parameters read from PASSWORDHASHER_*
+// environment variables.
 type PasswordHasherConfig struct {
 	Memory      uint32 `envconfig:"MEMORY"       required:"true"`
 	Iterations  uint32 `envconfig:"ITERATIONS"   required:"true"`
@@ -14,6 +16,9 @@ type PasswordHasherConfig struct {
 	KeyLength   uint32 `envconfig:"KEY_LENGTH"   required:"true"`
 }
 
+// NewPasswordHasherConfig reads the Argon2id hashing parameters from the
+// environment. It returns an error when a required variable is missing or has an
+// invalid value.
 func NewPasswordHasherConfig() (PasswordHasherConfig, error) {
 	var config PasswordHasherConfig
 	if err := envconfig.Process("PASSWORDHASHER", &config); err != nil {
@@ -23,6 +28,8 @@ func NewPasswordHasherConfig() (PasswordHasherConfig, error) {
 	return config, nil
 }
 
+// NewPasswordHasherConfigMust behaves like NewPasswordHasherConfig but panics on
+// failure. Use it only during startup.
 func NewPasswordHasherConfigMust() PasswordHasherConfig {
 	config, err := NewPasswordHasherConfig()
 	if err != nil {

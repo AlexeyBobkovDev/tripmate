@@ -2,6 +2,8 @@ package core_errors
 
 import "errors"
 
+// Sentinel errors for generic field validation. Each is wrapped in a
+// *CodedError with CategoryBadRequest and matches with errors.Is.
 var (
 	errInvalidID          = errors.New("invalid id: must be greater than 0")
 	ErrInvalidID          = NewError(errInvalidID, CategoryBadRequest)
@@ -23,6 +25,8 @@ var (
 	ErrInvalidDeletedAt   = NewError(errInvalidDeletedAt, CategoryBadRequest)
 )
 
+// Sentinel errors for trip validation. Each is wrapped in a *CodedError with
+// CategoryBadRequest and matches with errors.Is.
 var (
 	errInvalidTripStartDate = errors.New("invalid trip start date: must be set, not in the past, and after createdAt")
 	ErrInvalidTripStartDate = NewError(errInvalidTripStartDate, CategoryBadRequest)
@@ -58,6 +62,8 @@ var (
 	ErrUnsupportedCategory  = NewError(errUnsupportedCategory, CategoryBadRequest)
 )
 
+// Sentinel errors for route validation. Each is wrapped in a *CodedError with
+// CategoryBadRequest and matches with errors.Is.
 var (
 	errUnsupportedRouteTravelMode           = errors.New("unsupported route travel mode: must be walking, cycling, driving, or transit")
 	ErrUnsupportedRouteTravelMode           = NewError(errUnsupportedRouteTravelMode, CategoryBadRequest)
@@ -101,6 +107,8 @@ var (
 	ErrUnsupportedOpeningHoursStatus        = NewError(errUnsupportedOpeningHoursStatus, CategoryBadRequest)
 )
 
+// Sentinel errors for local time validation. Each is wrapped in a *CodedError
+// with CategoryBadRequest and matches with errors.Is.
 var (
 	errInvalidLocalTimeHours   = errors.New("invalid local time hours: must be between 0 and 23")
 	ErrInvalidLocalTimeHours   = NewError(errInvalidLocalTimeHours, CategoryBadRequest)
@@ -108,6 +116,8 @@ var (
 	ErrInvalidLocalTimeMinutes = NewError(errInvalidLocalTimeMinutes, CategoryBadRequest)
 )
 
+// Sentinel errors for nil domain values. Each is wrapped in a *CodedError with
+// CategoryBadRequest and matches with errors.Is.
 var (
 	errNilRoute       = errors.New("route is nil")
 	ErrNilRoute       = NewError(errNilRoute, CategoryBadRequest)
@@ -123,6 +133,8 @@ var (
 	ErrNilTrip        = NewError(errNilTrip, CategoryBadRequest)
 )
 
+// Sentinel errors for meal and daily schedule validation. Each is wrapped in a
+// *CodedError with CategoryBadRequest and matches with errors.Is.
 var (
 	errNilMealRequirement            = errors.New("meal requirement is nil")
 	ErrNilMealRequirement            = NewError(errNilMealRequirement, CategoryBadRequest)

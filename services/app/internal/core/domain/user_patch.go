@@ -6,6 +6,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// UserPatch carries optional user updates; only fields with Set true are
+// applied.
 type UserPatch struct {
 	Name        Nullable[string]
 	Surname     Nullable[string]
@@ -18,6 +20,8 @@ type UserPatch struct {
 	Version int64
 }
 
+// Validate checks the version and every set field. It returns ErrNilUserPatch
+// for a nil receiver; all sentinel errors match with errors.Is.
 func (u *UserPatch) Validate() error {
 	if u == nil {
 		return core_errors.ErrNilUserPatch
@@ -50,6 +54,8 @@ func (u *UserPatch) Validate() error {
 	return nil
 }
 
+// NewUserPatch builds a UserPatch from the version it targets plus the optional
+// field updates.
 func NewUserPatch(
 	version int64,
 	name Nullable[string],

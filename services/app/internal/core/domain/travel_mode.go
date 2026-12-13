@@ -1,5 +1,6 @@
 package domain
 
+// TravelMode is how a traveler moves between two stops.
 type TravelMode string
 
 const (

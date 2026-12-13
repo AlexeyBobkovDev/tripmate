@@ -6,6 +6,9 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
 )
 
+// convertMealRequirementsDTOToDomain maps meal requirements, formatting the
+// protobuf window times as UTC HH:MM and mapping unknown meal types to the empty
+// value.
 func convertMealRequirementsDTOToDomain(mealRequirements []*route_generator_common_v1.MealRequirement) []domain.MealRequirement {
 	mealRequirementTypes := map[route_generator_common_v1.MealType]domain.MealType{
 		route_generator_common_v1.MealType_MEAL_TYPE_BREAKFAST: domain.MealBreakfast,
@@ -35,6 +38,8 @@ func convertDailyScheduleDTOToDomain(dailySchedule *route_generator_common_v1.Da
 	}
 }
 
+// convertTripDTOToDomain maps a GenerateRouteRequest to a domain trip, taking
+// the protobuf timestamps as they are.
 func convertTripDTOToDomain(trip *route_generator_api_v1.GenerateRouteRequest) *domain.Trip {
 	return &domain.Trip{
 		Name:             trip.Name,
@@ -64,6 +69,7 @@ func convertBudgetDTOToDomain(budget *route_generator_common_v1.Money) domain.Mo
 	}
 }
 
+// convertInterestsDTOToDomain maps interest enums, leaving unknown values empty.
 func convertInterestsDTOToDomain(interests []route_generator_api_v1.Interest) []domain.Interest {
 	mapInterestDTOToDomain := map[route_generator_api_v1.Interest]domain.Interest{
 		route_generator_api_v1.Interest_INTEREST_HISTORY:      domain.InterestHistory,

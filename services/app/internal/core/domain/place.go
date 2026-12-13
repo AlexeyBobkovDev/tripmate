@@ -1,5 +1,6 @@
 package domain
 
+// Place is a point of interest returned by the route generator.
 type Place struct {
 	CityName     string
 	Name         string

@@ -15,11 +15,15 @@ import (
 
 var errNilOption = errors.New("new postgres pool: option must not be nil")
 
+// Pool wraps a pgxpool.Pool and implements the repository pool interfaces with
+// translated errors and a configurable operation timeout.
 type Pool struct {
 	*pgxpool.Pool
 	opTimeout time.Duration
 }
 
+// Exec runs sql with arguments and returns the command tag. The context bounds
+// the operation; errors are translated via MapErrors.
 func (p *Pool) Exec(
 	ctx context.Context,
 	sql string,
@@ -32,6 +36,8 @@ func (p *Pool) Exec(
 	return core_pgx_pool_adapters.PgxCommandTag{CommandTag: cmdTag}, nil
 }
 
+// QueryRow runs sql with args and returns a single row. Scan errors on the
+// result are translated via MapErrors.
 func (p *Pool) QueryRow(
 	ctx context.Context,
 	sql string,
@@ -41,6 +47,8 @@ func (p *Pool) QueryRow(
 	return core_pgx_pool_adapters.PgxRow{Row: row}
 }
 
+// Query runs sql with args and returns the resulting rows. The caller must
+// close them; errors are translated via MapErrors.
 func (p *Pool) Query(ctx context.Context, sql string, args ...any) (core_postgres_pool.Rows, error) {
 	rows, err := p.Pool.Query(ctx, sql, args...)
 	if err != nil {
@@ -49,6 +57,8 @@ func (p *Pool) Query(ctx context.Context, sql string, args ...any) (core_postgre
 	return core_pgx_pool_adapters.PgxRows{Rows: rows}, nil
 }
 
+// Begin starts a transaction. The caller must commit or roll it back; errors
+// are translated via MapErrors.
 func (p *Pool) Begin(ctx context.Context) (core_postgres_pool.Tx, error) {
 	tx, err := p.BeginTx(ctx, pgx.TxOptions{})
 	if err != nil {
@@ -57,14 +67,19 @@ func (p *Pool) Begin(ctx context.Context) (core_postgres_pool.Tx, error) {
 	return &core_pgx_pool_adapters.PgxTx{Tx: tx}, nil
 }
 
+// Option configures a Pool during construction.
 type Option func(*Pool)
 
+// WithOperationTimeout sets the default timeout returned by OpTimeout.
 func WithOperationTimeout(opTimeout time.Duration) Option {
 	return func(p *Pool) {
 		p.opTimeout = opTimeout
 	}
 }
 
+// NewPool creates a pgx pool from a connection string or Config, verifies
+// connectivity, and applies opts. The ctx bounds pool creation and the initial
+// ping. It panics when cfg is neither a string nor a Config.
 func NewPool(ctx context.Context, cfg any, opts ...Option) (*Pool, error) {
 	for _, opt := range opts {
 		if opt == nil {
@@ -140,6 +155,7 @@ func NewPool(ctx context.Context, cfg any, opts ...Option) (*Pool, error) {
 	return poolWithTimeout, nil
 }
 
+// OpTimeout returns the configured operation timeout, or zero when unset.
 func (p *Pool) OpTimeout() time.Duration {
 	return p.opTimeout
 }

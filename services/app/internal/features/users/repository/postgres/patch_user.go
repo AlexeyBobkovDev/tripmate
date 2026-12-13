@@ -46,6 +46,9 @@ SELECT EXISTS(
 );
 `
 
+// PatchUser updates userID to the state in user with an optimistic version
+// check. It returns ErrNotFound when the user is missing and ErrConflict when
+// the version no longer matches.
 func (r *UsersRepository) PatchUser(
 	ctx context.Context,
 	userID int64,

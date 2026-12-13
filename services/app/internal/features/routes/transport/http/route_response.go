@@ -6,6 +6,7 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 )
 
+// RouteResponse is the HTTP representation of a route.
 type RouteResponse struct {
 	Status domain.RouteStatus `json:"status" example:"generated"`
 

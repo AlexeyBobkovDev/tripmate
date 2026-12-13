@@ -13,6 +13,8 @@ DELETE FROM app.routes
 WHERE trip_id=$1 AND id=$2;
 `
 
+// DeleteRoute removes route routeID of tripID. It returns ErrNotFound when no
+// such route exists. The deletion is committed only on success.
 func (r *RoutesRepository) DeleteRoute(
 	ctx context.Context,
 	tripID int64,

@@ -7,12 +7,14 @@ import (
 	"time"
 )
 
+// Window is a fixed time interval that counts the requests observed in it.
 type Window struct {
 	start     time.Time
 	end       time.Time
 	reqAmount int
 }
 
+// NewWindow starts an empty window of the given size at the current time.
 func NewWindow(windowSize time.Duration) *Window {
 	start := time.Now()
 	return &Window{
@@ -22,6 +24,9 @@ func NewWindow(windowSize time.Duration) *Window {
 	}
 }
 
+// RateLimiter enforces MaxReqAmount requests per WindowSize for a single key
+// using a sliding window counter. It is not safe for concurrent use;
+// RateLimiterStore serializes access.
 type RateLimiter struct {
 	prevWindow   *Window
 	curWindow    *Window
@@ -29,6 +34,8 @@ type RateLimiter struct {
 	MaxReqAmount int
 }
 
+// NewRateLimiter returns a limiter allowing maxReqAmount requests per
+// windowSize.
 func NewRateLimiter(
 	maxReqAmount int,
 	windowSize time.Duration,
@@ -41,6 +48,9 @@ func NewRateLimiter(
 	}
 }
 
+// slidingWindowCounterAlgorithm estimates the request rate by weighting the
+// previous window's count with the fraction of it still inside the sliding
+// window.
 func slidingWindowCounterAlgorithm(
 	prevWindow *Window,
 	curWindow *Window,
@@ -56,6 +66,9 @@ func slidingWindowCounterAlgorithm(
 	return float64(curWindow.reqAmount) + float64(prevWindow.reqAmount)*weight
 }
 
+// IsAllowed reports whether one more request fits in the current window,
+// rolling the window over first when it has expired. It does not count the
+// request; call Add after allowing it.
 func (l *RateLimiter) IsAllowed() bool {
 	if time.Now().After(l.curWindow.end) {
 		l.Reset()
@@ -70,15 +83,19 @@ func (l *RateLimiter) IsAllowed() bool {
 	return false
 }
 
+// Add records one request in the current window.
 func (l *RateLimiter) Add() {
 	l.curWindow.reqAmount++
 }
 
+// Reset moves the current window to previous and starts a fresh window.
 func (l *RateLimiter) Reset() {
 	l.prevWindow = l.curWindow
 	l.curWindow = NewWindow(l.WindowSize)
 }
 
+// RateLimiterStore keeps one RateLimiter per user key and is safe for
+// concurrent use.
 type RateLimiterStore struct {
 	users        map[string]*RateLimiter
 	mu           sync.RWMutex
@@ -100,6 +117,8 @@ func (s *RateLimiterStore) isAllowed(user string) bool {
 	return s.users[user].IsAllowed()
 }
 
+// Allow admits user's request and counts it when the limit permits, reporting
+// whether it was admitted.
 func (s *RateLimiterStore) Allow(user string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -113,6 +132,8 @@ func (s *RateLimiterStore) Allow(user string) bool {
 	return false
 }
 
+// NewRateLimiterStore returns an empty store enforcing maxReqAmount requests
+// per windowSize for each user.
 func NewRateLimiterStore(
 	maxReqAmount int,
 	windowSize time.Duration,
@@ -139,6 +160,10 @@ func getUserIDFromToken(token string) (string, error) {
 	return "123", nil
 }
 
+// RateLimiterMiddleware limits requests per authenticated user, falling back
+// to the client IP when no Authorization header is present. It skips OPTIONS
+// requests, responds 429 when the limit is exceeded, and 500 when the limit key
+// cannot be determined.
 func RateLimiterMiddleware(
 	maxReqAmount int,
 	windowSize time.Duration,

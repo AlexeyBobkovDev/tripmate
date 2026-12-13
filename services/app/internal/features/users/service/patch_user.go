@@ -9,6 +9,9 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// PatchUser applies userPatch to userID. It returns ErrConflict when the patch
+// targets a stale version and an error wrapping ErrBadRequest when the patch is
+// invalid; an invalid ID also wraps ErrBadRequest.
 func (s *UsersService) PatchUser(
 	ctx context.Context,
 	userID int64,

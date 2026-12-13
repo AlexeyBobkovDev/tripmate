@@ -11,6 +11,9 @@ import (
 	core_utils "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/utils"
 )
 
+// GetUser handles GET /users/{userID}. It responds 200 with the user, or an
+// error status (400, 404, or 500) with an ErrorResponse body.
+//
 // GetUser godoc
 //
 //	@Summary		Get User

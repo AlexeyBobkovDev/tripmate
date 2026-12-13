@@ -12,6 +12,11 @@ import (
 	core_postgres_pool_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/errors"
 )
 
+// MapErrors translates pgx and PostgreSQL errors into the service's sentinel
+// errors: pgx.ErrNoRows becomes ErrNoRows, a foreign key violation becomes
+// ErrViolatedForeignKey, and a unique violation becomes ErrConflict.
+// Unrecognized errors are wrapped with ErrUnknown. Every result matches with
+// errors.Is, and nil is returned for nil.
 func MapErrors(err error) error {
 	if err == nil {
 		return nil

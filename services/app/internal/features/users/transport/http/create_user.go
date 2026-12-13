@@ -12,6 +12,7 @@ import (
 	core_http_response "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/transport/http/response"
 )
 
+// CreateUserRequest is the JSON body for registering a user.
 type CreateUserRequest struct {
 	Name        string `json:"name"           validate:"required,min=1,max=50,alpha"          example:"Name"`
 	Surname     string `json:"surname"        validate:"required,min=1,max=50,alpha"          example:"Surname"`
@@ -23,6 +24,8 @@ type CreateUserRequest struct {
 	Password    string `json:"password"       validate:"required,min=8,max=100"               example:"some-random-ROBUST-password-1234!!!"`
 }
 
+// Validate checks that BirthDate uses the 2006-01-02 layout. It returns
+// ErrNilCreateUserRequest for a nil receiver or ErrInvalidBirthDateFormat.
 func (request *CreateUserRequest) Validate() error {
 	if request == nil {
 		return core_errors.ErrNilCreateUserRequest
@@ -34,6 +37,9 @@ func (request *CreateUserRequest) Validate() error {
 	return nil
 }
 
+// CreateUser handles POST /users. It responds 201 with the created user, or an
+// error status (400, 409, or 500) with an ErrorResponse body.
+//
 // CreateUser godoc
 //
 //	@Summary		Create User
@@ -87,6 +93,9 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 	)
 }
 
+// createUserDomainFromDTO converts the request into a domain.UserCreate and
+// returns the raw password separately. It returns ErrInvalidUserBirthdate when
+// the birth date cannot be parsed.
 func createUserDomainFromDTO(dto CreateUserRequest) (*domain.UserCreate, string, error) {
 	birthDate, err := time.Parse(core_consts.Layout, dto.BirthDate)
 	if err != nil {

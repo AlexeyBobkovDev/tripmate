@@ -1,5 +1,6 @@
 package domain
 
+// PlaceType describes how a place is experienced, such as indoors or outdoors.
 type PlaceType string
 
 const (

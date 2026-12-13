@@ -6,6 +6,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// TripCreate is the input for creating a trip.
 type TripCreate struct {
 	MealRequirements []MealRequirement
 	DailySchedule    DailySchedule
@@ -25,6 +26,11 @@ type TripCreate struct {
 	OwnerID          int64
 }
 
+// Validate checks the trip's name, planning area, coordinates, dates, daily
+// schedule, meal requirements, budget, interests, and time zone. StartDate and
+// EndDate must both be in the future and equal to each other. It returns
+// ErrNilTripCreate for a nil receiver; all sentinel errors match with
+// errors.Is.
 func (t *TripCreate) Validate() error {
 	if t == nil {
 		return core_errors.ErrNilTripCreate
@@ -85,6 +91,8 @@ func (t *TripCreate) validateDates() error {
 	return nil
 }
 
+// NewTripCreate builds a TripCreate from the given fields. OwnerID is left
+// zero; the caller must set it before validating or persisting.
 func NewTripCreate(
 	name string,
 	planningArea string,

@@ -2,6 +2,8 @@ package core_errors
 
 import "errors"
 
+// Transport-level sentinel errors, each carrying a Category that maps to a gRPC
+// status. They match with errors.Is.
 var (
 	errInvalidArgument = errors.New("invalid argument: request is malformed or missing required fields")
 	ErrInvalidArgument = NewError(errInvalidArgument, CategoryBadRequest)

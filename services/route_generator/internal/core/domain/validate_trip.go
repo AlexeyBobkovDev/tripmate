@@ -74,6 +74,8 @@ func validateInterests(interests []Interest) error {
 	return nil
 }
 
+// validateTimeZone requires a non-empty, loadable time zone and accepts only
+// Europe/Moscow.
 func validateTimeZone(timeZone string) error {
 	if len([]rune(strings.TrimSpace(timeZone))) == 0 {
 		return core_errors.ErrInvalidTimeZone

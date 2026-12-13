@@ -17,11 +17,14 @@ type loggerContextKey struct{}
 
 var key = loggerContextKey{}
 
+// Logger is a zap logger that also owns the file it writes to.
 type Logger struct {
 	*zap.Logger
 	file *os.File
 }
 
+// Close flushes the logger and closes its log file. It returns a nil error for a
+// nil receiver and joins any sync and close errors.
 func (logger *Logger) Close() error {
 	if logger == nil {
 		return nil
@@ -44,6 +47,8 @@ func (logger *Logger) Close() error {
 	return errors.Join(syncErr, closeFileErr)
 }
 
+// ToContext returns a copy of ctx carrying log, later retrieved with
+// FromContext.
 func ToContext(ctx context.Context, log *Logger) context.Context {
 	return context.WithValue(
 		ctx,
@@ -52,6 +57,7 @@ func ToContext(ctx context.Context, log *Logger) context.Context {
 	)
 }
 
+// FromContext returns the Logger stored in ctx and panics when none is present.
 func FromContext(ctx context.Context) *Logger {
 	log, ok := ctx.Value(key).(*Logger)
 	if !ok {
@@ -60,6 +66,8 @@ func FromContext(ctx context.Context) *Logger {
 	return log
 }
 
+// NewLogger builds a Logger writing to stdout and to a timestamped file in
+// config.Folder, creating the folder if needed.
 func NewLogger(config Config) (zapLogger *Logger, err error) {
 	zapLvl := zap.NewAtomicLevel()
 	if err = zapLvl.UnmarshalText([]byte(config.Level)); err != nil {

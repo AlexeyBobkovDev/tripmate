@@ -9,6 +9,9 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// PatchTrip applies tripPatch to tripID of ownerID. It returns ErrConflict when
+// the patch targets a stale version and an error wrapping ErrBadRequest when
+// the patch is invalid; invalid IDs also wrap ErrBadRequest.
 func (s *TripsService) PatchTrip(
 	ctx context.Context,
 	ownerID int64,

@@ -8,6 +8,8 @@ import (
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/logger"
 )
 
+// TraceMiddleware logs the start and end of each request with its request ID.
+// It must run after LoggerMiddleware and RequestIDMiddleware.
 func TraceMiddleware() Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {

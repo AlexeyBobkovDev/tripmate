@@ -6,6 +6,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// RouteDay is one day of a route with its ordered stops and legs.
 type RouteDay struct {
 	Date time.Time `json:"date"         example:"2026-10-28T12:00:00Z"`
 
@@ -17,6 +18,10 @@ type RouteDay struct {
 	DayNumber int `json:"day_number"   example:"1"`
 }
 
+// Validate checks the day's identity, date, day number, and stops. It returns
+// ErrNilRouteDay for a nil receiver, ErrInvalidRouteDayStopsAmount when there
+// are no stops, and the errors of the first invalid stop; all sentinel errors
+// match with errors.Is.
 func (d *RouteDay) Validate() error {
 	if d == nil {
 		return core_errors.ErrNilRouteDay

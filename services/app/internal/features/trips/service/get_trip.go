@@ -8,6 +8,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// GetTrip returns tripID of ownerID. Invalid IDs return an error wrapping
+// ErrBadRequest; ErrNotFound is returned when the trip does not exist.
 func (s *TripsService) GetTrip(
 	ctx context.Context,
 	ownerID int64,

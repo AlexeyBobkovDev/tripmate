@@ -6,6 +6,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
+// Trip is the traveler's request: where and when to plan, the daily window,
+// meal requirements, budget and interests.
 type Trip struct {
 	Name         string
 	PlanningArea string
@@ -24,6 +26,11 @@ type Trip struct {
 	StartCoordinates Coordinates
 }
 
+// Validate checks that the trip is non-nil, has a non-empty name and planning
+// area, valid start coordinates, future and equal start and end dates, a valid
+// daily schedule, valid meal requirements, a positive RUB budget, allowed
+// interests and the Europe/Moscow time zone. It returns ErrNilTrip or the first
+// field error; all match with errors.Is.
 func (t *Trip) Validate() error {
 	if t == nil {
 		return core_errors.ErrNilTrip
@@ -67,6 +74,8 @@ func (t *Trip) Validate() error {
 	return nil
 }
 
+// NewTrip builds a Trip from its parts without validating it; call Validate
+// before planning.
 func NewTrip(
 	name string,
 	planningArea string,

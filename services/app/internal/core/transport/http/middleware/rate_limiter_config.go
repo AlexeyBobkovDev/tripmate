@@ -12,11 +12,14 @@ var (
 	errInvalidWindowSize   = errors.New("window size must be greater than 0")
 )
 
+// Config holds the rate limiter's request budget and window size.
 type Config struct {
 	MaxReqAmount int           `envconfig:"MAX_REQUESTS_AMOUNT" required:"true" validate:"gt=0"`
 	WindowSize   time.Duration `envconfig:"WINDOW_SIZE" required:"true" validate:"gt=0"`
 }
 
+// NewConfig reads MAX_REQUESTS_AMOUNT and WINDOW_SIZE from the environment and
+// checks that both are positive.
 func NewConfig() (Config, error) {
 	var config Config
 	if err := envconfig.Process("", &config); err != nil {
@@ -32,6 +35,8 @@ func NewConfig() (Config, error) {
 	return config, nil
 }
 
+// NewConfigMust behaves like NewConfig but panics on failure. Use it only
+// during startup.
 func NewConfigMust() Config {
 	cfg, err := NewConfig()
 	if err != nil {

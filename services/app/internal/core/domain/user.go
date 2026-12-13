@@ -7,6 +7,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// User is a registered TripMate user.
 type User struct {
 	BirthDate   time.Time
 	CreatedAt   time.Time
@@ -22,6 +23,9 @@ type User struct {
 	Version     int64
 }
 
+// Validate checks the user's identity, version, profile fields, and timestamps.
+// It returns ErrNilUser for a nil receiver; all sentinel errors match with
+// errors.Is.
 func (u *User) Validate() error {
 	if u == nil {
 		return core_errors.ErrNilUser
@@ -69,6 +73,10 @@ func (u *User) Validate() error {
 	return nil
 }
 
+// ApplyPatch validates patch, merges its set fields into the user, and
+// validates the result. The user's Version must equal patch.Version or
+// ErrDifferentVersions is returned. The user is modified only on success; on
+// error it is left unchanged.
 func (u *User) ApplyPatch(patch *UserPatch) error {
 	if err := patch.Validate(); err != nil {
 		return fmt.Errorf("validate user patch: %w", err)
@@ -111,6 +119,8 @@ func (u *User) ApplyPatch(patch *UserPatch) error {
 	return nil
 }
 
+// NewUser builds a User from persisted fields, including its identity, version,
+// and timestamps.
 func NewUser(
 	id int64,
 	version int64,

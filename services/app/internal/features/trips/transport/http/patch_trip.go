@@ -16,6 +16,8 @@ import (
 	core_utils "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/utils"
 )
 
+// PatchTripRequest is the JSON body for partially updating a trip; fields that
+// are not set are left unchanged.
 type PatchTripRequest struct {
 	Name         core_http_types.Nullable[string] `json:"name"              swaggertype:"string"    example:"Walk around NYC"`
 	PlanningArea core_http_types.Nullable[string] `json:"planning_area"     swaggertype:"string"    example:"NYC"`
@@ -37,6 +39,9 @@ type PatchTripRequest struct {
 	Version int64 `json:"version"        validate:"min=1"                  example:"5"`
 }
 
+// Validate checks that set date fields are non-null and use the 2006-01-02
+// layout. It returns ErrNilPatchTripRequest for a nil receiver,
+// ErrInvalidTripStartDate, or ErrInvalidTripEndDate.
 func (request *PatchTripRequest) Validate() error {
 	if request == nil {
 		return core_errors.ErrNilPatchTripRequest
@@ -64,6 +69,10 @@ func (request *PatchTripRequest) Validate() error {
 	return nil
 }
 
+// PatchTrip handles PATCH /trips/{ownerID}/{tripID}. It responds 200 with the
+// patched trip, or an error status (400, 404, 409, or 500) with an
+// ErrorResponse body.
+//
 // PatchTrip godoc
 //
 //	@Summary		Patch Trip
@@ -154,6 +163,9 @@ func (h *TripsHTTPHandler) PatchTrip(w http.ResponseWriter, r *http.Request) {
 	responseHandler.JSONResponse(http.StatusOK, response)
 }
 
+// patchTripDomainFromDTO converts the request into a domain.TripPatch. It
+// returns a date error when a set date is null or unparsable, and
+// ErrInvalidArgument when a set composite field is null.
 func patchTripDomainFromDTO(
 	ownerID int64,
 	dto PatchTripRequest,

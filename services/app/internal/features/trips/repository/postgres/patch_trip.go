@@ -82,6 +82,10 @@ RETURNING meal_type,
 	currency;
 `
 
+// PatchTrip updates tripID of ownerID to the state in trip and replaces its
+// meal requirements in one transaction. It returns ErrNotFound when the trip is
+// missing and ErrConflict when its version no longer matches. The change is
+// committed only on success.
 func (r *TripsRepository) PatchTrip(
 	ctx context.Context,
 	ownerID int64,

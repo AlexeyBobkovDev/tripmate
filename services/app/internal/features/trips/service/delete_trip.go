@@ -7,6 +7,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// DeleteTrip removes tripID of ownerID. Invalid IDs return an error wrapping
+// ErrBadRequest; ErrNotFound is returned when the trip does not exist.
 func (s *TripsService) DeleteTrip(
 	ctx context.Context,
 	ownerID int64,

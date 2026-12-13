@@ -30,6 +30,9 @@ import (
 	users_transport_http "github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/users/transport/http"
 )
 
+// Application owns the HTTP server and its dependencies: the logger,
+// PostgreSQL pool, and password hasher. Create it with NewApplication and
+// release it with Close.
 type Application struct {
 	Logger         *core_logger.Logger
 	Pool           core_postgres_pool.Pool
@@ -38,16 +41,23 @@ type Application struct {
 	server *core_server.HTTPServer
 }
 
+// Run serves HTTP traffic until ctx is canceled, then shuts down gracefully
+// within five seconds. It returns an error if the server fails or cannot be
+// shut down.
 func (app *Application) Run(ctx context.Context) error {
 	app.Logger.Debug("initializing new time zone")
 
 	return app.server.Run(ctx)
 }
 
+// Handler returns the HTTP handler serving all registered routes with their
+// middlewares applied.
 func (app *Application) Handler() http.Handler {
 	return app.server.Handler()
 }
 
+// Close releases the PostgreSQL pool and flushes the logger. It returns an
+// error only if the logger cannot be closed.
 func (app *Application) Close() error {
 	if app.Pool != nil {
 		app.Pool.Close()
@@ -59,6 +69,12 @@ func (app *Application) Close() error {
 	return nil
 }
 
+// NewApplication builds the application from environment configuration: it
+// creates the logger, PostgreSQL pool, route generator gRPC client, password
+// hasher, and HTTP server with all feature routes registered. When isProd is
+// true, CORS and rate limiting middlewares are enabled. The ctx is used while
+// establishing the PostgreSQL pool. The caller must Close the result to release
+// its resources.
 func NewApplication(ctx context.Context, isProd bool) (*Application, error) {
 	logger, err := core_logger.NewLogger(core_logger.NewConfigMust())
 	if err != nil {

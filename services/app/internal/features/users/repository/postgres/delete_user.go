@@ -26,6 +26,9 @@ WHERE owner_id=$1
 	AND deleted_at IS NULL;
 `
 
+// DeleteUser soft-deletes userID and all of the user's active trips in one
+// transaction. It returns ErrNotFound when the user does not exist. The change
+// is committed only on success.
 func (s *UsersRepository) DeleteUser(
 	ctx context.Context,
 	userID int64,

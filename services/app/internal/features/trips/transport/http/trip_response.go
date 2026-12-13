@@ -6,6 +6,7 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 )
 
+// TripResponse is the HTTP representation of a trip.
 type TripResponse struct {
 	StartDate time.Time `json:"start_date" example:"2026-11-14T00:00:00Z"`
 	EndDate   time.Time `json:"end_date" example:"2026-11-14T23:00:00Z"`

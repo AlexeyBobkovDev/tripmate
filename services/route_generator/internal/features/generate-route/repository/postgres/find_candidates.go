@@ -56,6 +56,9 @@ WHERE place_id = $1
   AND e.exception_date = $2;
 `
 
+// FindCandidates loads active places in the criteria city matching any of the
+// criteria interests, together with their opening hours and the exceptions for
+// criteria.Date. Database errors are wrapped with context.
 func (r *GenerateRouteRepository) FindCandidates(
 	ctx context.Context,
 	criteria generate_route_service.FindCandidatesCriteria,
@@ -117,6 +120,7 @@ func (r *GenerateRouteRepository) FindCandidates(
 	return places, nil
 }
 
+// getOpeningHours loads the weekly opening hours of a place.
 func getOpeningHours(
 	ctx context.Context,
 	repository core_postgres_pool.Pool,
@@ -152,6 +156,7 @@ func getOpeningHours(
 	return openingHours, nil
 }
 
+// getOpeningHoursExceptions loads the opening-hours exceptions of a place for date.
 func getOpeningHoursExceptions(
 	ctx context.Context,
 	repository core_postgres_pool.Pool,

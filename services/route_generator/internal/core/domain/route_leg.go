@@ -6,6 +6,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
+// RouteLeg is a travel segment between two stops.
 type RouteLeg struct {
 	TravelMode TravelMode
 
@@ -18,6 +19,9 @@ type RouteLeg struct {
 	Duration time.Duration
 }
 
+// Validate checks that the leg is non-nil, has positive IDs, a supported travel
+// mode, and positive distance and duration. It returns ErrNilRouteLeg or the
+// corresponding field error; all match with errors.Is.
 func (l *RouteLeg) Validate() error {
 	if l == nil {
 		return core_errors.ErrNilRouteLeg
