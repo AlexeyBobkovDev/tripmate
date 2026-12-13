@@ -145,8 +145,8 @@ func (r *TripsRepository) CreateTrip(
 		return nil, fmt.Errorf("create trip: %w", err)
 	}
 	tripResponse.DailySchedule = domain.DailySchedule{
-		StartTime: domain.LocalTime(scannedStartTime.Format("15:04")),
-		EndTime:   domain.LocalTime(scannedEndTime.Format("15:04")),
+		StartTime: domain.LocalTime(scannedStartTime.UTC().Format("15:04")),
+		EndTime:   domain.LocalTime(scannedEndTime.UTC().Format("15:04")),
 	}
 
 	insertedMealRequirements, err := insertMealRequirements(

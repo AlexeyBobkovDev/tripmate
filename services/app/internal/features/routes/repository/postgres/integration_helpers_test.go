@@ -155,6 +155,7 @@ func routeDayFixture(
 	firstStop := domain.RouteStop{
 		ID:                   stopIDBase,
 		PlaceID:              stopIDBase + 1,
+		OpeningHoursStatus:   domain.OpeningHoursStatusKnown,
 		Position:             1,
 		Name:                 fmt.Sprintf("Stop %d-%d", dayNumber, 1),
 		Description:          fmt.Sprintf("Description %d-%d", dayNumber, 1),
@@ -175,6 +176,7 @@ func routeDayFixture(
 	secondStop := domain.RouteStop{
 		ID:                   stopIDBase + 1,
 		PlaceID:              stopIDBase + 2,
+		OpeningHoursStatus:   domain.OpeningHoursStatusKnown,
 		Position:             2,
 		Name:                 fmt.Sprintf("Stop %d-%d", dayNumber, 2),
 		Description:          fmt.Sprintf("Description %d-%d", dayNumber, 2),
@@ -223,7 +225,7 @@ func assertRouteMatchesCreate(
 	assert.NotZero(t, actual.ID)
 	assert.Equal(t, trip.ID, actual.TripID)
 	assert.Equal(t, trip.Version, actual.TripVersion)
-	assert.Equal(t, 1, actual.Version)
+	assert.Equal(t, int64(1), actual.Version)
 	assert.Equal(t, generated.Status, actual.Status)
 	assert.False(t, actual.CreatedAt.IsZero())
 	assert.False(t, actual.UpdatedAt.IsZero())
@@ -298,7 +300,7 @@ func assertRouteMatchesCreate(
 func assertRouteRowsPersisted(t *testing.T, route *domain.Route) {
 	t.Helper()
 
-	var storedTripVersion int
+	var storedTripVersion int64
 	var storedStatus domain.RouteStatus
 	require.NoError(t, poolForIntegrationTesting.QueryRow(
 		context.Background(),

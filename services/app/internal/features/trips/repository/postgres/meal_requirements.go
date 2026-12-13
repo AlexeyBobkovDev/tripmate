@@ -57,8 +57,8 @@ func insertMealRequirements(
 		}
 
 		scannedMealRequirement.Window = domain.TimeWindow{
-			Start: domain.LocalTime(scannedStartTime.Format("15:04")),
-			End:   domain.LocalTime(scannedEndTime.Format("15:04")),
+			Start: domain.LocalTime(scannedStartTime.UTC().Format("15:04")),
+			End:   domain.LocalTime(scannedEndTime.UTC().Format("15:04")),
 		}
 		scannedMealRequirement.Duration = time.Duration(duration) * time.Minute
 

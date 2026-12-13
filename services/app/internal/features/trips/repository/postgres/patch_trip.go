@@ -189,8 +189,8 @@ func (r *TripsRepository) PatchTrip(
 	}
 
 	tripResponse.DailySchedule = domain.DailySchedule{
-		StartTime: domain.LocalTime(startTime.Format("15:04")),
-		EndTime:   domain.LocalTime(endTime.Format("15:04")),
+		StartTime: domain.LocalTime(startTime.UTC().Format("15:04")),
+		EndTime:   domain.LocalTime(endTime.UTC().Format("15:04")),
 	}
 
 	// Delete all existing meal requirements for the trip

@@ -280,8 +280,8 @@ func fetchMealRequirements(t *testing.T, ctx context.Context, tripID int64) []do
 		))
 
 		meal.Window = domain.TimeWindow{
-			Start: domain.LocalTime(startTime.Format("15:04")),
-			End:   domain.LocalTime(endTime.Format("15:04")),
+			Start: domain.LocalTime(startTime.UTC().Format("15:04")),
+			End:   domain.LocalTime(endTime.UTC().Format("15:04")),
 		}
 		meal.Duration = time.Duration(durationMinutes) * time.Minute
 

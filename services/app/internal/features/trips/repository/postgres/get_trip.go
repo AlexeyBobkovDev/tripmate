@@ -111,8 +111,8 @@ func getTrip(
 	}
 
 	tripResponse.DailySchedule = domain.DailySchedule{
-		StartTime: domain.LocalTime(startTime.Format("15:04")),
-		EndTime:   domain.LocalTime(endTime.Format("15:04")),
+		StartTime: domain.LocalTime(startTime.UTC().Format("15:04")),
+		EndTime:   domain.LocalTime(endTime.UTC().Format("15:04")),
 	}
 
 	rows, err := pool.Query(
@@ -145,8 +145,8 @@ func getTrip(
 		}
 
 		scannedMealRequirement.Window = domain.TimeWindow{
-			Start: domain.LocalTime(scannedStartTime.Format("15:04")),
-			End:   domain.LocalTime(scannedEndTime.Format("15:04")),
+			Start: domain.LocalTime(scannedStartTime.UTC().Format("15:04")),
+			End:   domain.LocalTime(scannedEndTime.UTC().Format("15:04")),
 		}
 		scannedMealRequirement.Duration = time.Duration(duration) * time.Minute
 
