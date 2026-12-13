@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS app.meal_requirements
     start_time             TIMESTAMPTZ   NOT NULL,
     end_time               TIMESTAMPTZ   NOT NULL,
     visit_duration_minutes INT           NOT NULL,
-    amount_minor_units     INT           NOT NULL,
+    amount_minor_units     BIGINT        NOT NULL,
     currency               VARCHAR(3),
 
     CONSTRAINT meal_requirements_id CHECK (id > 0),

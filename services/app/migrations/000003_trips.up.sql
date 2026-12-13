@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS app.trips
     end_date           DATE             NOT NULL,
     start_time         TIMESTAMPTZ      NOT NULL,
     end_time           TIMESTAMPTZ      NOT NULL,
-    amount_minor_units INT              NOT NULL,
+    amount_minor_units BIGINT           NOT NULL,
     currency           VARCHAR(3)       NOT NULL,
     interests          TEXT[]           NOT NULL DEFAULT '{}',
     time_zone          VARCHAR(100)     NOT NULL,
