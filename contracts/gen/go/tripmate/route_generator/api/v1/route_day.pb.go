@@ -104,11 +104,11 @@ var File_tripmate_route_generator_api_v1_route_day_proto protoreflect.FileDescri
 
 const file_tripmate_route_generator_api_v1_route_day_proto_rawDesc = "" +
 	"\n" +
-	"/tripmate/route_generator/api/v1/route_day.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a/tripmate/route_generator/api/v1/route_leg.proto\x1a0tripmate/route_generator/api/v1/route_stop.proto\"\xdb\x02\n" +
+	"/tripmate/route_generator/api/v1/route_day.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a/tripmate/route_generator/api/v1/route_leg.proto\x1a0tripmate/route_generator/api/v1/route_stop.proto\"\xd7\x03\n" +
 	"\bRouteDay\x12\x17\n" +
-	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12y\n" +
-	"\x04date\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampBI\xbaHF\xba\x01C\n" +
-	"\x16route_day.date.gte_now\x12\x1cdate must not be in the past\x1a\vthis >= nowR\x04date\x12&\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12\xf4\x01\n" +
+	"\x04date\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\xc3\x01\xbaH\xbf\x01\xba\x01\xbb\x01\n" +
+	"\x1aroute_day.date.not_in_past\x12\x1cdate must not be in the past\x1a\x7fthis.getFullYear() > now.getFullYear() ||(this.getFullYear() == now.getFullYear() && this.getDayOfYear() >= now.getDayOfYear())R\x04date\x12&\n" +
 	"\n" +
 	"day_number\x18\x03 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\tdayNumber\x12J\n" +
 	"\x05stops\x18\x04 \x03(\v2*.tripmate.route_generator.api.v1.RouteStopB\b\xbaH\x05\x92\x01\x02\b\x01R\x05stops\x12G\n" +

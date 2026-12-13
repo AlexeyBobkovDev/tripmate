@@ -13,9 +13,11 @@ message RouteDay {
   int64 id = 1 [(buf.validate.field).int64.gt = 0];
 
   google.protobuf.Timestamp date = 2 [(buf.validate.field).cel = {
-    id: "route_day.date.gte_now"
+    id: "route_day.date.not_in_past"
     message: "date must not be in the past"
-    expression: "this >= now"
+    expression:
+      "this.getFullYear() > now.getFullYear() ||"
+      "(this.getFullYear() == now.getFullYear() && this.getDayOfYear() >= now.getDayOfYear())"
   }];
   int64 day_number = 3 [(buf.validate.field).int64.gt = 0];
 
