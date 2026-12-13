@@ -20,7 +20,8 @@ SET
 	birth_date=$6,
 	description=$7,
 	email=$8,
-	phone_number=$9
+	phone_number=$9,
+	updated_at=NOW()
 WHERE id=$1 AND version=$2 AND deleted_at IS NULL
 RETURNING
 	id,
