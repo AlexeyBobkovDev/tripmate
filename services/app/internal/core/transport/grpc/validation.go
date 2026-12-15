@@ -32,7 +32,7 @@ func Validation() grpc.UnaryClientInterceptor {
 		}
 
 		if err := invoker(ctx, method, req, reply, cc, opts...); err != nil {
-			return status.Errorf(codes.Internal, "generate route: %v", err)
+			return err
 		}
 
 		replyMessage, ok := reply.(proto.Message)
