@@ -145,12 +145,12 @@ func NewPool(ctx context.Context, cfg any, opts ...Option) (*Pool, error) {
 		Pool: pool,
 	}
 
-	for _, opt := range opts {
-		opt(poolWithTimeout)
-	}
-
 	if opTimeout != nil {
 		poolWithTimeout.opTimeout = *opTimeout
+	}
+
+	for _, opt := range opts {
+		opt(poolWithTimeout)
 	}
 
 	return poolWithTimeout, nil
