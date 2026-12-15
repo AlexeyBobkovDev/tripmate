@@ -137,6 +137,7 @@ func NewPool(ctx context.Context, cfg any, opts ...Option) (*Pool, error) {
 	}
 
 	if err := pool.Ping(ctx); err != nil {
+		pool.Close()
 		return nil, fmt.Errorf("connect to postgres pool: %w", err)
 	}
 
