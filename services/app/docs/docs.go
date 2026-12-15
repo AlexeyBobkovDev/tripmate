@@ -777,10 +777,6 @@ const docTemplate = `{
         },
         "domain.Coordinates": {
             "type": "object",
-            "required": [
-                "latitude",
-                "longitude"
-            ],
             "properties": {
                 "latitude": {
                     "type": "number",
@@ -874,16 +870,18 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.OpeningHours": {
-            "type": "object",
-            "properties": {
-                "closesAt": {
-                    "type": "integer"
-                },
-                "opensAt": {
-                    "type": "integer"
-                }
-            }
+        "domain.OpeningHoursStatus": {
+            "type": "string",
+            "enum": [
+                "known",
+                "unrestricted",
+                "unknown"
+            ],
+            "x-enum-varnames": [
+                "OpeningHoursStatusKnown",
+                "OpeningHoursStatusUnrestricted",
+                "OpeningHoursStatusUnknown"
+            ]
         },
         "domain.RouteDay": {
             "type": "object",
@@ -992,11 +990,13 @@ const docTemplate = `{
                     "type": "string",
                     "example": "Name"
                 },
-                "opening_hours": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/domain.OpeningHours"
-                    }
+                "opening_hours_status": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/domain.OpeningHoursStatus"
+                        }
+                    ],
+                    "example": "unrestricted"
                 },
                 "phone": {
                     "type": "string"
@@ -1015,6 +1015,12 @@ const docTemplate = `{
                 },
                 "website_url": {
                     "type": "string"
+                },
+                "working_hours": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/domain.WorkingHours"
+                    }
                 }
             }
         },
@@ -1046,6 +1052,26 @@ const docTemplate = `{
                 "TravelModeTransit"
             ]
         },
+        "domain.WorkingHours": {
+            "type": "object",
+            "properties": {
+                "closesAt": {
+                    "type": "integer"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "isClosed": {
+                    "type": "boolean"
+                },
+                "opensAt": {
+                    "type": "integer"
+                },
+                "status": {
+                    "$ref": "#/definitions/domain.OpeningHoursStatus"
+                }
+            }
+        },
         "routes_transport_http.RouteResponse": {
             "type": "object",
             "properties": {
@@ -1063,13 +1089,13 @@ const docTemplate = `{
                     "type": "integer",
                     "example": 1
                 },
-                "owner_id": {
-                    "type": "integer",
-                    "example": 1
-                },
                 "status": {
                     "type": "string",
                     "example": "generated"
+                },
+                "trip_id": {
+                    "type": "integer",
+                    "example": 1
                 },
                 "trip_version": {
                     "type": "integer",

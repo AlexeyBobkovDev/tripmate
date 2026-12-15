@@ -71,9 +71,6 @@ definitions:
       longitude:
         example: 37.6208
         type: number
-    required:
-    - latitude
-    - longitude
     type: object
   domain.DailySchedule:
     properties:
@@ -133,13 +130,16 @@ definitions:
     - amount_minor_units
     - currency
     type: object
-  domain.OpeningHours:
-    properties:
-      closesAt:
-        type: integer
-      opensAt:
-        type: integer
-    type: object
+  domain.OpeningHoursStatus:
+    enum:
+    - known
+    - unrestricted
+    - unknown
+    type: string
+    x-enum-varnames:
+    - OpeningHoursStatusKnown
+    - OpeningHoursStatusUnrestricted
+    - OpeningHoursStatusUnknown
   domain.RouteDay:
     properties:
       date:
@@ -214,10 +214,10 @@ definitions:
       name:
         example: Name
         type: string
-      opening_hours:
-        items:
-          $ref: '#/definitions/domain.OpeningHours'
-        type: array
+      opening_hours_status:
+        allOf:
+        - $ref: '#/definitions/domain.OpeningHoursStatus'
+        example: unrestricted
       phone:
         type: string
       place_id:
@@ -231,6 +231,10 @@ definitions:
         type: integer
       website_url:
         type: string
+      working_hours:
+        items:
+          $ref: '#/definitions/domain.WorkingHours'
+        type: array
     type: object
   domain.TimeWindow:
     properties:
@@ -253,6 +257,19 @@ definitions:
     - TravelModeCycling
     - TravelModeDriving
     - TravelModeTransit
+  domain.WorkingHours:
+    properties:
+      closesAt:
+        type: integer
+      date:
+        type: string
+      isClosed:
+        type: boolean
+      opensAt:
+        type: integer
+      status:
+        $ref: '#/definitions/domain.OpeningHoursStatus'
+    type: object
   routes_transport_http.RouteResponse:
     properties:
       created_at:
@@ -265,12 +282,12 @@ definitions:
       id:
         example: 1
         type: integer
-      owner_id:
-        example: 1
-        type: integer
       status:
         example: generated
         type: string
+      trip_id:
+        example: 1
+        type: integer
       trip_version:
         example: 1
         type: integer
