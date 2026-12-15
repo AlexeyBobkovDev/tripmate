@@ -81,10 +81,10 @@ CREATE TABLE IF NOT EXISTS app.route_stops
     CONSTRAINT route_stops_visit_duration_minutes CHECK (visit_duration_minutes > 0),
 
     CONSTRAINT route_stops_check_latitude CHECK (
-        latitude > -90 OR latitude < 90
+        latitude > -90 AND latitude < 90
         ),
     CONSTRAINT route_stops_check_longitude CHECK (
-        longitude > -180 OR longitude < 180
+        longitude > -180 AND longitude < 180
         )
 
     -- CONSTRAINT route_stops_departure_time_check CHECK (departure_time >= (arrival_time + visit_duration_minutes * INTERVAL '1 minute'))
