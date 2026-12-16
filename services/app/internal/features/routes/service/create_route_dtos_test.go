@@ -198,7 +198,7 @@ func TestInterestsDomainToDTO(t *testing.T) {
 }
 
 func TestDaysDomainFromDTO(t *testing.T) {
-	days := daysDomainFromDTO(
+	days, err := daysDomainFromDTO(
 		[]*route_generator_api_v1.RouteDay{
 			{
 				Id:        1,
@@ -227,6 +227,7 @@ func TestDaysDomainFromDTO(t *testing.T) {
 			},
 		},
 	)
+	require.NoError(t, err)
 
 	require.Len(t, days, 1)
 
@@ -263,7 +264,7 @@ func TestLegsDomainFromDTO(t *testing.T) {
 }
 
 func TestStopsDomainFromDTO(t *testing.T) {
-	stops := stopsDomainFromDTO(
+	stops, err := stopsDomainFromDTO(
 		[]*route_generator_api_v1.RouteStop{
 			{
 				PlaceId:  10,
@@ -279,6 +280,7 @@ func TestStopsDomainFromDTO(t *testing.T) {
 			},
 		},
 	)
+	require.NoError(t, err)
 
 	require.Len(t, stops, 1)
 

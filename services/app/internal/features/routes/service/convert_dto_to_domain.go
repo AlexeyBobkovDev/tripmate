@@ -1,16 +1,29 @@
 package routes_service
 
 import (
+	"errors"
+	"fmt"
+
 	route_generator_api_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1"
 	route_generator_common_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 )
 
-func routeDomainFromDTO(generatedRoute *route_generator_api_v1.GenerateRouteResponse) *domain.RouteCreate {
+// errStopWithoutCoordinates is returned when a generated stop has no
+// coordinates: a place without a location is useless to the product.
+var errStopWithoutCoordinates = errors.New("route stop has no coordinates")
+
+// routeDomainFromDTO converts the generator response into the domain route
+// payload. It fails when a stop is missing its coordinates.
+func routeDomainFromDTO(generatedRoute *route_generator_api_v1.GenerateRouteResponse) (*domain.RouteCreate, error) {
+	days, err := daysDomainFromDTO(generatedRoute.Days)
+	if err != nil {
+		return nil, fmt.Errorf("convert route days: %w", err)
+	}
 	return &domain.RouteCreate{
 		Status: statusDomainFromDTO(generatedRoute.Status),
-		Days:   daysDomainFromDTO(generatedRoute.Days),
-	}
+		Days:   days,
+	}, nil
 }
 
 func statusDomainFromDTO(status route_generator_api_v1.RouteStatus) domain.RouteStatus {
@@ -24,24 +37,35 @@ func statusDomainFromDTO(status route_generator_api_v1.RouteStatus) domain.Route
 	return mappedStatus
 }
 
-func daysDomainFromDTO(days []*route_generator_api_v1.RouteDay) []domain.RouteDay {
-	convertedDays := make([]domain.RouteDay, len(days))
-	for ind, day := range days {
-		convertedDays[ind] = domain.RouteDay{
+func daysDomainFromDTO(days []*route_generator_api_v1.RouteDay) ([]domain.RouteDay, error) {
+	convertedDays := make([]domain.RouteDay, 0, len(days))
+	for _, day := range days {
+		if day == nil {
+			continue
+		}
+		stops, err := stopsDomainFromDTO(day.Stops)
+		if err != nil {
+			return nil, fmt.Errorf("convert stops of day %d: %w", day.DayNumber, err)
+		}
+		convertedDay := domain.RouteDay{
 			ID:        day.Id,
 			Date:      day.Date.AsTime(),
 			DayNumber: int(day.DayNumber),
-			Stops:     stopsDomainFromDTO(day.Stops),
+			Stops:     stops,
 			Legs:      legsDomainFromDTO(day.Legs),
 		}
+		convertedDays = append(convertedDays, convertedDay)
 	}
-	return convertedDays
+	return convertedDays, nil
 }
 
 func legsDomainFromDTO(legs []*route_generator_api_v1.RouteLeg) []domain.RouteLeg {
-	convertedDays := make([]domain.RouteLeg, len(legs))
-	for ind, leg := range legs {
-		convertedDays[ind] = domain.RouteLeg{
+	convertedDays := make([]domain.RouteLeg, 0, len(legs))
+	for _, leg := range legs {
+		if leg == nil {
+			continue
+		}
+		convertedDay := domain.RouteLeg{
 			ID:         leg.Id,
 			FromStopID: leg.FromStopId,
 			ToStopID:   leg.ToStopId,
@@ -49,6 +73,7 @@ func legsDomainFromDTO(legs []*route_generator_api_v1.RouteLeg) []domain.RouteLe
 			Distance:   int(leg.Distance),
 			Duration:   leg.Duration.AsDuration(),
 		}
+		convertedDays = append(convertedDays, convertedDay)
 	}
 	return convertedDays
 }
@@ -65,17 +90,23 @@ func travelModeDTOToDomain(travelMode route_generator_api_v1.TravelMode) domain.
 	return mappedTravelMode
 }
 
-func stopsDomainFromDTO(stops []*route_generator_api_v1.RouteStop) []domain.RouteStop {
-	convertedDays := make([]domain.RouteStop, len(stops))
+func stopsDomainFromDTO(stops []*route_generator_api_v1.RouteStop) ([]domain.RouteStop, error) {
+	convertedDays := make([]domain.RouteStop, 0, len(stops))
 	mapOpeningHoursStatusGRPCToDomain := map[route_generator_api_v1.OpeningHoursStatus]domain.OpeningHoursStatus{
 		route_generator_api_v1.OpeningHoursStatus_OPENING_HOURS_STATUS_KNOWN:        domain.OpeningHoursStatusKnown,
 		route_generator_api_v1.OpeningHoursStatus_OPENING_HOURS_STATUS_UNRESTRICTED: domain.OpeningHoursStatusUnrestricted,
 		route_generator_api_v1.OpeningHoursStatus_OPENING_HOURS_STATUS_UNKNOWN:      domain.OpeningHoursStatusUnknown,
 	}
-	for ind, stop := range stops {
+	for _, stop := range stops {
+		if stop == nil {
+			continue
+		}
+		if stop.Coordinates == nil {
+			return nil, fmt.Errorf("convert stop %d %q: %w", stop.PlaceId, stop.Name, errStopWithoutCoordinates)
+		}
 		openingHoursStatus, _ := mapOpeningHoursStatusGRPCToDomain[stop.OpeningHoursStatus]
 
-		convertedDays[ind] = domain.RouteStop{
+		convertedDay := domain.RouteStop{
 			PlaceID:              stop.PlaceId,
 			Position:             int(stop.Position),
 			Name:                 stop.Name,
@@ -95,8 +126,9 @@ func stopsDomainFromDTO(stops []*route_generator_api_v1.RouteStop) []domain.Rout
 			ArrivalTime:   stop.ArrivalTime.AsTime(),
 			DepartureTime: stop.DepartureTime.AsTime(),
 		}
+		convertedDays = append(convertedDays, convertedDay)
 	}
-	return convertedDays
+	return convertedDays, nil
 }
 
 func interestsDomainFromDTO(interests []route_generator_api_v1.Interest) []domain.Interest {
@@ -150,14 +182,26 @@ func categoriesDomainFromDTO(categories []route_generator_api_v1.Category) []dom
 }
 
 func workingHoursDomainFromDTO(workingHours []*route_generator_common_v1.WorkingHours) []domain.WorkingHours {
-	convertedOpeningHours := make([]domain.WorkingHours, len(workingHours))
-	for ind := range workingHours {
-		if workingHours[ind].OpensAt != nil && workingHours[ind].ClosesAt != nil {
-			convertedOpeningHours[ind] = domain.WorkingHours{
-				Date:     workingHours[ind].Date.AsTime(),
-				OpensAt:  new(int(*workingHours[ind].OpensAt)),
-				ClosesAt: new(int(*workingHours[ind].ClosesAt)),
+	convertedOpeningHours := make([]domain.WorkingHours, 0, len(workingHours))
+	for ind, wh := range workingHours {
+		if wh == nil {
+			continue
+		}
+
+		switch {
+		case wh.IsClosed:
+			convertedOpeningHour := domain.WorkingHours{
+				Date:     wh.Date.AsTime(),
+				IsClosed: true,
 			}
+			convertedOpeningHours = append(convertedOpeningHours, convertedOpeningHour)
+		case workingHours[ind].OpensAt != nil && wh.ClosesAt != nil:
+			convertedOpeningHour := domain.WorkingHours{
+				Date:     wh.Date.AsTime(),
+				OpensAt:  new(int(*wh.OpensAt)),
+				ClosesAt: new(int(*wh.ClosesAt)),
+			}
+			convertedOpeningHours = append(convertedOpeningHours, convertedOpeningHour)
 		}
 	}
 	return convertedOpeningHours

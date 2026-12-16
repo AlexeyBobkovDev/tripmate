@@ -265,19 +265,18 @@ func TestWorkingHoursDomainFromDTO_NilEntryDoesNotPanic(t *testing.T) {
 // built programmatically. Each converter must skip them instead of crashing.
 func TestRouteConverters_NilRepeatedEntriesDoNotPanic(t *testing.T) {
 	t.Run("nil day", func(t *testing.T) {
-		require.NotPanics(t, func() {
-			_ = daysDomainFromDTO([]*route_generator_api_v1.RouteDay{nil})
-		})
+		days, err := daysDomainFromDTO([]*route_generator_api_v1.RouteDay{nil})
+		require.NoError(t, err)
+		assert.Empty(t, days)
 	})
 	t.Run("nil stop", func(t *testing.T) {
-		require.NotPanics(t, func() {
-			_ = stopsDomainFromDTO([]*route_generator_api_v1.RouteStop{nil})
-		})
+		stops, err := stopsDomainFromDTO([]*route_generator_api_v1.RouteStop{nil})
+		require.NoError(t, err)
+		assert.Empty(t, stops)
 	})
 	t.Run("nil leg", func(t *testing.T) {
-		require.NotPanics(t, func() {
-			_ = legsDomainFromDTO([]*route_generator_api_v1.RouteLeg{nil})
-		})
+		legs := legsDomainFromDTO([]*route_generator_api_v1.RouteLeg{nil})
+		assert.Empty(t, legs)
 	})
 }
 
@@ -395,28 +394,25 @@ func TestConvertDtoToDomain_RouteDomainFromDTO(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := routeDomainFromDTO(tt.input)
+			result, err := routeDomainFromDTO(tt.input)
+			require.NoError(t, err)
 			assert.Equal(t, tt.expected, result)
 		})
 	}
 }
 
-// Coordinates is required by the proto contract, but a malformed request must
-// still not crash the converter: missing coordinates become the zero value and
-// are left to validation.
-func TestConvertDtoToDomain_StopWithoutCoordinatesDoesNotPanic(t *testing.T) {
-	var stops []domain.RouteStop
-
-	require.NotPanics(t, func() {
-		stops = stopsDomainFromDTO([]*route_generator_api_v1.RouteStop{
-			{
-				PlaceId:     1,
-				Position:    1,
-				Name:        "Stop without coordinates",
-				Coordinates: nil,
-			},
-		})
+// A stop without coordinates is useless: the converter rejects it with a
+// typed error instead of panicking or silently storing (0, 0).
+func TestConvertDtoToDomain_StopWithoutCoordinatesReturnsError(t *testing.T) {
+	stops, err := stopsDomainFromDTO([]*route_generator_api_v1.RouteStop{
+		{
+			PlaceId:     1,
+			Position:    1,
+			Name:        "Stop without coordinates",
+			Coordinates: nil,
+		},
 	})
-	require.Len(t, stops, 1)
-	assert.Equal(t, domain.Coordinates{}, stops[0].Coordinates)
+
+	require.ErrorIs(t, err, errStopWithoutCoordinates)
+	assert.Nil(t, stops)
 }

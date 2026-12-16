@@ -52,7 +52,10 @@ func (s *RoutesService) CreateRoute(
 		return nil, fmt.Errorf("generate route for trip %d: expected exactly 1 day, got %d: %w", tripID, days, errRouteGeneratorDays)
 	}
 
-	convertedRoute := routeDomainFromDTO(generatedRoute)
+	convertedRoute, err := routeDomainFromDTO(generatedRoute)
+	if err != nil {
+		return nil, fmt.Errorf("convert generated route for trip %d: %w", tripID, err)
+	}
 
 	// if err := convertedRoute.Validate(); err != nil {
 	// 	return nil, fmt.Errorf("validate generatedRoute: %w", err)
