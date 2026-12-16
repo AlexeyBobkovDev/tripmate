@@ -378,21 +378,22 @@ func TestNewUserCreate(t *testing.T) {
 	require.NoError(t, create.Validate())
 }
 
-// app.users.description has CHECK (CHAR_LENGTH(TRIM(description)) > 0), while
-// the HTTP DTO marks the field as optional. An empty description accepted here
-// therefore reaches PostgreSQL, violates the constraint and is returned as a
-// 500 instead of a validation error.
-func TestUserCreate_Validate_RejectsEmptyDescription(t *testing.T) {
+// The description is optional: empty is accepted on create and patch, while a
+// whitespace-only value is rejected because the database check rejects it.
+func TestUserCreate_Validate_Description(t *testing.T) {
 	user := UserCreate{
 		Name:         "John",
 		Surname:      "Doe",
 		Username:     "johndoe",
 		BirthDate:    time.Date(1990, time.January, 1, 0, 0, 0, 0, time.UTC),
-		Description:  "",
 		Email:        "john@example.com",
 		PhoneNumber:  "+79001234567",
 		PasswordHash: "hashedpassword",
 	}
 
+	user.Description = ""
+	require.NoError(t, user.Validate())
+
+	user.Description = "   "
 	require.ErrorIs(t, user.Validate(), core_errors.ErrInvalidUserDescription)
 }

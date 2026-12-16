@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS app.users
         ) BETWEEN 14
             AND 150
         ),
-    CONSTRAINT users_description_check CHECK (CHAR_LENGTH(TRIM(description)) > 0),
+    CONSTRAINT users_description_check CHECK (description = '' OR CHAR_LENGTH(TRIM(description)) > 0),
     CONSTRAINT users_email_check CHECK (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
     CONSTRAINT users_phone_number_check CHECK (
         CHAR_LENGTH(phone_number) BETWEEN 10

@@ -67,6 +67,11 @@ func validateUserDescription(description string) error {
 	if len([]rune(description)) > 1000 {
 		return core_errors.ErrInvalidUserDescription
 	}
+	// The description is optional, so empty is valid, but a whitespace-only
+	// value is not: the database rejects it.
+	if description != "" && strings.TrimSpace(description) == "" {
+		return core_errors.ErrInvalidUserDescription
+	}
 	return nil
 }
 
