@@ -1,7 +1,7 @@
 package domain
 
 import (
-	"net/mail"
+	"regexp"
 	"strings"
 	"time"
 	"unicode"
@@ -75,9 +75,10 @@ func validateUserDescription(description string) error {
 	return nil
 }
 
+var emailRegex = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
+
 func validateUserEmail(email string) error {
-	_, err := mail.ParseAddress(email)
-	if err != nil {
+	if !emailRegex.MatchString(email) {
 		return core_errors.ErrInvalidUserEmail
 	}
 	return nil
