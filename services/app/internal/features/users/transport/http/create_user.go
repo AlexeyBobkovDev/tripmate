@@ -14,14 +14,14 @@ import (
 
 // CreateUserRequest is the JSON body for registering a user.
 type CreateUserRequest struct {
-	Name        string `json:"name"           validate:"required,min=1,max=50,alpha"          example:"Name"`
-	Surname     string `json:"surname"        validate:"required,min=1,max=50,alpha"          example:"Surname"`
-	Username    string `json:"username"       validate:"required,min=1,max=100"               example:"Username"`
-	Description string `json:"description"    validate:"max=1000"                             example:"Some kind of description"`
-	BirthDate   string `json:"birth_date"     validate:"required,datetime=2006-01-02"         example:"2006-01-02"`
-	Email       string `json:"email"          validate:"required,email"                       example:"checkemail@gmail.com"`
-	PhoneNumber string `json:"phone_number"   validate:"required,e164"                        example:"+79990746978"`
-	Password    string `json:"password"       validate:"required,min=8,max=100"               example:"some-random-ROBUST-password-1234!!!"`
+	Name        string `json:"name"           validate:"required,min=1,max=50,alphaunicode"          example:"Name"`
+	Surname     string `json:"surname"        validate:"required,min=1,max=50,alphaunicode"          example:"Surname"`
+	Username    string `json:"username"       validate:"required,min=1,max=100"                      example:"Username"`
+	Description string `json:"description"    validate:"max=1000"                                    example:"Some kind of description"`
+	BirthDate   string `json:"birth_date"     validate:"required,datetime=2006-01-02"                example:"2006-01-02"`
+	Email       string `json:"email"          validate:"required,email"                              example:"checkemail@gmail.com"`
+	PhoneNumber string `json:"phone_number"   validate:"required,e164"                               example:"+79990746978"`
+	Password    string `json:"password"       validate:"required,min=8,max=100"                      example:"some-random-ROBUST-password-1234!!!"`
 }
 
 // Validate checks that BirthDate uses the 2006-01-02 layout. It returns
