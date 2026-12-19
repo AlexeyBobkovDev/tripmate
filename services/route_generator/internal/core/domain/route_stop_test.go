@@ -36,6 +36,7 @@ func TestRouteStop_Validate(t *testing.T) {
 		Coordinates:          Coordinates{Latitude: 55.7539, Longitude: 37.6208},
 		ArrivalTime:          futureDate.Add(time.Hour),
 		DepartureTime:        futureDate.Add(2 * time.Hour),
+		OpeningHoursStatus:   OpeningHoursStatusKnown,
 	}
 
 	tests := []struct {

@@ -98,6 +98,7 @@ func TestValidateRouteDays(t *testing.T) {
 		VisitDurationMinutes: 60,
 		ArrivalTime:          futureDate.Add(time.Hour),
 		DepartureTime:        futureDate.Add(2 * time.Hour),
+		OpeningHoursStatus:   OpeningHoursStatusKnown,
 	}
 
 	secondValidStop := validStop

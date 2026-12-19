@@ -199,6 +199,17 @@ func validateRouteStopWorkingHours(workingHours []WorkingHours) error {
 	return nil
 }
 
+func validateOpeningHoursStatus(openingHoursStatus OpeningHoursStatus) error {
+	switch openingHoursStatus {
+	case OpeningHoursStatusKnown,
+		OpeningHoursStatusUnrestricted,
+		OpeningHoursStatusUnknown:
+		return nil
+	default:
+		return core_errors.ErrUnsupportedOpeningHoursStatus
+	}
+}
+
 // validatePhoneNumber accepts only numbers that parse, are valid, and are
 // already written in canonical E.164 form.
 func validatePhoneNumber(phoneNumber string) error {

@@ -103,6 +103,9 @@ func (s *RouteStop) validateSchedule() error {
 	if err := validateDepartureTime(s.DepartureTime); err != nil {
 		return err
 	}
+	if err := validateOpeningHoursStatus(s.OpeningHoursStatus); err != nil {
+		return err
+	}
 
 	return validateRouteStopTimesOrder(s.ArrivalTime, s.VisitDurationMinutes, s.DepartureTime)
 }

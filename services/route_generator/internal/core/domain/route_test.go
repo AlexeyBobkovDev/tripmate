@@ -40,6 +40,7 @@ func validRouteDay(futureDate time.Time) RouteDay {
 				VisitDurationMinutes: 60,
 				ArrivalTime:          futureDate.Add(time.Hour),
 				DepartureTime:        futureDate.Add(2 * time.Hour),
+				OpeningHoursStatus:   OpeningHoursStatusKnown,
 			},
 			secondValidStop,
 		},
@@ -70,6 +71,7 @@ func validStop(futureDate time.Time) RouteStop {
 		VisitDurationMinutes: 60,
 		ArrivalTime:          futureDate.Add(time.Hour),
 		DepartureTime:        futureDate.Add(2 * time.Hour),
+		OpeningHoursStatus:   OpeningHoursStatusKnown,
 	}
 }
 
