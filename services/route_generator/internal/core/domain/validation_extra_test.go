@@ -134,20 +134,18 @@ func TestValidateRouteStopWorkingHours(t *testing.T) {
 }
 
 func TestValidateRouteStopVisitDurationMinutes(t *testing.T) {
-	// places.visit_duration_minutes is SMALLINT with CHECK (> 0).
+	// places.visit_duration_minutes is SMALLINT with CHECK (BETWEEN 1 AND 1440).
 	require.ErrorIs(t, validateRouteStopVisitDurationMinutes(0), core_errors.ErrInvalidRouteStopVisitDurationMinutes)
 	require.NoError(t, validateRouteStopVisitDurationMinutes(1))
 	require.ErrorIs(t, validateRouteStopVisitDurationMinutes(-1), core_errors.ErrInvalidRouteStopVisitDurationMinutes)
 }
 
-// BUG(T16): visit_duration_minutes is stored in a SMALLINT column. The domain
-// accepts arbitrarily large values, so a value above 32767 only fails later,
-// deep inside PostgreSQL. Validation must reject it at the boundary.
-func TestValidateRouteStopVisitDurationMinutes_SmallintUpperBound_Bug16(t *testing.T) {
-	require.NoError(t, validateRouteStopVisitDurationMinutes(32767), "SMALLINT max must be accepted")
+// The upper bound matches the database CHECK: one full day is the longest visit.
+func TestValidateRouteStopVisitDurationMinutes_UpperBound(t *testing.T) {
+	require.NoError(t, validateRouteStopVisitDurationMinutes(1440), "one full day must be accepted")
 	require.ErrorIs(
 		t,
-		validateRouteStopVisitDurationMinutes(32768),
+		validateRouteStopVisitDurationMinutes(1441),
 		core_errors.ErrInvalidRouteStopVisitDurationMinutes,
 	)
 }

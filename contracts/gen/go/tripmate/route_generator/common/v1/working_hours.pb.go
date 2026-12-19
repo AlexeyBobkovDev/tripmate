@@ -100,7 +100,7 @@ const file_tripmate_route_generator_common_v1_working_hours_proto_rawDesc = "" +
 	"\fWorkingHours\x12.\n" +
 	"\x04date\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04date\x12*\n" +
 	"\bopens_at\x18\x02 \x01(\x03B\n" +
-	"\xbaH\a\"\x05\x10\xe0N \x00H\x00R\aopensAt\x88\x01\x01\x12,\n" +
+	"\xbaH\a\"\x05\x10\xe0N(\x00H\x00R\aopensAt\x88\x01\x01\x12,\n" +
 	"\tcloses_at\x18\x03 \x01(\x03B\n" +
 	"\xbaH\a\"\x05\x10\xe0N \x00H\x01R\bclosesAt\x88\x01\x01\x12\x1b\n" +
 	"\tis_closed\x18\x04 \x01(\bR\bisClosedB\v\n" +

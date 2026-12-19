@@ -79,7 +79,9 @@ CREATE TABLE IF NOT EXISTS route_generator.places
         phone IS NULL
             OR phone ~ '^\+[0-9]{10,15}$'
         ),
-    CONSTRAINT places_visit_duration_minutes CHECK (visit_duration_minutes > 0),
+    CONSTRAINT places_visit_duration_minutes CHECK (
+        visit_duration_minutes BETWEEN 1 AND 1440
+    ),
     CONSTRAINT place_check_location_is_not_empty CHECK ( NOT ST_IsEmpty(location::geometry)),
     CONSTRAINT places_status CHECK (status IN ('active', 'inactive', 'temporarily_closed'))
 );

@@ -211,7 +211,7 @@ const file_tripmate_route_generator_api_v1_route_stop_proto_rawDesc = "" +
 	"\x05phone\x18\t \x01(\tB\x19\xbaH\x16r\x14\x10\x012\x10^\\+[0-9]{10,15}$H\x01R\x05phone\x88\x01\x01\x12@\n" +
 	"\x16visit_duration_minutes\x18\n" +
 	" \x01(\x03B\n" +
-	"\xbaH\a\"\x05\x10\xa0\v \x00R\x14visitDurationMinutes\x12U\n" +
+	"\xbaH\a\"\x05\x18\xa0\v \x00R\x14visitDurationMinutes\x12U\n" +
 	"\rworking_hours\x18\v \x03(\v20.tripmate.route_generator.common.v1.WorkingHoursR\fworkingHours\x12Q\n" +
 	"\vcoordinates\x18\f \x01(\v2/.tripmate.route_generator.common.v1.CoordinatesR\vcoordinates\x12=\n" +
 	"\farrival_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\varrivalTime\x12A\n" +

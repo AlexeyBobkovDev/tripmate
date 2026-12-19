@@ -88,15 +88,16 @@ func TestValidateRouteDays(t *testing.T) {
 	websiteURL := "https://stop.example.com"
 
 	validStop := RouteStop{
-		PlaceID:       1,
-		Position:      1,
-		Name:          "Stop",
-		Description:   "Stop description",
-		Address:       "Some stop address",
-		WebsiteURL:    &websiteURL,
-		Coordinates:   Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-		ArrivalTime:   futureDate.Add(time.Hour),
-		DepartureTime: futureDate.Add(2 * time.Hour),
+		PlaceID:              1,
+		Position:             1,
+		Name:                 "Stop",
+		Description:          "Stop description",
+		Address:              "Some stop address",
+		WebsiteURL:           &websiteURL,
+		Coordinates:          Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+		VisitDurationMinutes: 60,
+		ArrivalTime:          futureDate.Add(time.Hour),
+		DepartureTime:        futureDate.Add(2 * time.Hour),
 	}
 
 	secondValidStop := validStop

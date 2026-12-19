@@ -182,7 +182,7 @@ func validateRouteStopWebsiteURL(websiteURL string) error {
 }
 
 func validateRouteStopVisitDurationMinutes(visitDurationMinutes int) error {
-	if visitDurationMinutes < 0 {
+	if visitDurationMinutes <= 0 || visitDurationMinutes > 1440 {
 		return core_errors.ErrInvalidRouteStopVisitDurationMinutes
 	}
 	return nil

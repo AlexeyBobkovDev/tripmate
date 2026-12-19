@@ -78,7 +78,9 @@ CREATE TABLE IF NOT EXISTS app.route_stops
         phone IS NULL
             OR phone ~ '^\+[0-9]{10,15}$'
         ),
-    CONSTRAINT route_stops_visit_duration_minutes CHECK (visit_duration_minutes > 0),
+    CONSTRAINT route_stops_visit_duration_minutes CHECK (
+        visit_duration_minutes BETWEEN 1 AND 1440
+        ),
 
     CONSTRAINT route_stops_check_latitude CHECK (
         latitude > -90 AND latitude < 90

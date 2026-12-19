@@ -10,7 +10,7 @@ option go_package = "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripma
 message WorkingHours {
   google.protobuf.Timestamp date = 1;
   optional int64 opens_at = 2 [(buf.validate.field).int64 = {
-    gt: 0
+    gte: 0
     lt: 10080
   }];
   optional int64 closes_at = 3 [(buf.validate.field).int64 = {

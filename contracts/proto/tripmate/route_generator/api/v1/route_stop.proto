@@ -31,7 +31,7 @@ message RouteStop {
   }];
   int64 visit_duration_minutes = 10 [(buf.validate.field).int64 = {
     gt: 0
-    lt: 1440
+    lte: 1440
   }];
   repeated tripmate.route_generator.common.v1.WorkingHours working_hours = 11;
 
