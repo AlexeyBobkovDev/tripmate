@@ -103,7 +103,7 @@ var (
 	ErrInvalidRouteStopVisitDurationMinutes = NewError(errInvalidRouteStopVisitDurationMinutes, CategoryBadRequest)
 	errInvalidRouteStopOpeningHours         = errors.New("invalid route stop opening hours: closing time must be after opening time")
 	ErrInvalidRouteStopOpeningHours         = NewError(errInvalidRouteStopOpeningHours, CategoryBadRequest)
-	errUnsupportedOpeningHoursStatus        = errors.New("unsupported opening hours status: must be known, unknown, or closed")
+	errUnsupportedOpeningHoursStatus        = errors.New("unsupported opening hours status: must be known, unknown, or unrestricted")
 	ErrUnsupportedOpeningHoursStatus        = NewError(errUnsupportedOpeningHoursStatus, CategoryBadRequest)
 )
 
