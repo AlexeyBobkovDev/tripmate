@@ -38,8 +38,13 @@ func (s *HTTPServer) Handler() http.Handler {
 // back to a forced close, and returns any server or shutdown error.
 func (s *HTTPServer) Run(ctx context.Context) error {
 	server := &http.Server{
-		Addr:    s.config.Addr,
-		Handler: s.Handler(),
+		Addr:              s.config.Addr,
+		Handler:           s.Handler(),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      75 * time.Second,
+		IdleTimeout:       120 * time.Second,
+		MaxHeaderBytes:    16 << 10, // 16 KiB
 	}
 
 	errCh := make(chan error, 1)
