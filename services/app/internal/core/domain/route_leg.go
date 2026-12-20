@@ -35,6 +35,9 @@ func (l *RouteLeg) Validate() error {
 	if err := validateID(l.ToStopID); err != nil {
 		return err
 	}
+	if l.FromStopID == l.ToStopID {
+		return core_errors.ErrInvalidRouteLegStopReference
+	}
 	if err := validateRouteTravelMode(l.TravelMode); err != nil {
 		return err
 	}
