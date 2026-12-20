@@ -33,9 +33,17 @@ func expectRows(rows *mocks.MockRows, scanArgs int, apply func(...any) error) {
 	rows.EXPECT().Close()
 }
 
+// expectOperationTimeout lets FindCandidates derive its bounded database
+// context from the pool's configured operation timeout; it must be consulted
+// exactly once per operation.
+func expectOperationTimeout(mockPool *mocks.MockPool) {
+	mockPool.EXPECT().OpTimeout().Return(time.Minute)
+}
+
 func TestFindCandidates_SuccessWithWorkingHours(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockPlaceRows := mocks.NewMockRows(ctrl)
 	mockScheduleRows := mocks.NewMockRows(ctrl)
 	mockExceptionRows := mocks.NewMockRows(ctrl)
@@ -126,6 +134,7 @@ func TestFindCandidates_SuccessWithWorkingHours(t *testing.T) {
 func TestFindCandidates_NoPlaces(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockPlaceRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)
 
@@ -145,6 +154,7 @@ func TestFindCandidates_NoPlaces(t *testing.T) {
 func TestFindCandidates_PlacesQueryError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	repository := NewGenerateRouteRepository(mockPool)
 	queryErr := errors.New("query failed")
 
@@ -162,6 +172,7 @@ func TestFindCandidates_PlacesQueryError(t *testing.T) {
 func TestFindCandidates_PlacesScanError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockPlaceRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)
 	scanErr := errors.New("scan failed")
@@ -183,6 +194,7 @@ func TestFindCandidates_PlacesScanError(t *testing.T) {
 func TestFindCandidates_PlacesRowsError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockPlaceRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)
 	rowsErr := errors.New("rows failed")
@@ -204,6 +216,7 @@ func TestFindCandidates_PlacesRowsError(t *testing.T) {
 func TestFindCandidates_PlacesRowsErrNoRowsIsIgnored(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockPlaceRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)
 
@@ -221,14 +234,15 @@ func TestFindCandidates_PlacesRowsErrNoRowsIsIgnored(t *testing.T) {
 }
 
 // OPTIMEOUT is a required setting and the pool exposes it so that database
-// operations can be bounded. FindCandidates never asks for it, so a stalled
-// query keeps the RPC alive until the client gives up.
+// operations can be bounded. FindCandidates must derive its query context
+// from it, otherwise a stalled query keeps the RPC alive until the client
+// gives up.
 func TestFindCandidates_BoundsTheQueryByTheOperationTimeout(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	repository := NewGenerateRouteRepository(mockPool)
 
-	mockPool.EXPECT().OpTimeout().Return(time.Minute).AnyTimes()
 	mockPool.EXPECT().
 		Query(gomock.Any(), queryGetPlaces, gomock.Any(), gomock.Any()).
 		DoAndReturn(func(ctx context.Context, _ string, _ ...any) (core_postgres_pool.Rows, error) {
@@ -254,6 +268,7 @@ func TestFindCandidates_BoundsTheQueryByTheOperationTimeout(t *testing.T) {
 func TestFindCandidates_OpeningHoursAreRelativeToTheirDay(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockPlaceRows := mocks.NewMockRows(ctrl)
 	mockScheduleRows := mocks.NewMockRows(ctrl)
 	mockExceptionRows := mocks.NewMockRows(ctrl)
@@ -330,6 +345,7 @@ func placeRowExpectation(t *testing.T, mockPool *mocks.MockPool) {
 func TestFindCandidates_OpeningHoursQueryError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	repository := NewGenerateRouteRepository(mockPool)
 	queryErr := errors.New("opening hours query failed")
 
@@ -348,6 +364,7 @@ func TestFindCandidates_OpeningHoursQueryError(t *testing.T) {
 func TestFindCandidates_OpeningHoursScanError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockScheduleRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)
 	scanErr := errors.New("opening hours scan failed")
@@ -370,6 +387,7 @@ func TestFindCandidates_OpeningHoursScanError(t *testing.T) {
 func TestFindCandidates_OpeningHoursRowsError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockScheduleRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)
 	rowsErr := errors.New("opening hours rows failed")
@@ -392,6 +410,7 @@ func TestFindCandidates_OpeningHoursRowsError(t *testing.T) {
 func TestFindCandidates_ExceptionsQueryError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockScheduleRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)
 	queryErr := errors.New("exceptions query failed")
@@ -417,6 +436,7 @@ func TestFindCandidates_ExceptionsQueryError(t *testing.T) {
 func TestFindCandidates_ExceptionsScanError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockScheduleRows := mocks.NewMockRows(ctrl)
 	mockExceptionRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)
@@ -446,6 +466,7 @@ func TestFindCandidates_ExceptionsScanError(t *testing.T) {
 func TestFindCandidates_ExceptionsRowsError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockScheduleRows := mocks.NewMockRows(ctrl)
 	mockExceptionRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)
@@ -475,6 +496,7 @@ func TestFindCandidates_ExceptionsRowsError(t *testing.T) {
 func TestFindCandidates_OpeningHoursRowsErrNoRowsIsIgnored(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
+	expectOperationTimeout(mockPool)
 	mockScheduleRows := mocks.NewMockRows(ctrl)
 	mockExceptionRows := mocks.NewMockRows(ctrl)
 	repository := NewGenerateRouteRepository(mockPool)

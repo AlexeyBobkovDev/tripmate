@@ -63,10 +63,13 @@ func (r *GenerateRouteRepository) FindCandidates(
 	ctx context.Context,
 	criteria generate_route_service.FindCandidatesCriteria,
 ) ([]generate_route_dto.PlaceRecord, error) {
+	ctxDB, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
+	defer cancel()
+
 	var places []generate_route_dto.PlaceRecord
 
 	rows, err := r.pool.Query(
-		ctx,
+		ctxDB,
 		queryGetPlaces,
 		criteria.CityName,
 		criteria.Interests,
@@ -104,13 +107,13 @@ func (r *GenerateRouteRepository) FindCandidates(
 	}
 
 	for ind, place := range places {
-		openingHours, err := getOpeningHours(ctx, r.pool, place.ID)
+		openingHours, err := getOpeningHours(ctxDB, r.pool, place.ID)
 		if err != nil {
 			return nil, fmt.Errorf("get opening hours for place %d: %w", place.ID, err)
 		}
 		places[ind].Schedule = openingHours
 
-		openingHoursException, err := getOpeningHoursExceptions(ctx, r.pool, place.ID, criteria.Date)
+		openingHoursException, err := getOpeningHoursExceptions(ctxDB, r.pool, place.ID, criteria.Date)
 		if err != nil {
 			return nil, fmt.Errorf("get opening hours exceptions for place %d: %w", place.ID, err)
 		}
