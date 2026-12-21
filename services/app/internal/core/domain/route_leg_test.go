@@ -157,9 +157,7 @@ func TestRouteLeg_Validate(t *testing.T) {
 			wantErr: core_errors.ErrInvalidRouteDuration,
 		},
 		{
-			// Referential integrity (including from == to) is enforced by
-			// validateStopsAndLegs, which has the full stop list available.
-			name: "start equals end is not checked at leg level",
+			name: "invalid stop reference - start equals end",
 			leg: RouteLeg{
 				ID:         1,
 				FromStopID: 1,
@@ -168,6 +166,7 @@ func TestRouteLeg_Validate(t *testing.T) {
 				Distance:   1000,
 				Duration:   15 * time.Minute,
 			},
+			wantErr: core_errors.ErrInvalidRouteLegStopReference,
 		},
 	}
 

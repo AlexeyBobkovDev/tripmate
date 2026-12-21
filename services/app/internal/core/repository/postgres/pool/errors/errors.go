@@ -6,6 +6,7 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
+// Database-level sentinels produced by MapErrors; each carries CategoryDatabase.
 var (
 	errNoRows             = errors.New("database: no rows found")
 	ErrNoRows             = core_errors.NewError(errNoRows, core_errors.CategoryDatabase)

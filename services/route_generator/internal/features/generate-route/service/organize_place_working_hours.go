@@ -93,6 +93,7 @@ func organizeWorkingHours(
 			continue
 		}
 
+		// dateToKey stores the Monday-based weekday index in the last digit.
 		if openingHour, ok := openingHoursByDay[date%10]; ok {
 			openingHoursMap[date] = openingHour
 			continue

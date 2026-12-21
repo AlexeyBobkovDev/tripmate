@@ -9,6 +9,8 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 )
 
+// tripDomainToDTO maps a stored trip to the route generator request. It returns
+// an error when a schedule time cannot be parsed.
 func tripDomainToDTO(trip *domain.Trip) (*route_generator_api_v1.GenerateRouteRequest, error) {
 	dailySchedule, err := dailyScheduleDomainToDTO(trip.DailySchedule)
 	if err != nil {

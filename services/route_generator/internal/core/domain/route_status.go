@@ -4,6 +4,8 @@ package domain
 type RouteStatus string
 
 const (
+	// RouteStatusGenerated marks a route produced by the generator.
 	RouteStatusGenerated = "generated"
-	RouteStatusEdited    = "edited"
+	// RouteStatusEdited marks a route modified after generation.
+	RouteStatusEdited = "edited"
 )

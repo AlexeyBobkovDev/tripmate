@@ -18,7 +18,9 @@ import (
 // configuration.
 type GRPCServer struct {
 	*grpc.Server
-	logger       *core_logger.Logger
+	logger *core_logger.Logger
+	// Interceptors is the ordered unary interceptor chain; it is exported for
+	// tests to inspect.
 	Interceptors *[]grpc.UnaryServerInterceptor
 	config       Config
 }

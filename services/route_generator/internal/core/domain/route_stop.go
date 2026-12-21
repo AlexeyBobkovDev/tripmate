@@ -18,6 +18,8 @@ type RouteStop struct {
 
 	OpeningHoursStatus OpeningHoursStatus
 
+	// ArrivalTime and DepartureTime bracket the visit: the departure must be
+	// at least VisitDurationMinutes after the arrival.
 	ArrivalTime   time.Time
 	DepartureTime time.Time
 
@@ -25,6 +27,7 @@ type RouteStop struct {
 
 	PlaceID int64
 
+	// Position is the 1-based order of the stop within its day.
 	Position             int
 	VisitDurationMinutes int
 	Coordinates          Coordinates

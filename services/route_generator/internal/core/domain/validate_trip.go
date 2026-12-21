@@ -7,7 +7,8 @@ import (
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
-// timeNow is a function that returns the current time, can be overridden in tests.
+// timeNow returns the current UTC time; tests override it to make past/future
+// checks deterministic.
 var timeNow = func() time.Time { return time.Now().UTC() }
 
 func validateTripStartDate(startDate time.Time) error {
@@ -30,6 +31,8 @@ func validateTripEndDate(endDate time.Time) error {
 	return nil
 }
 
+// validateTripDatesOrder requires the start and end dates to be equal because
+// the planner currently handles single-day trips.
 func validateTripDatesOrder(
 	startDate,
 	endDate time.Time,

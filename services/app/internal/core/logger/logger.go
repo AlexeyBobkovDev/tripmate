@@ -13,6 +13,8 @@ import (
 	"go.uber.org/zap/zapcore"
 )
 
+// loggerContextKey is an unexported context key type, so it cannot collide with
+// keys defined in other packages.
 type loggerContextKey struct{}
 
 var key = loggerContextKey{}

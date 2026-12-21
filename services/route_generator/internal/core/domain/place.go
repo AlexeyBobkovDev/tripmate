@@ -1,6 +1,8 @@
 package domain
 
 // Place is a candidate point of interest with its metadata and opening hours.
+// WebsiteURL and Phone are nil when unknown, and WorkingHours holds the hours
+// resolved for the planned dates.
 type Place struct {
 	CityName           string
 	Name               string
@@ -16,7 +18,7 @@ type Place struct {
 	WorkingHours       []WorkingHours
 
 	ID                   int64
-	Latitude             float64
-	Longitude            float64
-	VisitDurationMinutes int
+	Latitude             float64 // degrees
+	Longitude            float64 // degrees
+	VisitDurationMinutes int     // expected visit length in minutes
 }

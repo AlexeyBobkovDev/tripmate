@@ -8,6 +8,7 @@ import (
 
 // AppConfig holds process-wide application settings.
 type AppConfig struct {
+	// TimeZone is installed as time.Local by main before the app starts.
 	TimeZone *time.Location
 }
 

@@ -17,6 +17,7 @@ type Trip struct {
 
 	CreatedAt time.Time
 	UpdatedAt time.Time
+	// DeletedAt is nil until the trip is soft-deleted.
 	DeletedAt *time.Time
 
 	Budget Money
@@ -32,6 +33,7 @@ type Trip struct {
 
 	ID      int64
 	OwnerID int64
+	// Version is the optimistic-lock version, incremented on every update.
 	Version int64
 }
 

@@ -6,8 +6,8 @@ import (
 
 // Config holds the logger settings loaded from LOGGER_* environment variables.
 type Config struct {
-	Level  string `envconfig:"LEVEL" default:"DEBUG"`
-	Folder string `envconfig:"FOLDER" required:"true"`
+	Level  string `envconfig:"LEVEL" default:"DEBUG"`  // zap level name, such as DEBUG or INFO
+	Folder string `envconfig:"FOLDER" required:"true"` // directory for timestamped log files
 }
 
 // NewConfig loads the logger configuration from the environment.

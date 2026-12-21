@@ -1,5 +1,6 @@
 package testutils
 
+// Password and the Argon2id parameters used by password tests.
 const (
 	Password    = "Password_2026!SecureHashTest"
 	Memory      = 65536

@@ -65,6 +65,7 @@ func (r *TripsRepository) GetTrip(
 	return getTrip(ctx, r.pool, ownerID, tripID)
 }
 
+// getTrip is the shared loader behind GetTrip and GetTrips.
 func getTrip(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,

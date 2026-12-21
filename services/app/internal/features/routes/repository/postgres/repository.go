@@ -20,10 +20,13 @@ func NewRoutesRepository(
 	}
 }
 
+// durationToSeconds converts a duration to whole seconds for the BIGINT
+// duration column.
 func durationToSeconds(duration time.Duration) int64 {
 	return int64(duration / time.Second)
 }
 
+// durationFromSeconds converts a stored seconds count back to a duration.
 func durationFromSeconds(seconds int64) time.Duration {
 	return time.Duration(seconds) * time.Second
 }

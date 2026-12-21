@@ -2,6 +2,8 @@ package core_errors
 
 import "errors"
 
+// Transport-level sentinels shared by every feature. Each is a CodedError, so
+// HTTPResponseHandler can map it to an HTTP status.
 var (
 	errInvalidArgument = errors.New("invalid argument: request is malformed or missing required fields")
 	ErrInvalidArgument = NewError(errInvalidArgument, CategoryBadRequest)

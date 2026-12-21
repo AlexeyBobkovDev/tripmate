@@ -104,6 +104,8 @@ func validateDepartureTime(departureTime time.Time) error {
 	return nil
 }
 
+// validateRouteStopTimesOrder requires the departure not to precede the arrival
+// and the visit duration to fit inside that interval.
 func validateRouteStopTimesOrder(arrivalTime time.Time, visitDurationMinutes int, departureTime time.Time) error {
 	if visitDurationMinutes < 0 {
 		return core_errors.ErrInvalidRouteStopDatesOrder
@@ -181,6 +183,8 @@ func validateRouteStopWebsiteURL(websiteURL string) error {
 	return nil
 }
 
+// validateRouteStopVisitDurationMinutes accepts 1 to 1440 minutes, i.e. at most
+// a full day.
 func validateRouteStopVisitDurationMinutes(visitDurationMinutes int) error {
 	if visitDurationMinutes <= 0 || visitDurationMinutes > 1440 {
 		return core_errors.ErrInvalidRouteStopVisitDurationMinutes
@@ -188,6 +192,8 @@ func validateRouteStopVisitDurationMinutes(visitDurationMinutes int) error {
 	return nil
 }
 
+// validateRouteStopWorkingHours rejects an interval whose closing time is not
+// after its opening time; intervals with an unknown bound are skipped.
 func validateRouteStopWorkingHours(workingHours []WorkingHours) error {
 	for _, openingHour := range workingHours {
 		if openingHour.OpensAt != nil && openingHour.ClosesAt != nil {

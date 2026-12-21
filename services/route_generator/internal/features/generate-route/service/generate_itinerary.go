@@ -9,7 +9,8 @@ import (
 )
 
 // generateItinerary converts places into a single-day route dated trip.StartDate.
-// The context is accepted but currently unused.
+// Stops preserve the input order and are numbered from 1. The context is
+// accepted but currently unused.
 func generateItinerary(
 	ctx context.Context,
 	trip *domain.Trip,

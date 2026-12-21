@@ -185,6 +185,8 @@ func (r *RoutesRepository) CreateRoute(
 			return nil, fmt.Errorf("failed to create route day: %w", err)
 		}
 
+		// Legs from the generator reference stops by position, so map each
+		// position to the database ID assigned above.
 		mapStopIDInTripToStopIDInDB := map[int64]int64{}
 
 		for stop_ind, stop := range day.Stops {

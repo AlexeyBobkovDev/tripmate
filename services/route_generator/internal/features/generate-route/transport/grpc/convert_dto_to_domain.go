@@ -31,6 +31,8 @@ func convertMealRequirementsDTOToDomain(mealRequirements []*route_generator_comm
 	return convertedMealRequirements
 }
 
+// convertDailyScheduleDTOToDomain maps the protobuf timestamps to HH:MM
+// wall-clock times in UTC.
 func convertDailyScheduleDTOToDomain(dailySchedule *route_generator_common_v1.DailySchedule) domain.DailySchedule {
 	return domain.DailySchedule{
 		StartTime: domain.LocalTime(dailySchedule.StartTime.AsTime().UTC().Format("15:04")),

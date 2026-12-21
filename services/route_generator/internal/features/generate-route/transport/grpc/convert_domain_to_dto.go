@@ -9,6 +9,8 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
 )
 
+// convertRouteDomainToDTO maps a domain route to a GenerateRouteResponse,
+// leaving an unknown status as the zero enum value.
 func convertRouteDomainToDTO(route *domain.Route) *route_generator_api_v1.GenerateRouteResponse {
 	routeStatusMap := map[domain.RouteStatus]route_generator_api_v1.RouteStatus{
 		domain.RouteStatusGenerated: route_generator_api_v1.RouteStatus_ROUTE_STATUS_GENERATED,

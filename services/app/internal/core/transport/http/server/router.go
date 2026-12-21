@@ -10,7 +10,7 @@ import (
 // APIVersion is the version segment of the API path, such as v1.
 type APIVersion string
 
-// ToString returns the version as a plain string.
+// ToString returns the version without its APIVersion type, for building paths.
 func (v APIVersion) ToString() string {
 	return string(v)
 }

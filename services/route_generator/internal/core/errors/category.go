@@ -5,9 +5,14 @@ package core_errors
 type Category uint8
 
 const (
+	// CategoryBadRequest marks invalid input from the caller.
 	CategoryBadRequest Category = iota
+	// CategoryNotFound marks a missing resource.
 	CategoryNotFound
+	// CategoryConflict marks a resource that already exists or was modified
+	// concurrently.
 	CategoryConflict
+	// CategoryDatabase marks a database failure.
 	CategoryDatabase
 )
 

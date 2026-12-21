@@ -12,6 +12,8 @@ type Trip struct {
 	Name         string
 	PlanningArea string
 
+	// StartDate and EndDate must be equal and not in the past; the planner
+	// currently builds a single-day itinerary.
 	StartDate time.Time
 	EndDate   time.Time
 

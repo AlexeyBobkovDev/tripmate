@@ -18,8 +18,10 @@ type Route struct {
 	ID     int64
 	TripID int64
 
+	// TripVersion is the version of the trip this route was generated from.
 	TripVersion int64
-	Version     int64
+	// Version is the route's own optimistic-lock version.
+	Version int64
 }
 
 // Validate checks identity, versions, status, days, and timestamps. It returns

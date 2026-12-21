@@ -930,9 +930,9 @@ func TestRoutesRepository_CreateRoute_BeginError(t *testing.T) {
 	assert.Nil(t, route)
 }
 
-// BUG(T2): commit errors are swallowed by `defer tx.Commit(ctx)`. A caller can
-// receive a successful route even when the transaction was never committed.
-func TestRoutesRepository_CreateRoute_CommitError_Bug2(t *testing.T) {
+// A failed commit must be reported to the caller instead of being swallowed by
+// the deferred transaction cleanup.
+func TestRoutesRepository_CreateRoute_ReturnsCommitError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)
 	mockTx := mocks.NewMockTx(ctrl)

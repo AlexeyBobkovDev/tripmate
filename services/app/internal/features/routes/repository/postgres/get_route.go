@@ -88,6 +88,7 @@ func (r *RoutesRepository) GetRoute(
 	return getRoute(ctx, r.pool, tripID, routeID)
 }
 
+// getRoute is the shared loader behind GetRoute and GetRoutes.
 func getRoute(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,

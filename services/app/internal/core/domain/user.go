@@ -9,9 +9,10 @@ import (
 
 // User is a registered TripMate user.
 type User struct {
-	BirthDate   time.Time
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	BirthDate time.Time
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	// DeletedAt is nil until the user is soft-deleted.
 	DeletedAt   *time.Time
 	Name        string
 	Surname     string
@@ -20,7 +21,8 @@ type User struct {
 	Email       string
 	PhoneNumber string
 	ID          int64
-	Version     int64
+	// Version is the optimistic-lock version, incremented on every update.
+	Version int64
 }
 
 // Validate checks the user's identity, version, profile fields, and timestamps.

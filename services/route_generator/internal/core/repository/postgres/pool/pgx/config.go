@@ -17,7 +17,7 @@ type Config struct {
 	DB        string        `envconfig:"DB" required:"true"`
 	SSLMode   string        `envconfig:"SSLMODE" required:"true"`
 	Port      int           `envconfig:"ROUTE_GENERATOR_POSTGRES_PORT" default:"5432"`
-	OpTimeout time.Duration `envconfig:"OPTIMEOUT" required:"true"`
+	OpTimeout time.Duration `envconfig:"OPTIMEOUT" required:"true"` // bounds each database operation
 }
 
 // BuildDSN renders the configuration as a postgres URL, including sslmode when set.

@@ -2,7 +2,8 @@ package domain
 
 import core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 
-// Money is an amount in minor currency units together with its currency code.
+// Money is an amount in minor currency units (kopeks for RUB) together with
+// its currency code.
 type Money struct {
 	Currency         string
 	AmountMinorUnits int64

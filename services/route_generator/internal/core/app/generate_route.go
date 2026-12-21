@@ -48,7 +48,8 @@ func (app *Application) Close() error {
 }
 
 // NewApplication builds the logger, PostgreSQL pool, gRPC server and
-// generate-route feature, returning them ready to Run.
+// generate-route feature, returning them ready to Run. It panics when required
+// environment configuration is missing or invalid.
 func NewApplication(ctx context.Context) (*Application, error) {
 	logger, err := core_logger.NewLogger(core_logger.NewConfigMust())
 	if err != nil {

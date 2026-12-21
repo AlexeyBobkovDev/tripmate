@@ -2,6 +2,8 @@ package core_errors
 
 import "errors"
 
+// Shared identity and timestamp errors. ErrDifferentVersions signals a stale
+// optimistic-lock version.
 var (
 	errInvalidID          = errors.New("invalid id: must be greater than 0")
 	ErrInvalidID          = NewError(errInvalidID, CategoryBadRequest)
@@ -23,6 +25,7 @@ var (
 	ErrInvalidDeletedAt   = NewError(errInvalidDeletedAt, CategoryBadRequest)
 )
 
+// User profile validation errors.
 var (
 	errInvalidUserName        = errors.New("invalid user name: must be 1-50 letters")
 	ErrInvalidUserName        = NewError(errInvalidUserName, CategoryBadRequest)
@@ -40,6 +43,7 @@ var (
 	ErrInvalidUserPassword    = NewError(errInvalidUserPassword, CategoryBadRequest)
 )
 
+// Trip validation errors.
 var (
 	errInvalidTripStartDate = errors.New("invalid trip start date: must be set, not in the past, and after createdAt")
 	ErrInvalidTripStartDate = NewError(errInvalidTripStartDate, CategoryBadRequest)
@@ -75,6 +79,7 @@ var (
 	ErrUnsupportedCategory  = NewError(errUnsupportedCategory, CategoryBadRequest)
 )
 
+// Route structure validation errors.
 var (
 	errUnsupportedRouteTravelMode           = errors.New("unsupported route travel mode: must be walking, cycling, driving, or transit")
 	ErrUnsupportedRouteTravelMode           = NewError(errUnsupportedRouteTravelMode, CategoryBadRequest)
@@ -116,6 +121,7 @@ var (
 	ErrInvalidRouteStopOpeningHours         = NewError(errInvalidRouteStopOpeningHours, CategoryBadRequest)
 )
 
+// Time-of-day validation errors.
 var (
 	errInvalidLocalTimeHours   = errors.New("invalid local time hours: must be between 0 and 23")
 	ErrInvalidLocalTimeHours   = NewError(errInvalidLocalTimeHours, CategoryBadRequest)
@@ -123,6 +129,7 @@ var (
 	ErrInvalidLocalTimeMinutes = NewError(errInvalidLocalTimeMinutes, CategoryBadRequest)
 )
 
+// Meal requirement and daily schedule validation errors.
 var (
 	errNilMealRequirement            = errors.New("meal requirement is nil")
 	ErrNilMealRequirement            = NewError(errNilMealRequirement, CategoryBadRequest)
@@ -142,6 +149,7 @@ var (
 	ErrInvalidDailyScheduleEndTime   = NewError(errInvalidDailyScheduleEndTime, CategoryBadRequest)
 )
 
+// Nil entity and request errors, returned when a pointer argument is absent.
 var (
 	errNilRoute             = errors.New("route is nil")
 	ErrNilRoute             = NewError(errNilRoute, CategoryBadRequest)

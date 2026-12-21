@@ -4,7 +4,10 @@ package domain
 type OpeningHoursStatus string
 
 const (
-	OpeningHoursStatusKnown        OpeningHoursStatus = "known"
+	// OpeningHoursStatusKnown means explicit opening hours are available.
+	OpeningHoursStatusKnown OpeningHoursStatus = "known"
+	// OpeningHoursStatusUnrestricted means no opening-hours restrictions apply.
 	OpeningHoursStatusUnrestricted OpeningHoursStatus = "unrestricted"
-	OpeningHoursStatusUnknown      OpeningHoursStatus = "unknown"
+	// OpeningHoursStatusUnknown means the opening hours are not known.
+	OpeningHoursStatusUnknown OpeningHoursStatus = "unknown"
 )
