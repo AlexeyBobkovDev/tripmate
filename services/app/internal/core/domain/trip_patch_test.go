@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -495,4 +496,30 @@ func TestTrip_ApplyPatch_AcceptsSingleDayDateChange(t *testing.T) {
 	require.NoError(t, trip.ApplyPatch(patch))
 	assert.True(t, trip.StartDate.Equal(newDate))
 	assert.True(t, trip.EndDate.Equal(newDate))
+}
+
+// app.trips.name and app.trips.planning_area are VARCHAR(100). PATCH has no
+// `max=100` tag, so only the domain stands between the client and the column.
+func TestTripPatch_Validate_RejectsStringsLongerThanTheColumns(t *testing.T) {
+	t.Run("name", func(t *testing.T) {
+		name := strings.Repeat("a", 101)
+		patch := &TripPatch{
+			OwnerID: 1,
+			Version: 1,
+			Name:    Nullable[string]{Value: &name, Set: true},
+		}
+
+		require.Error(t, patch.Validate(), "a name the VARCHAR(100) column cannot store must be rejected as a 400")
+	})
+
+	t.Run("planning area", func(t *testing.T) {
+		area := strings.Repeat("a", 101)
+		patch := &TripPatch{
+			OwnerID:      1,
+			Version:      1,
+			PlanningArea: Nullable[string]{Value: &area, Set: true},
+		}
+
+		require.Error(t, patch.Validate(), "a planning area the VARCHAR(100) column cannot store must be rejected as a 400")
+	})
 }

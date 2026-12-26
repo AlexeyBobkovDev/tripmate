@@ -77,8 +77,12 @@ func validateUserDescription(description string) error {
 
 var emailRegex = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 
+// maxUserEmailLength matches app.users.email VARCHAR(100). PostgreSQL counts
+// characters, so the limit is checked in runes.
+const maxUserEmailLength = 100
+
 func validateUserEmail(email string) error {
-	if !emailRegex.MatchString(email) {
+	if len([]rune(email)) > maxUserEmailLength || !emailRegex.MatchString(email) {
 		return core_errors.ErrInvalidUserEmail
 	}
 	return nil

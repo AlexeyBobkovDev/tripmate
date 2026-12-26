@@ -55,15 +55,21 @@ func validateBudget(budget Money) error {
 	return budget.Validate()
 }
 
+// maxTripTextLength matches app.trips.name and app.trips.planning_area
+// VARCHAR(100). PostgreSQL counts characters, so the limit is checked in runes.
+const maxTripTextLength = 100
+
 func validateTripName(name string) error {
-	if len([]rune(strings.TrimSpace(name))) == 0 {
+	length := len([]rune(strings.TrimSpace(name)))
+	if length == 0 || length > maxTripTextLength {
 		return core_errors.ErrInvalidTripName
 	}
 	return nil
 }
 
 func validatePlanningArea(planningArea string) error {
-	if len([]rune(strings.TrimSpace(planningArea))) == 0 {
+	length := len([]rune(strings.TrimSpace(planningArea)))
+	if length == 0 || length > maxTripTextLength {
 		return core_errors.ErrInvalidPlanningArea
 	}
 	return nil

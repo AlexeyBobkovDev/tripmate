@@ -397,3 +397,23 @@ func TestUserCreate_Validate_Description(t *testing.T) {
 	user.Description = "   "
 	require.ErrorIs(t, user.Validate(), core_errors.ErrInvalidUserDescription)
 }
+
+// app.users.email is VARCHAR(100). The HTTP layer has no max=100 tag and the
+// domain regex only checks the shape, so a longer address reaches PostgreSQL,
+// which fails with an unmapped error (HTTP 500) instead of a 400.
+func TestUserCreate_Validate_RejectsEmailLongerThanTheColumn(t *testing.T) {
+	email := strings.Repeat("a", 90) + "@example.com" // 102 characters
+	require.Greater(t, len(email), 100)
+
+	user := UserCreate{
+		Name:        "John",
+		Surname:     "Doe",
+		Username:    "johndoe",
+		BirthDate:   time.Date(1990, time.January, 1, 0, 0, 0, 0, time.UTC),
+		Description: "Test user",
+		Email:       email,
+		PhoneNumber: "+79001234567",
+	}
+
+	require.Error(t, user.Validate(), "an email the VARCHAR(100) column cannot store must be rejected as a 400")
+}
