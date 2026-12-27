@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
@@ -181,7 +182,7 @@ func getRouteDay(
 	pool core_postgres_pool.Pool,
 	routeDay domain.RouteDay,
 ) (domain.RouteDay, error) {
-	stops, err := getRouteStops(ctx, pool, routeDay.ID)
+	stops, err := getRouteStops(ctx, pool, routeDay.ID, routeDay.Date)
 	if err != nil {
 		return domain.RouteDay{}, fmt.Errorf("fetch route stops: %w", err)
 	}
@@ -204,6 +205,7 @@ func fetchRouteStops(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
 	routeDayID int64,
+	date time.Time,
 ) ([]domain.RouteStop, error) {
 	routeStopRows, err := pool.Query(
 		ctx,
@@ -241,6 +243,18 @@ func fetchRouteStops(
 			return nil, fmt.Errorf("failed to fetch route stop: %w", err)
 		}
 
+		openingHours, err := getWorkingHours(
+			ctx,
+			pool,
+			routeStopResponse.ID,
+			routeStopResponse.OpeningHoursStatus,
+			date,
+		)
+		if err != nil {
+			return nil, err
+		}
+		routeStopResponse.WorkingHours = openingHours
+		
 		routeStopsResponses = append(routeStopsResponses, routeStopResponse)
 	}
 	if err := routeStopRows.Err(); err != nil {
@@ -275,6 +289,8 @@ func getWorkingHours(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
 	stopID int64,
+	openingHoursStatus domain.OpeningHoursStatus,
+	date time.Time,
 ) ([]domain.WorkingHours, error) {
 	openingHoursRows, err := pool.Query(
 		ctx,
@@ -297,6 +313,8 @@ func getWorkingHours(
 		); err != nil {
 			return nil, fmt.Errorf("failed to scan opening hours: %w", err)
 		}
+		openingHoursResponse.Status = openingHoursStatus
+		openingHoursResponse.Date = date
 		openingHoursResponses = append(openingHoursResponses, openingHoursResponse)
 	}
 	if err := openingHoursRows.Err(); err != nil {

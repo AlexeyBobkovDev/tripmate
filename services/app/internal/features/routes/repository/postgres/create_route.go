@@ -250,7 +250,9 @@ func (r *RoutesRepository) CreateRoute(
 				); err != nil {
 					return nil, fmt.Errorf("failed to insert opening hours: %w", err)
 				}
-				routeResponse.Days[day_ind].Stops[stop_ind].WorkingHours = append(routeResponse.Days[day_ind].Stops[stop_ind].WorkingHours, openingHour)
+				scannedOpeningHour.Status = routeResponse.Days[day_ind].Stops[stop_ind].OpeningHoursStatus
+				scannedOpeningHour.Date = routeResponse.Days[day_ind].Date
+				routeResponse.Days[day_ind].Stops[stop_ind].WorkingHours = append(routeResponse.Days[day_ind].Stops[stop_ind].WorkingHours, scannedOpeningHour)
 			}
 		}
 
