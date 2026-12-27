@@ -125,7 +125,7 @@ func TestValidateTripStartDate(t *testing.T) {
 	for _, tt := range tripMomentCases(frozenTime) {
 		t.Run(tt.name, func(t *testing.T) {
 			err := validateTripStartDate(tt.moment)
-			if tt.wantErr {
+			if tt.wantErrDay {
 				require.ErrorIs(t, err, core_errors.ErrInvalidTripStartDate)
 				return
 			}
@@ -140,7 +140,7 @@ func TestValidateTripEndDate(t *testing.T) {
 	for _, tt := range tripMomentCases(frozenTime) {
 		t.Run(tt.name, func(t *testing.T) {
 			err := validateTripEndDate(tt.moment)
-			if tt.wantErr {
+			if tt.wantErrDay {
 				require.ErrorIs(t, err, core_errors.ErrInvalidTripEndDate)
 				return
 			}
@@ -191,19 +191,23 @@ func freezeTimeNow(t *testing.T) time.Time {
 }
 
 type tripMomentCase struct {
-	moment  time.Time
-	name    string
-	wantErr bool
+	moment     time.Time
+	name       string
+	wantErr    bool
+	wantErrDay bool
 }
 
 // tripMomentCases returns the moment cases shared by the trip moment
 // validators. Each test decides which error a rejected moment must produce.
+// Dates are calendar days, so a moment earlier on the same day is still a
+// valid date (wantErrDay), while an explicit start/end time must not be in the
+// past (wantErr).
 func tripMomentCases(frozenTime time.Time) []tripMomentCase {
 	return []tripMomentCase{
 		{name: "valid future moment", moment: frozenTime.Add(24 * time.Hour)},
 		{name: "valid current moment", moment: frozenTime},
-		{name: "zero moment", moment: time.Time{}, wantErr: true},
-		{name: "past moment", moment: frozenTime.Add(-24 * time.Hour), wantErr: true},
+		{name: "zero moment", moment: time.Time{}, wantErr: true, wantErrDay: true},
+		{name: "past moment", moment: frozenTime.Add(-24 * time.Hour), wantErr: true, wantErrDay: true},
 		{name: "far future moment", moment: frozenTime.Add(365 * 24 * time.Hour)},
 		{name: "just one second in the past", moment: frozenTime.Add(-time.Second), wantErr: true},
 		{name: "different timezone representing the same moment", moment: frozenTime.In(time.FixedZone("UTC+3", 3*3600))},

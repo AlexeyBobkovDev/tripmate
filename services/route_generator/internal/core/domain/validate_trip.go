@@ -11,11 +11,21 @@ import (
 // checks deterministic.
 var timeNow = func() time.Time { return time.Now().UTC() }
 
+// isDateBeforeToday reports whether a calendar date is earlier than today in
+// the date's own location. Trip dates are DATE values (midnight), so they must
+// be compared by calendar day, not as instants against timeNow.
+func isDateBeforeToday(date time.Time) bool {
+	now := timeNow().In(date.Location())
+	midnight := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, date.Location())
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, date.Location())
+	return midnight.Before(today)
+}
+
 func validateTripStartDate(startDate time.Time) error {
 	if startDate.IsZero() {
 		return core_errors.ErrInvalidTripStartDate
 	}
-	if startDate.Before(timeNow()) {
+	if isDateBeforeToday(startDate) {
 		return core_errors.ErrInvalidTripStartDate
 	}
 	return nil
@@ -25,7 +35,7 @@ func validateTripEndDate(endDate time.Time) error {
 	if endDate.IsZero() {
 		return core_errors.ErrInvalidTripEndDate
 	}
-	if endDate.Before(timeNow()) {
+	if isDateBeforeToday(endDate) {
 		return core_errors.ErrInvalidTripEndDate
 	}
 	return nil
