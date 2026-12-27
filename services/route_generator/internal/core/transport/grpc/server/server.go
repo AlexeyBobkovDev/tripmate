@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"sync"
+	"time"
 
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -13,6 +14,11 @@ import (
 
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/logger"
 )
+
+// gracefulStopTimeout bounds how long Run waits for in-flight RPCs to finish
+// after context cancellation before forcing the server to stop, so a stuck
+// handler cannot hang shutdown forever.
+const gracefulStopTimeout = 500 * time.Millisecond
 
 // GRPCServer wraps grpc.Server with its logger, interceptors and listen
 // configuration.
@@ -26,8 +32,8 @@ type GRPCServer struct {
 }
 
 // Run listens on the configured address and serves until ctx is canceled, then
-// stops gracefully. It returns an error when the listener cannot be created or
-// the server fails.
+// stops gracefully within gracefulStopTimeout and forces the stop after it. It
+// returns an error when the listener cannot be created or the server fails.
 func (s *GRPCServer) Run(ctx context.Context) error {
 	var lc net.ListenConfig
 	listener, err := lc.Listen(ctx, "tcp", s.config.Addr)
@@ -50,7 +56,29 @@ func (s *GRPCServer) Run(ctx context.Context) error {
 
 	select {
 	case <-ctx.Done():
-		server.GracefulStop()
+		s.logger.Debug("stopping gRPC server gracefully")
+
+		gracefulStopped := make(chan struct{})
+		go func() {
+			server.GracefulStop()
+			close(gracefulStopped)
+		}()
+
+		timer := time.NewTimer(gracefulStopTimeout)
+		defer timer.Stop()
+
+		select {
+		case <-gracefulStopped:
+			s.logger.Debug("gRPC server stopped gracefully")
+		case <-timer.C:
+			s.logger.Warn("graceful stop timed out, forcing gRPC server stop")
+			// Stop cancels all RPCs and closes the connections; it is
+			// documented as the way to abort a GracefulStop that takes too
+			// long. Do not wait for GracefulStop to return here: it still
+			// waits for a stuck handler, which is exactly what we are
+			// giving up on.
+			server.Stop()
+		}
 
 		wg.Wait()
 

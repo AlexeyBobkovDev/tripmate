@@ -27,8 +27,11 @@ func run() error {
 	cfg := core_config.NewAppConfigMust()
 	time.Local = cfg.TimeZone
 
-	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-	defer cancel()
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	// Unregister the signal handler once shutdown has started so a second
+	// signal terminates the process immediately instead of being swallowed.
+	context.AfterFunc(ctx, stop)
 
 	app, err := core_app.NewApplication(ctx)
 	if err != nil {
