@@ -87,8 +87,8 @@ func TestRoutesTransportHTTP_CreateRoute_ServiceError(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	assert.Equal(t, "failed to create route", returnedServiceError.Message)
-	assert.Equal(t, serviceError.Error(), returnedServiceError.Error)
+	assert.Equal(t, "an unexpected error occurred", returnedServiceError.Message)
+	assert.Equal(t, "internal server error", returnedServiceError.Error)
 	assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
 }
 

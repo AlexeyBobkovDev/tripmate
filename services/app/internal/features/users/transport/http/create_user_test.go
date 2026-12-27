@@ -131,8 +131,8 @@ func TestUsersTransportHTTP_CreateUser_ServiceError(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	assert.Equal(t, "failed to create user", returnedServiceError.Message)
-	assert.Equal(t, core_postgres_pool_errors.ErrViolatedForeignKey.Error(), returnedServiceError.Error)
+	assert.Equal(t, "an unexpected error occurred", returnedServiceError.Message)
+	assert.Equal(t, "internal server error", returnedServiceError.Error)
 	assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
 }
 

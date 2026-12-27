@@ -47,8 +47,9 @@ func (h *HTTPResponseHandler) JSONResponse(
 
 // ErrorResponse maps err to an HTTP status using its sentinel error or
 // CodedError category, logs it, and writes an ErrorResponse body containing msg.
-// Unclassified errors are reported to the client as a generic 500 so internal
-// details are never exposed.
+// Errors mapped to 5xx (unclassified, CategoryDatabase or unknown categories)
+// are reported to the client as a generic 500 so internal details are never
+// exposed.
 func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 	var (
 		statusCode int
@@ -74,11 +75,7 @@ func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 				zap.Error(err),
 			)
 
-			h.errorResponse(
-				http.StatusInternalServerError,
-				errInternalServerError,
-				"an unexpected error occurred",
-			)
+			h.internalErrorResponse()
 			return
 		}
 		switch codedError.Category {
@@ -92,13 +89,24 @@ func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 			statusCode = http.StatusConflict
 			logFunc = h.log.Warn
 		default:
-			statusCode = http.StatusInternalServerError
-			logFunc = h.log.Error
+			h.log.Error(msg, zap.Error(err))
+			h.internalErrorResponse()
+			return
 		}
 	}
 
 	logFunc(msg, zap.Error(err))
 	h.errorResponse(statusCode, err, msg)
+}
+
+// internalErrorResponse writes a generic 500 body. The real error is logged by
+// the caller and never returned to the client.
+func (h *HTTPResponseHandler) internalErrorResponse() {
+	h.errorResponse(
+		http.StatusInternalServerError,
+		errInternalServerError,
+		"an unexpected error occurred",
+	)
 }
 
 // NoContent writes a 204 response with no body.
