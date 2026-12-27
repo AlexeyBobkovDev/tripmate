@@ -88,8 +88,9 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 	return nil
 }
 
-// RegisterRouters mounts each router under /api/<version>/ with its
-// middlewares. It panics when a router is nil.
+// RegisterRouters mounts each router under /api/<version>/. The router's
+// middlewares are already applied to its routes by RegisterRoutes, so they are
+// not applied again here. It panics when a router is nil.
 func (s *HTTPServer) RegisterRouters(routers ...*APIRouter) {
 	for _, router := range routers {
 		if router == nil || router.mux == nil {
@@ -98,11 +99,9 @@ func (s *HTTPServer) RegisterRouters(routers ...*APIRouter) {
 
 		path := "/api/" + router.APIVersion.ToString()
 
-		routerMux := core_middleware.ChainMiddleware(router.mux, router.Middlewares...)
-
 		s.mux.Handle(
 			path+"/",
-			http.StripPrefix(path, routerMux),
+			http.StripPrefix(path, router.mux),
 		)
 	}
 }
