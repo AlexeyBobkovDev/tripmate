@@ -7,6 +7,7 @@ import (
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
 	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
+	core_postgres_pool "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool"
 	core_postgres_pool_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool/errors"
 )
 
@@ -26,7 +27,32 @@ func (r *TripsRepository) GetTrips(
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
-	tripRows, err := r.pool.Query(
+	tripsIDs, err := fetchTripIDs(ctx, r.pool, ownerID)
+	if err != nil {
+		return nil, err
+	}
+
+	trips := make([]domain.Trip, len(tripsIDs))
+	for tripInd, tripID := range tripsIDs {
+		tripResponse, err := getTrip(ctx, r.pool, ownerID, tripID)
+		if err != nil {
+			return nil, err
+		}
+
+		trips[tripInd] = *tripResponse
+	}
+	return &trips, nil
+}
+
+// fetchTripIDs loads the IDs of the active trips of ownerID. The rows are
+// closed before it returns, so the pooled connection is released before the
+// nested trip details are loaded.
+func fetchTripIDs(
+	ctx context.Context,
+	pool core_postgres_pool.Pool,
+	ownerID int64,
+) ([]int64, error) {
+	tripRows, err := pool.Query(
 		ctx,
 		getTripsQuery,
 		ownerID,
@@ -58,14 +84,5 @@ func (r *TripsRepository) GetTrips(
 		return nil, fmt.Errorf("failed to scan trip ids: %w", err)
 	}
 
-	trips := make([]domain.Trip, len(tripsIDs))
-	for tripInd, tripID := range tripsIDs {
-		tripResponse, err := getTrip(ctx, r.pool, ownerID, tripID)
-		if err != nil {
-			return nil, err
-		}
-
-		trips[tripInd] = *tripResponse
-	}
-	return &trips, nil
+	return tripsIDs, nil
 }

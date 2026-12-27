@@ -121,30 +121,11 @@ func getRoute(
 		return nil, fmt.Errorf("failed to fetch route: %w", err)
 	}
 
-	routeDayRows, err := pool.Query(
-		ctx,
-		getRouteDayQuery,
-		routeResponse.ID,
-	)
+	routeDays, err := fetchRouteDays(ctx, pool, routeResponse.ID)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch route day rows: %w", err)
+		return nil, err
 	}
-	defer routeDayRows.Close()
-
-	for routeDayRows.Next() {
-		var routeDayResponse domain.RouteDay
-		if err := routeDayRows.Scan(
-			&routeDayResponse.ID,
-			&routeDayResponse.Date,
-			&routeDayResponse.DayNumber,
-		); err != nil {
-			return nil, fmt.Errorf("failed to fetch route day: %w", err)
-		}
-		routeResponse.Days = append(routeResponse.Days, routeDayResponse)
-	}
-	if err := routeDayRows.Err(); err != nil {
-		return nil, fmt.Errorf("error while fetching route day: %w", err)
-	}
+	routeResponse.Days = routeDays
 
 	for routeDaysRowsInd := range routeResponse.Days {
 		routeDay, err := getRouteDay(ctx, pool, routeResponse.Days[routeDaysRowsInd])
@@ -155,6 +136,44 @@ func getRoute(
 	}
 
 	return &routeResponse, nil
+}
+
+// fetchRouteDays loads the days of routeID. The rows are closed before it
+// returns, so the pooled connection is released before the nested stop, leg
+// and opening-hours queries run.
+func fetchRouteDays(
+	ctx context.Context,
+	pool core_postgres_pool.Pool,
+	routeID int64,
+) ([]domain.RouteDay, error) {
+	routeDayRows, err := pool.Query(
+		ctx,
+		getRouteDayQuery,
+		routeID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch route day rows: %w", err)
+	}
+	defer routeDayRows.Close()
+
+	var routeDays []domain.RouteDay
+
+	for routeDayRows.Next() {
+		var routeDayResponse domain.RouteDay
+		if err := routeDayRows.Scan(
+			&routeDayResponse.ID,
+			&routeDayResponse.Date,
+			&routeDayResponse.DayNumber,
+		); err != nil {
+			return nil, fmt.Errorf("failed to fetch route day: %w", err)
+		}
+		routeDays = append(routeDays, routeDayResponse)
+	}
+	if err := routeDayRows.Err(); err != nil {
+		return nil, fmt.Errorf("error while fetching route day: %w", err)
+	}
+
+	return routeDays, nil
 }
 
 func getRouteDay(
@@ -178,7 +197,10 @@ func getRouteDay(
 	return routeDay, nil
 }
 
-func getRouteStops(
+// fetchRouteStops loads the stops of routeDayID and closes the rows before it
+// returns, so the pooled connection is released before the opening-hours
+// queries run.
+func fetchRouteStops(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
 	routeDayID int64,
@@ -219,16 +241,31 @@ func getRouteStops(
 			return nil, fmt.Errorf("failed to fetch route stop: %w", err)
 		}
 
-		openingHours, err := getWorkingHours(ctx, pool, routeStopResponse.ID)
-		if err != nil {
-			return nil, err
-		}
-		routeStopResponse.WorkingHours = openingHours
-
 		routeStopsResponses = append(routeStopsResponses, routeStopResponse)
 	}
 	if err := routeStopRows.Err(); err != nil {
 		return nil, fmt.Errorf("error while fetching route day stops: %w", err)
+	}
+
+	return routeStopsResponses, nil
+}
+
+func getRouteStops(
+	ctx context.Context,
+	pool core_postgres_pool.Pool,
+	routeDayID int64,
+) ([]domain.RouteStop, error) {
+	routeStopsResponses, err := fetchRouteStops(ctx, pool, routeDayID)
+	if err != nil {
+		return nil, err
+	}
+
+	for stopInd := range routeStopsResponses {
+		openingHours, err := getWorkingHours(ctx, pool, routeStopsResponses[stopInd].ID)
+		if err != nil {
+			return nil, err
+		}
+		routeStopsResponses[stopInd].WorkingHours = openingHours
 	}
 
 	return routeStopsResponses, nil

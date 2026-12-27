@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
+	core_postgres_pool "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/repository/postgres/pool"
 )
 
 const getRoutesQuery = `
@@ -29,9 +30,33 @@ func (r *RoutesRepository) GetRoutes(
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
+	routeResponses, err := fetchRoutes(ctx, r.pool, tripID)
+	if err != nil {
+		return nil, err
+	}
+
+	for routeRowsInd := range routeResponses {
+		route, err := getRoute(ctx, r.pool, tripID, routeResponses[routeRowsInd].ID)
+		if err != nil {
+			return nil, err
+		}
+		routeResponses[routeRowsInd] = route
+	}
+
+	return routeResponses, nil
+}
+
+// fetchRoutes loads the route headers of tripID. The rows are closed before it
+// returns, so the pooled connection is released before the nested route
+// details are loaded.
+func fetchRoutes(
+	ctx context.Context,
+	pool core_postgres_pool.Pool,
+	tripID int64,
+) ([]*domain.Route, error) {
 	var routeResponses []*domain.Route
 
-	routeRows, err := r.pool.Query(
+	routeRows, err := pool.Query(
 		ctx,
 		getRoutesQuery,
 		tripID,
@@ -58,14 +83,6 @@ func (r *RoutesRepository) GetRoutes(
 	}
 	if err := routeRows.Err(); err != nil {
 		return nil, fmt.Errorf("iterate route rows: %w", err)
-	}
-
-	for routeRowsInd := range routeResponses {
-		route, err := getRoute(ctx, r.pool, tripID, routeResponses[routeRowsInd].ID)
-		if err != nil {
-			return nil, err
-		}
-		routeResponses[routeRowsInd] = route
 	}
 
 	return routeResponses, nil
