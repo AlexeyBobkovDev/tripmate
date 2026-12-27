@@ -969,211 +969,124 @@ func TestRoutesRepository_CreateRoute_ReturnsCommitError(t *testing.T) {
 	assert.Nil(t, createdRoute)
 }
 
-// BUG(T3): leg stop positions are looked up in a map without checking whether
-// the position exists. Unknown positions silently become stop_id = 0.
-func TestRoutesRepository_CreateRoute_UnknownLegStopPosition_Bug3(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	mockPool := mocks.NewMockPool(ctrl)
-	mockTx := mocks.NewMockTx(ctrl)
-	mockRouteRow := mocks.NewMockRow(ctrl)
-	mockDayRow := mocks.NewMockRow(ctrl)
-	mockStopRow := mocks.NewMockRow(ctrl)
-	routesRepository := NewRoutesRepository(mockPool)
+// A leg that references a stop position the day does not contain must be
+// rejected instead of being persisted with stop_id = 0.
+func TestRoutesRepository_CreateRoute_RejectsLegWithUnknownStopPosition(t *testing.T) {
+	tests := []struct {
+		name string
+		from int64
+		to   int64
+	}{
+		{name: "unknown from stop position", from: 99, to: 1},
+		{name: "unknown to stop position", from: 1, to: 99},
+	}
 
-	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
-	mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			mockPool := mocks.NewMockPool(ctrl)
+			mockTx := mocks.NewMockTx(ctrl)
+			mockRouteRow := mocks.NewMockRow(ctrl)
+			mockDayRow := mocks.NewMockRow(ctrl)
+			mockStopRow := mocks.NewMockRow(ctrl)
+			routesRepository := NewRoutesRepository(mockPool)
 
-	mockTx.EXPECT().
-		QueryRow(gomock.Any(), createRouteQuery, gomock.Any(), gomock.Any(), gomock.Any()).
-		Return(mockRouteRow)
-	mockRouteRow.EXPECT().
-		Scan(anyArgs(7)...).
-		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int64) = 1
-			*destinations[1].(*int64) = 1
-			*destinations[2].(*int64) = 1
-			*destinations[3].(*int64) = 1
-			*destinations[4].(*domain.RouteStatus) = domain.RouteStatusGenerated
-			*destinations[5].(*time.Time) = time.Now()
-			*destinations[6].(*time.Time) = time.Now()
-			return nil
-		})
+			mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
+			mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
 
-	mockTx.EXPECT().
-		QueryRow(gomock.Any(), createRouteDayQuery, gomock.Any(), gomock.Any(), gomock.Any()).
-		Return(mockDayRow)
-	mockDayRow.EXPECT().
-		Scan(anyArgs(3)...).
-		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int64) = 1
-			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int) = 1
-			return nil
-		})
+			mockTx.EXPECT().
+				QueryRow(gomock.Any(), createRouteQuery, gomock.Any(), gomock.Any(), gomock.Any()).
+				Return(mockRouteRow)
+			mockRouteRow.EXPECT().
+				Scan(anyArgs(7)...).
+				DoAndReturn(func(destinations ...any) error {
+					*destinations[0].(*int64) = 1
+					*destinations[1].(*int64) = 1
+					*destinations[2].(*int64) = 1
+					*destinations[3].(*int64) = 1
+					*destinations[4].(*domain.RouteStatus) = domain.RouteStatusGenerated
+					*destinations[5].(*time.Time) = time.Now()
+					*destinations[6].(*time.Time) = time.Now()
+					return nil
+				})
 
-	mockTx.EXPECT().
-		QueryRow(gomock.Any(), createRouteStopQuery, gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		Return(mockStopRow)
-	mockStopRow.EXPECT().
-		Scan(anyArgs(16)...).
-		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int64) = 1
-			*destinations[1].(*int64) = 1
-			*destinations[2].(*int64) = 1
-			*destinations[3].(*string) = "Test Stop"
-			*destinations[4].(*string) = "Test Description"
-			*destinations[5].(*[]domain.Category) = []domain.Category{domain.CategoryMuseum}
-			*destinations[6].(*[]domain.Interest) = []domain.Interest{domain.InterestHistory}
-			*destinations[7].(*string) = "Test Address"
-			*destinations[8].(**string) = nil
-			*destinations[9].(**string) = nil
-			*destinations[10].(*int) = 60
-			*destinations[11].(*domain.OpeningHoursStatus) = domain.OpeningHoursStatusKnown
-			*destinations[12].(*float64) = 55.7539
-			*destinations[13].(*float64) = 37.6208
-			*destinations[14].(*time.Time) = time.Date(2026, time.November, 14, 9, 0, 0, 0, time.UTC)
-			*destinations[15].(*time.Time) = time.Date(2026, time.November, 14, 10, 0, 0, 0, time.UTC)
-			return nil
-		})
+			mockTx.EXPECT().
+				QueryRow(gomock.Any(), createRouteDayQuery, gomock.Any(), gomock.Any(), gomock.Any()).
+				Return(mockDayRow)
+			mockDayRow.EXPECT().
+				Scan(anyArgs(3)...).
+				DoAndReturn(func(destinations ...any) error {
+					*destinations[0].(*int64) = 1
+					*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
+					*destinations[2].(*int) = 1
+					return nil
+				})
 
-	// The leg creation should not be called - error should be returned earlier
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
+			mockTx.EXPECT().
+				QueryRow(gomock.Any(), createRouteStopQuery, anyArgs(16)...).
+				Return(mockStopRow)
+			mockStopRow.EXPECT().
+				Scan(anyArgs(16)...).
+				DoAndReturn(func(destinations ...any) error {
+					*destinations[0].(*int64) = 10
+					*destinations[1].(*int64) = 1
+					*destinations[2].(*int) = 1
+					*destinations[3].(*string) = "Test Stop"
+					*destinations[4].(*string) = "Test Description"
+					*destinations[5].(*[]domain.Category) = []domain.Category{domain.CategoryMuseum}
+					*destinations[6].(*[]domain.Interest) = []domain.Interest{domain.InterestHistory}
+					*destinations[7].(*string) = "Test Address"
+					*destinations[8].(**string) = nil
+					*destinations[9].(**string) = nil
+					*destinations[10].(*int) = 60
+					*destinations[11].(*domain.OpeningHoursStatus) = domain.OpeningHoursStatusKnown
+					*destinations[12].(*float64) = 55.7539
+					*destinations[13].(*float64) = 37.6208
+					*destinations[14].(*time.Time) = time.Date(2026, time.November, 14, 9, 0, 0, 0, time.UTC)
+					*destinations[15].(*time.Time) = time.Date(2026, time.November, 14, 10, 0, 0, 0, time.UTC)
+					return nil
+				})
 
-	createdRoute, err := routesRepository.CreateRoute(
-		context.Background(),
-		1,
-		&domain.Trip{ID: 1, Version: 1},
-		&domain.RouteCreate{
-			Status: domain.RouteStatusGenerated,
-			Days: []domain.RouteDay{
-				{
-					Date:      time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC),
-					DayNumber: 1,
-					Stops: []domain.RouteStop{
+			// The leg insert must not be attempted and the transaction must be
+			// rolled back before the error is returned.
+			mockTx.EXPECT().Rollback(gomock.Any()).Return(nil)
+
+			createdRoute, err := routesRepository.CreateRoute(
+				context.Background(),
+				1,
+				&domain.Trip{ID: 1, Version: 1},
+				&domain.RouteCreate{
+					Status: domain.RouteStatusGenerated,
+					Days: []domain.RouteDay{
 						{
-							PlaceID:       1,
-							Position:      1,
-							Name:          "Test Stop",
-							Description:   "Test Description",
-							Categories:    []domain.Category{domain.CategoryMuseum},
-							Interests:     []domain.Interest{domain.InterestHistory},
-							Address:       "Test Address",
-							Coordinates:   domain.Coordinates{Latitude: 55.7539, Longitude: 37.6208},
-							ArrivalTime:   time.Date(2026, time.November, 14, 9, 0, 0, 0, time.UTC),
-							DepartureTime: time.Date(2026, time.November, 14, 10, 0, 0, 0, time.UTC),
-						},
-					},
-					Legs: []domain.RouteLeg{
-						{
-							FromStopID: 1,
-							ToStopID:   99, // no stop with this position exists
-							TravelMode: domain.TravelModeWalking,
-							Distance:   1000,
-							Duration:   time.Minute,
-						},
-					},
-				},
-			},
-		},
-	)
-
-	require.Error(t, err, "a leg referencing an unknown stop position must be rejected")
-	assert.Nil(t, createdRoute)
-	assert.Contains(t, err.Error(), "unknown to stop position 99")
-}
-
-// BUG(T3): the same unchecked map lookup exists for the leg's from-stop. An
-// unknown from position must be rejected and the transaction rolled back.
-func TestRoutesRepository_CreateRoute_UnknownFromStopPosition_Bug3b(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	mockPool := mocks.NewMockPool(ctrl)
-	mockTx := mocks.NewMockTx(ctrl)
-	mockRouteRow := mocks.NewMockRow(ctrl)
-	mockDayRow := mocks.NewMockRow(ctrl)
-	mockStopRow := mocks.NewMockRow(ctrl)
-	routesRepository := NewRoutesRepository(mockPool)
-
-	mockPool.EXPECT().OpTimeout().Return(5 * time.Second)
-	mockPool.EXPECT().Begin(gomock.Any()).Return(mockTx, nil)
-
-	mockTx.EXPECT().
-		QueryRow(gomock.Any(), createRouteQuery, gomock.Any(), gomock.Any(), gomock.Any()).
-		Return(mockRouteRow)
-	mockRouteRow.EXPECT().
-		Scan(anyArgs(7)...).
-		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int64) = 1
-			*destinations[1].(*int64) = 1
-			*destinations[2].(*int64) = 1
-			*destinations[3].(*int64) = 1
-			*destinations[4].(*domain.RouteStatus) = domain.RouteStatusGenerated
-			*destinations[5].(*time.Time) = time.Now()
-			*destinations[6].(*time.Time) = time.Now()
-			return nil
-		})
-
-	mockTx.EXPECT().
-		QueryRow(gomock.Any(), createRouteDayQuery, gomock.Any(), gomock.Any(), gomock.Any()).
-		Return(mockDayRow)
-	mockDayRow.EXPECT().
-		Scan(anyArgs(3)...).
-		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int64) = 1
-			*destinations[1].(*time.Time) = time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
-			*destinations[2].(*int) = 1
-			return nil
-		})
-
-	mockTx.EXPECT().
-		QueryRow(gomock.Any(), createRouteStopQuery, gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		Return(mockStopRow)
-	mockStopRow.EXPECT().
-		Scan(anyArgs(16)...).
-		DoAndReturn(func(destinations ...any) error {
-			*destinations[0].(*int64) = 1
-			*destinations[2].(*int64) = 1
-			return nil
-		})
-
-	// The leg creation must not be attempted and the transaction must be
-	// rolled back before returning the error.
-	mockTx.EXPECT().Rollback(gomock.Any()).Return(nil).AnyTimes()
-
-	createdRoute, err := routesRepository.CreateRoute(
-		context.Background(),
-		1,
-		&domain.Trip{ID: 1, Version: 1},
-		&domain.RouteCreate{
-			Status: domain.RouteStatusGenerated,
-			Days: []domain.RouteDay{
-				{
-					Date:      time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC),
-					DayNumber: 1,
-					Stops: []domain.RouteStop{
-						{PlaceID: 1, Position: 1, Name: "Test Stop", Description: "Test Description", Address: "Test Address"},
-					},
-					Legs: []domain.RouteLeg{
-						{
-							FromStopID: 99, // no stop with this position exists
-							ToStopID:   1,
-							TravelMode: domain.TravelModeWalking,
-							Distance:   1000,
-							Duration:   time.Minute,
+							Date:      time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC),
+							DayNumber: 1,
+							Stops: []domain.RouteStop{
+								{PlaceID: 1, Position: 1, Name: "Test Stop", Description: "Test Description", Address: "Test Address"},
+							},
+							Legs: []domain.RouteLeg{
+								{
+									FromStopID: tt.from,
+									ToStopID:   tt.to,
+									TravelMode: domain.TravelModeWalking,
+									Distance:   1000,
+									Duration:   time.Minute,
+								},
+							},
 						},
 					},
 				},
-			},
-		},
-	)
+			)
 
-	require.Error(t, err, "a leg referencing an unknown from-stop position must be rejected")
-	assert.Nil(t, createdRoute)
-	assert.Contains(t, err.Error(), "unknown from stop position 99")
+			require.ErrorIs(t, err, errStopIDMappingMissing)
+			assert.Nil(t, createdRoute)
+		})
+	}
 }
 
-// This is the positive counterpart of Bug3: when every leg position is known,
-// the repository must translate trip positions into the database stop IDs, not
-// pass the positions through unchanged.
+// When every leg position is known, the repository must translate trip
+// positions into the database stop IDs, not pass the positions through
+// unchanged.
 func TestRoutesRepository_CreateRoute_MapsLegPositionsToDatabaseStopIDs(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockPool := mocks.NewMockPool(ctrl)

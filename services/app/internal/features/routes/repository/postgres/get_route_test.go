@@ -25,6 +25,8 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 	routesRepository := NewRoutesRepository(mockPool)
 
 	tripID, routeID := int64(1), int64(1)
+	opensAt, closesAt := 540, 1080
+	workingDate := time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
 	expectedRoute := &domain.Route{
 		ID:          1,
 		TripID:      1,
@@ -47,8 +49,18 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 						WebsiteURL:           nil,
 						Phone:                nil,
 						VisitDurationMinutes: 60,
-						WorkingHours:         nil,
-						Coordinates:          domain.Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+						OpeningHoursStatus:   domain.OpeningHoursStatusKnown,
+						WorkingHours: []domain.WorkingHours{
+							{
+								Date:   workingDate,
+								Status: domain.OpeningHoursStatusKnown,
+								OpeningHours: domain.OpeningHours{
+									OpensAt:  &opensAt,
+									ClosesAt: &closesAt,
+								},
+							},
+						},
+						Coordinates: domain.Coordinates{Latitude: 55.7539, Longitude: 37.6208},
 						ArrivalTime:          time.Date(2026, time.November, 14, 9, 0, 0, 0, time.UTC),
 						DepartureTime:        time.Date(2026, time.November, 14, 10, 0, 0, 0, time.UTC),
 					},
@@ -114,6 +126,15 @@ func TestRoutesRepository_GetRoute_Success(t *testing.T) {
 	mockPool.EXPECT().
 		Query(gomock.Any(), getOpeningHoursQuery, expectedRoute.Days[0].Stops[0].ID).
 		Return(mockOpeningHoursRows, nil)
+	mockOpeningHoursRows.EXPECT().Next().Return(true)
+	mockOpeningHoursRows.EXPECT().
+		Scan(anyArgs(3)...).
+		DoAndReturn(func(destinations ...any) error {
+			*destinations[0].(**int) = &opensAt
+			*destinations[1].(**int) = &closesAt
+			*destinations[2].(*bool) = false
+			return nil
+		})
 	mockOpeningHoursRows.EXPECT().Next().Return(false)
 	mockOpeningHoursRows.EXPECT().Err().Return(nil)
 	mockOpeningHoursRows.EXPECT().Close()

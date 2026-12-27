@@ -205,7 +205,6 @@ func fetchRouteStops(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
 	routeDayID int64,
-	date time.Time,
 ) ([]domain.RouteStop, error) {
 	routeStopRows, err := pool.Query(
 		ctx,
@@ -243,18 +242,6 @@ func fetchRouteStops(
 			return nil, fmt.Errorf("failed to fetch route stop: %w", err)
 		}
 
-		openingHours, err := getWorkingHours(
-			ctx,
-			pool,
-			routeStopResponse.ID,
-			routeStopResponse.OpeningHoursStatus,
-			date,
-		)
-		if err != nil {
-			return nil, err
-		}
-		routeStopResponse.WorkingHours = openingHours
-		
 		routeStopsResponses = append(routeStopsResponses, routeStopResponse)
 	}
 	if err := routeStopRows.Err(); err != nil {
@@ -268,6 +255,7 @@ func getRouteStops(
 	ctx context.Context,
 	pool core_postgres_pool.Pool,
 	routeDayID int64,
+	date time.Time,
 ) ([]domain.RouteStop, error) {
 	routeStopsResponses, err := fetchRouteStops(ctx, pool, routeDayID)
 	if err != nil {
@@ -275,7 +263,13 @@ func getRouteStops(
 	}
 
 	for stopInd := range routeStopsResponses {
-		openingHours, err := getWorkingHours(ctx, pool, routeStopsResponses[stopInd].ID)
+		openingHours, err := getWorkingHours(
+			ctx,
+			pool,
+			routeStopsResponses[stopInd].ID,
+			routeStopsResponses[stopInd].OpeningHoursStatus,
+			date,
+		)
 		if err != nil {
 			return nil, err
 		}
