@@ -1,6 +1,7 @@
 package generate_route_service
 
 import (
+	"sort"
 	"time"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
@@ -101,9 +102,15 @@ func organizeWorkingHours(
 		return nil, core_errors.ErrInvalidWorkingHoursData
 	}
 
+	dates := make([]int, 0, len(openingHoursMap))
+	for date := range openingHoursMap {
+		dates = append(dates, date)
+	}
+	sort.Ints(dates)
+
 	workingHours := make([]domain.WorkingHours, 0, len(openingHoursMap))
-	for date, openingHours := range openingHoursMap {
-		for _, openingHour := range openingHours {
+	for _, date := range dates {
+		for _, openingHour := range openingHoursMap[date] {
 			workingHours = append(workingHours, domain.WorkingHours{
 				Date:         keyToDate(date, location),
 				OpeningHours: openingHour,
