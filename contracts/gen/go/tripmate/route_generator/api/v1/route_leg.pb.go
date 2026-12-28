@@ -7,14 +7,13 @@
 package route_generator_api_v1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -112,7 +111,7 @@ var File_tripmate_route_generator_api_v1_route_leg_proto protoreflect.FileDescri
 
 const file_tripmate_route_generator_api_v1_route_leg_proto_rawDesc = "" +
 	"\n" +
-	"/tripmate/route_generator/api/v1/route_leg.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a+tripmate/route_generator/api/v1/enums.proto\"\xb3\x02\n" +
+	"/tripmate/route_generator/api/v1/route_leg.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a+tripmate/route_generator/api/v1/enums.proto\"\xb6\x02\n" +
 	"\bRouteLeg\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12)\n" +
 	"\ffrom_stop_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
@@ -121,8 +120,8 @@ const file_tripmate_route_generator_api_v1_route_leg_proto_rawDesc = "" +
 	"to_stop_id\x18\x03 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\btoStopId\x12V\n" +
 	"\vtravel_mode\x18\x04 \x01(\x0e2+.tripmate.route_generator.api.v1.TravelModeB\b\xbaH\x05\x82\x01\x02\x10\x01R\n" +
 	"travelMode\x12#\n" +
-	"\bdistance\x18\x05 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bdistance\x12?\n" +
-	"\bduration\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\bdurationBmZkgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1;route_generator_api_v1b\x06proto3"
+	"\bdistance\x18\x05 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bdistance\x12B\n" +
+	"\bduration\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\v\xbaH\b\xc8\x01\x01\xaa\x01\x02*\x00R\bdurationBmZkgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1;route_generator_api_v1b\x06proto3"
 
 var (
 	file_tripmate_route_generator_api_v1_route_leg_proto_rawDescOnce sync.Once
@@ -136,15 +135,12 @@ func file_tripmate_route_generator_api_v1_route_leg_proto_rawDescGZIP() []byte {
 	return file_tripmate_route_generator_api_v1_route_leg_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_api_v1_route_leg_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-	file_tripmate_route_generator_api_v1_route_leg_proto_goTypes  = []any{
-		(*RouteLeg)(nil),            // 0: tripmate.route_generator.api.v1.RouteLeg
-		TravelMode(0),               // 1: tripmate.route_generator.api.v1.TravelMode
-		(*durationpb.Duration)(nil), // 2: google.protobuf.Duration
-	}
-)
-
+var file_tripmate_route_generator_api_v1_route_leg_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tripmate_route_generator_api_v1_route_leg_proto_goTypes = []any{
+	(*RouteLeg)(nil),            // 0: tripmate.route_generator.api.v1.RouteLeg
+	(TravelMode)(0),             // 1: tripmate.route_generator.api.v1.TravelMode
+	(*durationpb.Duration)(nil), // 2: google.protobuf.Duration
+}
 var file_tripmate_route_generator_api_v1_route_leg_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.api.v1.RouteLeg.travel_mode:type_name -> tripmate.route_generator.api.v1.TravelMode
 	2, // 1: tripmate.route_generator.api.v1.RouteLeg.duration:type_name -> google.protobuf.Duration

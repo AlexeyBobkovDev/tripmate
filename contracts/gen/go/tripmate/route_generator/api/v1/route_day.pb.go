@@ -7,14 +7,13 @@
 package route_generator_api_v1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -104,11 +103,11 @@ var File_tripmate_route_generator_api_v1_route_day_proto protoreflect.FileDescri
 
 const file_tripmate_route_generator_api_v1_route_day_proto_rawDesc = "" +
 	"\n" +
-	"/tripmate/route_generator/api/v1/route_day.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a/tripmate/route_generator/api/v1/route_leg.proto\x1a0tripmate/route_generator/api/v1/route_stop.proto\"\xd7\x03\n" +
+	"/tripmate/route_generator/api/v1/route_day.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a/tripmate/route_generator/api/v1/route_leg.proto\x1a0tripmate/route_generator/api/v1/route_stop.proto\"\xda\x03\n" +
 	"\bRouteDay\x12\x17\n" +
-	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12\xf4\x01\n" +
-	"\x04date\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\xc3\x01\xbaH\xbf\x01\xba\x01\xbb\x01\n" +
-	"\x1aroute_day.date.not_in_past\x12\x1cdate must not be in the past\x1a\x7fthis.getFullYear() > now.getFullYear() ||(this.getFullYear() == now.getFullYear() && this.getDayOfYear() >= now.getDayOfYear())R\x04date\x12&\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12\xf7\x01\n" +
+	"\x04date\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\xc6\x01\xbaH\xc2\x01\xba\x01\xbb\x01\n" +
+	"\x1aroute_day.date.not_in_past\x12\x1cdate must not be in the past\x1a\x7fthis.getFullYear() > now.getFullYear() ||(this.getFullYear() == now.getFullYear() && this.getDayOfYear() >= now.getDayOfYear())\xc8\x01\x01R\x04date\x12&\n" +
 	"\n" +
 	"day_number\x18\x03 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\tdayNumber\x12J\n" +
 	"\x05stops\x18\x04 \x03(\v2*.tripmate.route_generator.api.v1.RouteStopB\b\xbaH\x05\x92\x01\x02\b\x01R\x05stops\x12G\n" +
@@ -126,16 +125,13 @@ func file_tripmate_route_generator_api_v1_route_day_proto_rawDescGZIP() []byte {
 	return file_tripmate_route_generator_api_v1_route_day_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_api_v1_route_day_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-	file_tripmate_route_generator_api_v1_route_day_proto_goTypes  = []any{
-		(*RouteDay)(nil),              // 0: tripmate.route_generator.api.v1.RouteDay
-		(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
-		(*RouteStop)(nil),             // 2: tripmate.route_generator.api.v1.RouteStop
-		(*RouteLeg)(nil),              // 3: tripmate.route_generator.api.v1.RouteLeg
-	}
-)
-
+var file_tripmate_route_generator_api_v1_route_day_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tripmate_route_generator_api_v1_route_day_proto_goTypes = []any{
+	(*RouteDay)(nil),              // 0: tripmate.route_generator.api.v1.RouteDay
+	(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
+	(*RouteStop)(nil),             // 2: tripmate.route_generator.api.v1.RouteStop
+	(*RouteLeg)(nil),              // 3: tripmate.route_generator.api.v1.RouteLeg
+}
 var file_tripmate_route_generator_api_v1_route_day_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.api.v1.RouteDay.date:type_name -> google.protobuf.Timestamp
 	2, // 1: tripmate.route_generator.api.v1.RouteDay.stops:type_name -> tripmate.route_generator.api.v1.RouteStop

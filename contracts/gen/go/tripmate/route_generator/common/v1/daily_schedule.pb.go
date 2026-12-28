@@ -7,13 +7,13 @@
 package route_generator_common_v1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -79,11 +79,11 @@ var File_tripmate_route_generator_common_v1_daily_schedule_proto protoreflect.Fi
 
 const file_tripmate_route_generator_common_v1_daily_schedule_proto_rawDesc = "" +
 	"\n" +
-	"7tripmate/route_generator/common/v1/daily_schedule.proto\x12\"tripmate.route_generator.common.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x81\x01\n" +
-	"\rDailySchedule\x129\n" +
+	"7tripmate/route_generator/common/v1/daily_schedule.proto\x12\"tripmate.route_generator.common.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x91\x01\n" +
+	"\rDailySchedule\x12A\n" +
 	"\n" +
-	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
-	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\aendTimeBsZqgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1;route_generator_common_v1b\x06proto3"
+	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tstartTime\x12=\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\aendTimeBsZqgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1;route_generator_common_v1b\x06proto3"
 
 var (
 	file_tripmate_route_generator_common_v1_daily_schedule_proto_rawDescOnce sync.Once
@@ -97,14 +97,11 @@ func file_tripmate_route_generator_common_v1_daily_schedule_proto_rawDescGZIP() 
 	return file_tripmate_route_generator_common_v1_daily_schedule_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_common_v1_daily_schedule_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-	file_tripmate_route_generator_common_v1_daily_schedule_proto_goTypes  = []any{
-		(*DailySchedule)(nil),         // 0: tripmate.route_generator.common.v1.DailySchedule
-		(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
-	}
-)
-
+var file_tripmate_route_generator_common_v1_daily_schedule_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tripmate_route_generator_common_v1_daily_schedule_proto_goTypes = []any{
+	(*DailySchedule)(nil),         // 0: tripmate.route_generator.common.v1.DailySchedule
+	(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
+}
 var file_tripmate_route_generator_common_v1_daily_schedule_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.common.v1.DailySchedule.start_time:type_name -> google.protobuf.Timestamp
 	1, // 1: tripmate.route_generator.common.v1.DailySchedule.end_time:type_name -> google.protobuf.Timestamp

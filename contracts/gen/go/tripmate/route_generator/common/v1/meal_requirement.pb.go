@@ -7,15 +7,14 @@
 package route_generator_common_v1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -105,14 +104,14 @@ var File_tripmate_route_generator_common_v1_meal_requirement_proto protoreflect.
 
 const file_tripmate_route_generator_common_v1_meal_requirement_proto_rawDesc = "" +
 	"\n" +
-	"9tripmate/route_generator/common/v1/meal_requirement.proto\x12\"tripmate.route_generator.common.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.tripmate/route_generator/common/v1/enums.proto\x1a.tripmate/route_generator/common/v1/money.proto\"\xc9\x02\n" +
+	"9tripmate/route_generator/common/v1/meal_requirement.proto\x12\"tripmate.route_generator.common.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.tripmate/route_generator/common/v1/enums.proto\x1a.tripmate/route_generator/common/v1/money.proto\"\xe4\x02\n" +
 	"\x0fMealRequirement\x12@\n" +
-	"\x04type\x18\x01 \x01(\x0e2,.tripmate.route_generator.common.v1.MealTypeR\x04type\x129\n" +
+	"\x04type\x18\x01 \x01(\x0e2,.tripmate.route_generator.common.v1.MealTypeR\x04type\x12A\n" +
 	"\n" +
-	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
-	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12?\n" +
-	"\bduration\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\bduration\x12A\n" +
-	"\x06budget\x18\x05 \x01(\v2).tripmate.route_generator.common.v1.MoneyR\x06budgetBsZqgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1;route_generator_common_v1b\x06proto3"
+	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tstartTime\x12=\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\aendTime\x12B\n" +
+	"\bduration\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\v\xbaH\b\xc8\x01\x01\xaa\x01\x02*\x00R\bduration\x12I\n" +
+	"\x06budget\x18\x05 \x01(\v2).tripmate.route_generator.common.v1.MoneyB\x06\xbaH\x03\xc8\x01\x01R\x06budgetBsZqgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1;route_generator_common_v1b\x06proto3"
 
 var (
 	file_tripmate_route_generator_common_v1_meal_requirement_proto_rawDescOnce sync.Once
@@ -126,17 +125,14 @@ func file_tripmate_route_generator_common_v1_meal_requirement_proto_rawDescGZIP(
 	return file_tripmate_route_generator_common_v1_meal_requirement_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_common_v1_meal_requirement_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-	file_tripmate_route_generator_common_v1_meal_requirement_proto_goTypes  = []any{
-		(*MealRequirement)(nil),       // 0: tripmate.route_generator.common.v1.MealRequirement
-		MealType(0),                   // 1: tripmate.route_generator.common.v1.MealType
-		(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
-		(*durationpb.Duration)(nil),   // 3: google.protobuf.Duration
-		(*Money)(nil),                 // 4: tripmate.route_generator.common.v1.Money
-	}
-)
-
+var file_tripmate_route_generator_common_v1_meal_requirement_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tripmate_route_generator_common_v1_meal_requirement_proto_goTypes = []any{
+	(*MealRequirement)(nil),       // 0: tripmate.route_generator.common.v1.MealRequirement
+	(MealType)(0),                 // 1: tripmate.route_generator.common.v1.MealType
+	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),   // 3: google.protobuf.Duration
+	(*Money)(nil),                 // 4: tripmate.route_generator.common.v1.Money
+}
 var file_tripmate_route_generator_common_v1_meal_requirement_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.common.v1.MealRequirement.type:type_name -> tripmate.route_generator.common.v1.MealType
 	2, // 1: tripmate.route_generator.common.v1.MealRequirement.start_time:type_name -> google.protobuf.Timestamp

@@ -15,15 +15,15 @@ option go_package = "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripma
 message GenerateRouteRequest {
   string name = 1 [(buf.validate.field).string.min_len = 1];
   string planning_area = 2 [(buf.validate.field).string.min_len = 1];
-  tripmate.route_generator.common.v1.Coordinates start_coordinates = 3;
+  tripmate.route_generator.common.v1.Coordinates start_coordinates = 3 [(buf.validate.field).required = true];
 
-  google.protobuf.Timestamp start_date = 4;
-  google.protobuf.Timestamp end_date = 5;
+  google.protobuf.Timestamp start_date = 4 [(buf.validate.field).required = true];
+  google.protobuf.Timestamp end_date = 5 [(buf.validate.field).required = true];
 
-  tripmate.route_generator.common.v1.DailySchedule daily_schedule = 8;
+  tripmate.route_generator.common.v1.DailySchedule daily_schedule = 8 [(buf.validate.field).required = true];
   repeated tripmate.route_generator.common.v1.MealRequirement meal_requirements = 9;
 
-  tripmate.route_generator.common.v1.Money budget = 10;
+  tripmate.route_generator.common.v1.Money budget = 10 [(buf.validate.field).required = true];
   repeated Interest interests = 11 [(buf.validate.field).repeated.min_items = 1];
   string time_zone = 12 [(buf.validate.field).string.pattern = "Europe/Moscow"];
 }

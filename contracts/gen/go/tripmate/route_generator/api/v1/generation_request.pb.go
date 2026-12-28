@@ -7,16 +7,14 @@
 package route_generator_api_v1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
-
-	v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -146,18 +144,18 @@ var File_tripmate_route_generator_api_v1_generation_request_proto protoreflect.F
 
 const file_tripmate_route_generator_api_v1_generation_request_proto_rawDesc = "" +
 	"\n" +
-	"8tripmate/route_generator/api/v1/generation_request.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a+tripmate/route_generator/api/v1/enums.proto\x1a4tripmate/route_generator/common/v1/coordinates.proto\x1a7tripmate/route_generator/common/v1/daily_schedule.proto\x1a9tripmate/route_generator/common/v1/meal_requirement.proto\x1a.tripmate/route_generator/common/v1/money.proto\"\xb6\x05\n" +
+	"8tripmate/route_generator/api/v1/generation_request.proto\x12\x1ftripmate.route_generator.api.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a+tripmate/route_generator/api/v1/enums.proto\x1a4tripmate/route_generator/common/v1/coordinates.proto\x1a7tripmate/route_generator/common/v1/daily_schedule.proto\x1a9tripmate/route_generator/common/v1/meal_requirement.proto\x1a.tripmate/route_generator/common/v1/money.proto\"\xde\x05\n" +
 	"\x14GenerateRouteRequest\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12,\n" +
-	"\rplanning_area\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\fplanningArea\x12\\\n" +
-	"\x11start_coordinates\x18\x03 \x01(\v2/.tripmate.route_generator.common.v1.CoordinatesR\x10startCoordinates\x129\n" +
+	"\rplanning_area\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\fplanningArea\x12d\n" +
+	"\x11start_coordinates\x18\x03 \x01(\v2/.tripmate.route_generator.common.v1.CoordinatesB\x06\xbaH\x03\xc8\x01\x01R\x10startCoordinates\x12A\n" +
 	"\n" +
-	"start_date\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tstartDate\x125\n" +
-	"\bend_date\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\aendDate\x12X\n" +
-	"\x0edaily_schedule\x18\b \x01(\v21.tripmate.route_generator.common.v1.DailyScheduleR\rdailySchedule\x12`\n" +
-	"\x11meal_requirements\x18\t \x03(\v23.tripmate.route_generator.common.v1.MealRequirementR\x10mealRequirements\x12A\n" +
+	"start_date\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tstartDate\x12=\n" +
+	"\bend_date\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\aendDate\x12`\n" +
+	"\x0edaily_schedule\x18\b \x01(\v21.tripmate.route_generator.common.v1.DailyScheduleB\x06\xbaH\x03\xc8\x01\x01R\rdailySchedule\x12`\n" +
+	"\x11meal_requirements\x18\t \x03(\v23.tripmate.route_generator.common.v1.MealRequirementR\x10mealRequirements\x12I\n" +
 	"\x06budget\x18\n" +
-	" \x01(\v2).tripmate.route_generator.common.v1.MoneyR\x06budget\x12Q\n" +
+	" \x01(\v2).tripmate.route_generator.common.v1.MoneyB\x06\xbaH\x03\xc8\x01\x01R\x06budget\x12Q\n" +
 	"\tinterests\x18\v \x03(\x0e2).tripmate.route_generator.api.v1.InterestB\b\xbaH\x05\x92\x01\x02\b\x01R\tinterests\x121\n" +
 	"\ttime_zone\x18\f \x01(\tB\x14\xbaH\x11r\x0f2\rEurope/MoscowR\btimeZoneBmZkgithub.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1;route_generator_api_v1b\x06proto3"
 
@@ -173,19 +171,16 @@ func file_tripmate_route_generator_api_v1_generation_request_proto_rawDescGZIP()
 	return file_tripmate_route_generator_api_v1_generation_request_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_api_v1_generation_request_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-	file_tripmate_route_generator_api_v1_generation_request_proto_goTypes  = []any{
-		(*GenerateRouteRequest)(nil),  // 0: tripmate.route_generator.api.v1.GenerateRouteRequest
-		(*v1.Coordinates)(nil),        // 1: tripmate.route_generator.common.v1.Coordinates
-		(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
-		(*v1.DailySchedule)(nil),      // 3: tripmate.route_generator.common.v1.DailySchedule
-		(*v1.MealRequirement)(nil),    // 4: tripmate.route_generator.common.v1.MealRequirement
-		(*v1.Money)(nil),              // 5: tripmate.route_generator.common.v1.Money
-		Interest(0),                   // 6: tripmate.route_generator.api.v1.Interest
-	}
-)
-
+var file_tripmate_route_generator_api_v1_generation_request_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tripmate_route_generator_api_v1_generation_request_proto_goTypes = []any{
+	(*GenerateRouteRequest)(nil),  // 0: tripmate.route_generator.api.v1.GenerateRouteRequest
+	(*v1.Coordinates)(nil),        // 1: tripmate.route_generator.common.v1.Coordinates
+	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
+	(*v1.DailySchedule)(nil),      // 3: tripmate.route_generator.common.v1.DailySchedule
+	(*v1.MealRequirement)(nil),    // 4: tripmate.route_generator.common.v1.MealRequirement
+	(*v1.Money)(nil),              // 5: tripmate.route_generator.common.v1.Money
+	(Interest)(0),                 // 6: tripmate.route_generator.api.v1.Interest
+}
 var file_tripmate_route_generator_api_v1_generation_request_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.api.v1.GenerateRouteRequest.start_coordinates:type_name -> tripmate.route_generator.common.v1.Coordinates
 	2, // 1: tripmate.route_generator.api.v1.GenerateRouteRequest.start_date:type_name -> google.protobuf.Timestamp

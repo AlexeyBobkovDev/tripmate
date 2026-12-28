@@ -7,14 +7,13 @@
 package route_generator_common_v1
 
 import (
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
-
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
 )
 
 const (
@@ -96,9 +95,9 @@ var File_tripmate_route_generator_common_v1_working_hours_proto protoreflect.Fil
 
 const file_tripmate_route_generator_common_v1_working_hours_proto_rawDesc = "" +
 	"\n" +
-	"6tripmate/route_generator/common/v1/working_hours.proto\x12\"tripmate.route_generator.common.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd0\x01\n" +
-	"\fWorkingHours\x12.\n" +
-	"\x04date\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04date\x12*\n" +
+	"6tripmate/route_generator/common/v1/working_hours.proto\x12\"tripmate.route_generator.common.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd8\x01\n" +
+	"\fWorkingHours\x126\n" +
+	"\x04date\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x04date\x12*\n" +
 	"\bopens_at\x18\x02 \x01(\x03B\n" +
 	"\xbaH\a\"\x05\x10\xe0N(\x00H\x00R\aopensAt\x88\x01\x01\x12,\n" +
 	"\tcloses_at\x18\x03 \x01(\x03B\n" +
@@ -120,14 +119,11 @@ func file_tripmate_route_generator_common_v1_working_hours_proto_rawDescGZIP() [
 	return file_tripmate_route_generator_common_v1_working_hours_proto_rawDescData
 }
 
-var (
-	file_tripmate_route_generator_common_v1_working_hours_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-	file_tripmate_route_generator_common_v1_working_hours_proto_goTypes  = []any{
-		(*WorkingHours)(nil),          // 0: tripmate.route_generator.common.v1.WorkingHours
-		(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
-	}
-)
-
+var file_tripmate_route_generator_common_v1_working_hours_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tripmate_route_generator_common_v1_working_hours_proto_goTypes = []any{
+	(*WorkingHours)(nil),          // 0: tripmate.route_generator.common.v1.WorkingHours
+	(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
+}
 var file_tripmate_route_generator_common_v1_working_hours_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.common.v1.WorkingHours.date:type_name -> google.protobuf.Timestamp
 	1, // [1:1] is the sub-list for method output_type
