@@ -297,6 +297,9 @@ func TestValidateRouteStopTimesOrder(t *testing.T) {
 }
 
 func TestValidateRouteDayDate(t *testing.T) {
+	now := time.Now().UTC()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+
 	tests := []struct {
 		date time.Time
 		want error
@@ -305,6 +308,12 @@ func TestValidateRouteDayDate(t *testing.T) {
 		{name: "future date", date: time.Now().Add(24 * time.Hour)},
 		{name: "zero date", date: time.Time{}, want: core_errors.ErrInvalidRouteDayDate},
 		{name: "past date", date: time.Now().Add(-24 * time.Hour), want: core_errors.ErrInvalidRouteDayDate},
+		{name: "current day midnight", date: today},
+		{name: "current day noon", date: today.Add(12 * time.Hour)},
+		{name: "yesterday", date: today.AddDate(0, 0, -1), want: core_errors.ErrInvalidRouteDayDate},
+		{name: "tomorrow", date: today.AddDate(0, 0, 1)},
+		{name: "current day in positive offset", date: time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.FixedZone("UTC+3", 3*3600))},
+		{name: "current day in negative offset", date: time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.FixedZone("UTC-8", -8*3600))},
 	}
 
 	for _, tt := range tests {
