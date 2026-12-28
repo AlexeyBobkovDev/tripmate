@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"net/url"
 	"strings"
 	"time"
 
@@ -178,6 +179,13 @@ func validateRouteStopAddress(address string) error {
 
 func validateRouteStopWebsiteURL(websiteURL string) error {
 	if len([]rune(websiteURL)) == 0 {
+		return core_errors.ErrInvalidWebsiteURL
+	}
+	parsed, err := url.Parse(websiteURL)
+	if err != nil || !parsed.IsAbs() || parsed.Host == "" {
+		return core_errors.ErrInvalidWebsiteURL
+	}
+	if parsed.Scheme != "http" && parsed.Scheme != "https" {
 		return core_errors.ErrInvalidWebsiteURL
 	}
 	return nil
