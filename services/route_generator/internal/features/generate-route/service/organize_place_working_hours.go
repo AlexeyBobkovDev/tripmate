@@ -10,7 +10,7 @@ import (
 
 // organizePlacesWorkingHours converts repository place records into domain
 // places, resolving working hours according to each place's OpeningHoursStatus.
-// It returns ErrUnsupportedOpeningHoursStatus for unknown statuses.
+// It returns ErrUnsupportedOpeningHoursStatus for statuses outside the domain enum.
 func organizePlacesWorkingHours(
 	trip *domain.Trip,
 	places []generate_route_dto.PlaceRecord,
@@ -36,9 +36,9 @@ func organizePlacesWorkingHours(
 			Status:               place.Status,
 		}
 		switch place.OpeningHoursStatus {
-		case "unrestricted":
+		case domain.OpeningHoursStatusUnrestricted, domain.OpeningHoursStatusUnknown:
 			organizedPlaces[placeInd].WorkingHours = []domain.WorkingHours{}
-		case "known":
+		case domain.OpeningHoursStatusKnown:
 			workingHours, err := organizeWorkingHours(
 				trip.StartDate,
 				trip.EndDate,
