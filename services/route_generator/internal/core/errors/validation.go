@@ -105,6 +105,8 @@ var (
 	ErrInvalidRouteStopOpeningHours         = NewError(errInvalidRouteStopOpeningHours, CategoryBadRequest)
 	errUnsupportedOpeningHoursStatus        = errors.New("unsupported opening hours status: must be known, unknown, or unrestricted")
 	ErrUnsupportedOpeningHoursStatus        = NewError(errUnsupportedOpeningHoursStatus, CategoryBadRequest)
+	errInvalidOpeningHoursException         = errors.New("invalid opening hours exception")
+	ErrInvalidOpeningHoursException         = NewError(errInvalidOpeningHoursException, CategoryBadRequest)
 )
 
 // Sentinel errors for local time validation. Each is wrapped in a *CodedError

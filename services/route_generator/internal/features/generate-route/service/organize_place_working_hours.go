@@ -72,6 +72,9 @@ func organizeWorkingHours(
 
 	exceptionsOpeningHoursByDay := map[int][]domain.OpeningHours{}
 	for _, exception := range exceptions {
+		if err := exception.Validate(); err != nil {
+			return nil, core_errors.ErrInvalidWorkingHoursData
+		}
 		exceptionDate := exception.ExceptionDate
 		key := dateToKey(exceptionDate)
 		exceptionsOpeningHoursByDay[key] = append(exceptionsOpeningHoursByDay[key], exception.OpeningHours)
