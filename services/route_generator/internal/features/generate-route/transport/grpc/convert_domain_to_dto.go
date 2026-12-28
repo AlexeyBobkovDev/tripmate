@@ -1,6 +1,8 @@
 package transport_grpc_generate_route
 
 import (
+	"time"
+
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -81,6 +83,7 @@ func convertStopFromDomainToDTO(stop domain.RouteStop) *route_generator_api_v1.R
 		WebsiteUrl:           websiteURL,
 		Phone:                phone,
 		VisitDurationMinutes: int64(stop.VisitDurationMinutes),
+		VisitDuration:        durationpb.New(time.Duration(stop.VisitDurationMinutes) * time.Minute),
 		OpeningHoursStatus:   openingHoursStatus,
 		WorkingHours:         workingHoursDomainToDTO(stop.WorkingHours),
 		Coordinates:          convertStartCoordinatesDomainToDTO(stop.Coordinates),

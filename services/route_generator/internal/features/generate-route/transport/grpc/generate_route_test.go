@@ -343,7 +343,7 @@ func TestGenerateRouteGRPCTransport_RejectsDailyScheduleWithoutStartTime(t *test
 	mockService := mocks.NewMockGenerateRouteService(ctrl)
 	mockService.EXPECT().
 		GenerateRoute(gomock.Any(), gomock.Any()).
-		Return(nil, status.Error(codes.Internal, "the service must not be reached"))
+		Times(0)
 	transport := transport_grpc_generate_route.NewGenerateRouteServer(mockService)
 
 	request := newTripRequest()

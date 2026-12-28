@@ -17,6 +17,9 @@ func convertMealRequirementsDTOToDomain(mealRequirements []*route_generator_comm
 	}
 	convertedMealRequirements := make([]domain.MealRequirement, len(mealRequirements))
 	for ind, mealRequirement := range mealRequirements {
+		if mealRequirement == nil {
+			continue
+		}
 		mealRequirementType, _ := mealRequirementTypes[mealRequirement.Type]
 		convertedMealRequirements[ind] = domain.MealRequirement{
 			Type: mealRequirementType,
@@ -34,6 +37,9 @@ func convertMealRequirementsDTOToDomain(mealRequirements []*route_generator_comm
 // convertDailyScheduleDTOToDomain maps the protobuf timestamps to HH:MM
 // wall-clock times in UTC.
 func convertDailyScheduleDTOToDomain(dailySchedule *route_generator_common_v1.DailySchedule) domain.DailySchedule {
+	if dailySchedule == nil {
+		return domain.DailySchedule{}
+	}
 	return domain.DailySchedule{
 		StartTime: domain.LocalTime(dailySchedule.StartTime.AsTime().UTC().Format("15:04")),
 		EndTime:   domain.LocalTime(dailySchedule.EndTime.AsTime().UTC().Format("15:04")),
@@ -58,6 +64,9 @@ func convertTripDTOToDomain(trip *route_generator_api_v1.GenerateRouteRequest) *
 }
 
 func convertStartCoordinatesDTOToDomain(startCoordinates *route_generator_common_v1.Coordinates) domain.Coordinates {
+	if startCoordinates == nil {
+		return domain.Coordinates{}
+	}
 	return domain.Coordinates{
 		Latitude:  startCoordinates.Latitude,
 		Longitude: startCoordinates.Longitude,
@@ -65,6 +74,9 @@ func convertStartCoordinatesDTOToDomain(startCoordinates *route_generator_common
 }
 
 func convertBudgetDTOToDomain(budget *route_generator_common_v1.Money) domain.Money {
+	if budget == nil {
+		return domain.Money{}
+	}
 	return domain.Money{
 		AmountMinorUnits: budget.AmountMinorUnits,
 		Currency:         budget.Currency,

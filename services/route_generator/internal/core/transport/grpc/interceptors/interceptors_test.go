@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -11,8 +12,10 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	route_generator_api_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1"
+	route_generator_common_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1"
 	core_logger "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/logger"
 )
 
@@ -185,11 +188,20 @@ func TestValidationInterceptor(t *testing.T) {
 	interceptor := Validation()
 
 	validRequest := func() *route_generator_api_v1.GenerateRouteRequest {
+		moment := timestamppb.New(time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC))
 		return &route_generator_api_v1.GenerateRouteRequest{
-			Name:         "Trip",
-			PlanningArea: "Moscow",
-			Interests:    []route_generator_api_v1.Interest{route_generator_api_v1.Interest_INTEREST_HISTORY},
-			TimeZone:     "Europe/Moscow",
+			Name:             "Trip",
+			PlanningArea:     "Moscow",
+			StartCoordinates: &route_generator_common_v1.Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+			StartDate:        moment,
+			EndDate:          moment,
+			DailySchedule: &route_generator_common_v1.DailySchedule{
+				StartTime: moment,
+				EndTime:   timestamppb.New(time.Date(2030, time.May, 10, 18, 0, 0, 0, time.UTC)),
+			},
+			Budget:    &route_generator_common_v1.Money{AmountMinorUnits: 1500000, Currency: "RUB"},
+			Interests: []route_generator_api_v1.Interest{route_generator_api_v1.Interest_INTEREST_HISTORY},
+			TimeZone:  "Europe/Moscow",
 		}
 	}
 
