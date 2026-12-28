@@ -1,6 +1,11 @@
 package transport_grpc_generate_route
 
 import (
+	"time"
+
+	"google.golang.org/protobuf/types/known/durationpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
 	route_generator_api_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1"
 	route_generator_common_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1"
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
@@ -18,16 +23,17 @@ func convertMealRequirementsDTOToDomain(mealRequirements []*route_generator_comm
 	convertedMealRequirements := make([]domain.MealRequirement, len(mealRequirements))
 	for ind, mealRequirement := range mealRequirements {
 		if mealRequirement == nil {
+			convertedMealRequirements[ind] = domain.MealRequirement{}
 			continue
 		}
 		mealRequirementType, _ := mealRequirementTypes[mealRequirement.Type]
 		convertedMealRequirements[ind] = domain.MealRequirement{
 			Type: mealRequirementType,
 			Window: domain.TimeWindow{
-				Start: domain.LocalTime(mealRequirement.StartTime.AsTime().UTC().Format("15:04")),
-				End:   domain.LocalTime(mealRequirement.EndTime.AsTime().UTC().Format("15:04")),
+				Start: timestampToLocalTime(mealRequirement.StartTime),
+				End:   timestampToLocalTime(mealRequirement.EndTime),
 			},
-			Duration: mealRequirement.Duration.AsDuration(),
+			Duration: durationOrZero(mealRequirement.Duration),
 			Budget:   convertBudgetDTOToDomain(mealRequirement.Budget),
 		}
 	}
@@ -41,9 +47,23 @@ func convertDailyScheduleDTOToDomain(dailySchedule *route_generator_common_v1.Da
 		return domain.DailySchedule{}
 	}
 	return domain.DailySchedule{
-		StartTime: domain.LocalTime(dailySchedule.StartTime.AsTime().UTC().Format("15:04")),
-		EndTime:   domain.LocalTime(dailySchedule.EndTime.AsTime().UTC().Format("15:04")),
+		StartTime: timestampToLocalTime(dailySchedule.StartTime),
+		EndTime:   timestampToLocalTime(dailySchedule.EndTime),
 	}
+}
+
+func timestampToLocalTime(timestamp *timestamppb.Timestamp) domain.LocalTime {
+	if timestamp == nil {
+		return ""
+	}
+	return domain.LocalTime(timestamp.AsTime().UTC().Format("15:04"))
+}
+
+func durationOrZero(duration *durationpb.Duration) time.Duration {
+	if duration == nil {
+		return 0
+	}
+	return duration.AsDuration()
 }
 
 // convertTripDTOToDomain maps a GenerateRouteRequest to a domain trip, taking
