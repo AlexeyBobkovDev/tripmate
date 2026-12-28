@@ -8,8 +8,8 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-// RequestIDInterceptor replaces the incoming metadata with one containing a
-// newly generated X-Request-ID.
+// RequestIDInterceptor preserves the incoming metadata and sets a newly
+// generated X-Request-ID on it, replacing any client-supplied value.
 func RequestIDInterceptor() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
@@ -18,10 +18,18 @@ func RequestIDInterceptor() grpc.UnaryServerInterceptor {
 		handler grpc.UnaryHandler,
 	) (any, error) {
 		requestID := uuid.NewString()
-		md := metadata.Pairs(
-			"X-Request-ID", requestID,
-		)
-		ctx = metadata.NewIncomingContext(ctx, md)
+
+		ctxMd, ok := metadata.FromIncomingContext(ctx)
+		if !ok {
+			ctxMd = metadata.New(map[string]string{})
+		}
+
+		ctxMd = ctxMd.Copy()
+		ctxMd.Delete("X-Request-ID")
+		ctxMd.Append("X-Request-ID", requestID)
+
+		ctx = metadata.NewIncomingContext(ctx, ctxMd)
+
 		return handler(ctx, req)
 	}
 }
