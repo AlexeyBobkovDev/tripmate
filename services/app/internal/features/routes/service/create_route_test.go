@@ -221,11 +221,32 @@ func TestRoutesService_CreateRoute_RepositoryError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockRoutesRepository := mocks.NewMockRoutesRepository(ctrl)
 	mockTripsRepository := trips_mocks.NewMockTripsRepository(ctrl)
+	startDate := time.Now().Add(24 * time.Hour)
 	mockGenerateRouteClient := &fakeRouteGeneratorClient{
 		generateRouteResponse: &route_generator_api_v1.GenerateRouteResponse{
 			Status: route_generator_api_v1.RouteStatus_ROUTE_STATUS_GENERATED,
 			Days: []*route_generator_api_v1.RouteDay{
-				{Id: 1, DayNumber: 1},
+				{
+					Id:        1,
+					Date:      timestamppb.New(startDate),
+					DayNumber: 1,
+					Stops: []*route_generator_api_v1.RouteStop{
+						{
+							PlaceId:              1,
+							Position:             1,
+							Name:                 "Stop",
+							Description:          "Stop description",
+							Address:              "Stop address",
+							VisitDurationMinutes: 60,
+							Coordinates: &route_generator_common_v1.Coordinates{
+								Latitude:  55.7539,
+								Longitude: 37.6208,
+							},
+							ArrivalTime:   timestamppb.New(startDate),
+							DepartureTime: timestamppb.New(startDate.Add(time.Hour)),
+						},
+					},
+				},
 			},
 		},
 	}

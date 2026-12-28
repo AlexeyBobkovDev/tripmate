@@ -63,23 +63,19 @@ func TestTripDomainToDTO(t *testing.T) {
 	assert.True(t, dto.EndDate.AsTime().Equal(trip.EndDate))
 
 	require.NotNil(t, dto.DailySchedule)
-	parsedScheduleStart, err := time.Parse("15:04", "09:00")
-	require.NoError(t, err)
-	parsedScheduleEnd, err := time.Parse("15:04", "18:00")
-	require.NoError(t, err)
-	assert.True(t, dto.DailySchedule.StartTime.AsTime().Equal(parsedScheduleStart))
-	assert.True(t, dto.DailySchedule.EndTime.AsTime().Equal(parsedScheduleEnd))
+	require.NoError(t, dto.DailySchedule.StartTime.CheckValid())
+	assert.Equal(t, "09:00", dto.DailySchedule.StartTime.AsTime().UTC().Format("15:04"))
+	require.NoError(t, dto.DailySchedule.EndTime.CheckValid())
+	assert.Equal(t, "18:00", dto.DailySchedule.EndTime.AsTime().UTC().Format("15:04"))
 
 	require.Len(t, dto.MealRequirements, 1)
 	require.NotNil(t, dto.MealRequirements[0])
 	assert.Equal(t, route_generator_common_v1.MealType_MEAL_TYPE_BREAKFAST, dto.MealRequirements[0].Type)
 	require.NotNil(t, dto.MealRequirements[0].StartTime)
-	parsedMealStart, err := time.Parse("15:04", "08:00")
-	require.NoError(t, err)
-	parsedMealEnd, err := time.Parse("15:04", "09:00")
-	require.NoError(t, err)
-	assert.True(t, dto.MealRequirements[0].StartTime.AsTime().Equal(parsedMealStart))
-	assert.True(t, dto.MealRequirements[0].EndTime.AsTime().Equal(parsedMealEnd))
+	require.NoError(t, dto.MealRequirements[0].StartTime.CheckValid())
+	assert.Equal(t, "08:00", dto.MealRequirements[0].StartTime.AsTime().UTC().Format("15:04"))
+	require.NoError(t, dto.MealRequirements[0].EndTime.CheckValid())
+	assert.Equal(t, "09:00", dto.MealRequirements[0].EndTime.AsTime().UTC().Format("15:04"))
 	require.NotNil(t, dto.MealRequirements[0].Duration)
 	assert.Equal(t, 30*time.Minute, dto.MealRequirements[0].Duration.AsDuration())
 	require.NotNil(t, dto.MealRequirements[0].Budget)
@@ -120,14 +116,12 @@ func TestMealRequirementsDomainToDTO(t *testing.T) {
 	first := converted[0]
 	require.NotNil(t, first)
 	assert.Equal(t, route_generator_common_v1.MealType_MEAL_TYPE_BREAKFAST, first.Type)
-	parsedMealStart, err := time.Parse("15:04", "08:00")
-	require.NoError(t, err)
-	parsedMealEnd, err := time.Parse("15:04", "09:00")
-	require.NoError(t, err)
 	require.NotNil(t, first.StartTime)
-	assert.True(t, first.StartTime.AsTime().Equal(parsedMealStart))
+	require.NoError(t, first.StartTime.CheckValid())
+	assert.Equal(t, "08:00", first.StartTime.AsTime().UTC().Format("15:04"))
 	require.NotNil(t, first.EndTime)
-	assert.True(t, first.EndTime.AsTime().Equal(parsedMealEnd))
+	require.NoError(t, first.EndTime.CheckValid())
+	assert.Equal(t, "09:00", first.EndTime.AsTime().UTC().Format("15:04"))
 	require.NotNil(t, first.Duration)
 	assert.Equal(t, 45*time.Minute, first.Duration.AsDuration())
 	require.NotNil(t, first.Budget)
@@ -151,17 +145,15 @@ func TestDailyScheduleDomainToDTO(t *testing.T) {
 	require.NoError(t, err)
 
 	require.NotNil(t, dto)
-	parsedStart, err := time.Parse("15:04", "09:00")
-	require.NoError(t, err)
-	parsedEnd, err := time.Parse("15:04", "18:00")
-	require.NoError(t, err)
-	assert.True(t, dto.StartTime.AsTime().Equal(parsedStart))
-	assert.True(t, dto.EndTime.AsTime().Equal(parsedEnd))
+	require.NoError(t, dto.StartTime.CheckValid())
+	assert.Equal(t, "09:00", dto.StartTime.AsTime().UTC().Format("15:04"))
+	require.NoError(t, dto.EndTime.CheckValid())
+	assert.Equal(t, "18:00", dto.EndTime.AsTime().UTC().Format("15:04"))
 }
 
-// parseTimeString returns a time in year 0, but google.protobuf.Timestamp is
-// only valid from 0001-01-01. Wrapping such a time with timestamppb.New builds
-// an invalid timestamp that violates the protobuf contract sent over gRPC.
+// parseTimeString must return a time within the valid google.protobuf.Timestamp
+// range (0001-01-01 to 9999-12-31). The schedule times are wall-clock values,
+// so their date is an anchor and only the HH:MM part is meaningful.
 func TestDailyScheduleDomainToDTO_ProducesValidTimestamps(t *testing.T) {
 	dto, err := dailyScheduleDomainToDTO(domain.DailySchedule{
 		StartTime: "09:00",
