@@ -3,7 +3,6 @@ syntax = "proto3";
 package tripmate.route_generator.api.v1;
 
 import "buf/validate/validate.proto";
-import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "tripmate/route_generator/api/v1/enums.proto";
 import "tripmate/route_generator/common/v1/coordinates.proto";
@@ -38,10 +37,6 @@ message RouteStop {
   tripmate.route_generator.common.v1.Coordinates coordinates = 12 [(buf.validate.field).required = true];
   google.protobuf.Timestamp arrival_time = 13 [(buf.validate.field).required = true];
   google.protobuf.Timestamp departure_time = 14 [(buf.validate.field).required = true];
-  google.protobuf.Duration visit_duration = 15 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).duration.gt = {seconds: 0}
-  ];
 
   OpeningHoursStatus opening_hours_status = 16;
 }

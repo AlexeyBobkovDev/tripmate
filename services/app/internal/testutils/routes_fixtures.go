@@ -63,7 +63,6 @@ func routeGeneratorDayTest(
 		ArrivalTime:          timestamppb.New(date.Add(9 * time.Hour)),
 		DepartureTime:        timestamppb.New(date.Add(11 * time.Hour)),
 		VisitDurationMinutes: 90,
-		VisitDuration:        durationpb.New(90 * time.Minute),
 	}
 
 	secondStop := &route_generator_api_v1.RouteStop{
@@ -88,7 +87,6 @@ func routeGeneratorDayTest(
 		ArrivalTime:          timestamppb.New(date.Add(12 * time.Hour)),
 		DepartureTime:        timestamppb.New(date.Add(13*time.Hour + 30*time.Minute)),
 		VisitDurationMinutes: 45,
-		VisitDuration:        durationpb.New(45 * time.Minute),
 	}
 
 	return &route_generator_api_v1.RouteDay{

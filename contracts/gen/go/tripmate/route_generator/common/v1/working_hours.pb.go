@@ -7,13 +7,14 @@
 package route_generator_common_v1
 
 import (
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
+
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
 )
 
 const (
@@ -119,11 +120,14 @@ func file_tripmate_route_generator_common_v1_working_hours_proto_rawDescGZIP() [
 	return file_tripmate_route_generator_common_v1_working_hours_proto_rawDescData
 }
 
-var file_tripmate_route_generator_common_v1_working_hours_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-var file_tripmate_route_generator_common_v1_working_hours_proto_goTypes = []any{
-	(*WorkingHours)(nil),          // 0: tripmate.route_generator.common.v1.WorkingHours
-	(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
-}
+var (
+	file_tripmate_route_generator_common_v1_working_hours_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+	file_tripmate_route_generator_common_v1_working_hours_proto_goTypes  = []any{
+		(*WorkingHours)(nil),          // 0: tripmate.route_generator.common.v1.WorkingHours
+		(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
+	}
+)
+
 var file_tripmate_route_generator_common_v1_working_hours_proto_depIdxs = []int32{
 	1, // 0: tripmate.route_generator.common.v1.WorkingHours.date:type_name -> google.protobuf.Timestamp
 	1, // [1:1] is the sub-list for method output_type
