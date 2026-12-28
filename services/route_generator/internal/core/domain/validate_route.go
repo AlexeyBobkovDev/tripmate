@@ -204,10 +204,8 @@ func validateRouteStopVisitDurationMinutes(visitDurationMinutes int) error {
 // after its opening time; intervals with an unknown bound are skipped.
 func validateRouteStopWorkingHours(workingHours []WorkingHours) error {
 	for _, openingHour := range workingHours {
-		if openingHour.OpensAt != nil && openingHour.ClosesAt != nil {
-			if *openingHour.OpensAt >= *openingHour.ClosesAt {
-				return core_errors.ErrInvalidRouteStopOpeningHours
-			}
+		if err := openingHour.OpeningHours.Validate(); err != nil {
+			return core_errors.ErrInvalidRouteStopOpeningHours
 		}
 	}
 	return nil
