@@ -6,6 +6,7 @@ import (
 
 	core_consts "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/consts"
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
 // generateItinerary converts places into a single-day route dated trip.StartDate.
@@ -17,6 +18,11 @@ func generateItinerary(
 	places []domain.Place,
 ) (*domain.Route, error) {
 	_ = ctx
+
+	if len(places) == 0 {
+		return nil, core_errors.ErrInvalidRouteDayStopsAmount
+	}
+	
 	date, err := time.Parse(core_consts.Layout, trip.StartDate.Format(core_consts.Layout))
 	if err != nil {
 		return nil, err
