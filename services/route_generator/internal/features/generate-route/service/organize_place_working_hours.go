@@ -86,7 +86,9 @@ func organizeWorkingHours(
 	}
 
 	openingHoursMap := map[int][]domain.OpeningHours{}
-	for date := startDate; !date.After(endDate); date = date.AddDate(0, 0, 1) {
+	startDay := time.Date(startDate.Year(), startDate.Month(), startDate.Day(), 0, 0, 0, 0, location)
+	endDay := time.Date(endDate.Year(), endDate.Month(), endDate.Day(), 0, 0, 0, 0, endDate.Location())
+	for date := startDay; !date.After(endDay); date = date.AddDate(0, 0, 1) {
 		key := dateToKey(date)
 		openingHoursMap[key] = []domain.OpeningHours{}
 	}
