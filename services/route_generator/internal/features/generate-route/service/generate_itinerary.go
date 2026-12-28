@@ -17,7 +17,7 @@ func generateItinerary(
 	places []domain.Place,
 ) (*domain.Route, error) {
 	_ = ctx
-	date, err := time.Parse("2006-01-02", trip.StartDate.Format(core_consts.Layout))
+	date, err := time.Parse(core_consts.Layout, trip.StartDate.Format(core_consts.Layout))
 	if err != nil {
 		return nil, err
 	}
