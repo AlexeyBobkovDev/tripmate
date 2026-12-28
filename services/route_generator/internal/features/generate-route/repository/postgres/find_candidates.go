@@ -36,6 +36,8 @@ WHERE c.name = $1 AND
 	interests && $2::route_generator.place_interest[];
 `
 
+const minutesPerDay = 24 * 60
+
 const queryGetOpeningHours = `
 SELECT day_of_week,
        opens_at,
@@ -149,6 +151,18 @@ func getOpeningHours(
 			&schedule.IsClosed,
 		); err != nil {
 			return []generate_route_dto.Schedule{}, fmt.Errorf("scan opening hours: %w", err)
+		}
+		// place_opening_hours stores minutes since the start of the week
+		// (day_of_week 1 = Monday), while the schedule contract expects
+		// minutes from midnight of the corresponding day.
+		dayOffsetMinutes := (schedule.WeekDayNumber - 1) * minutesPerDay
+		if schedule.OpensAt != nil {
+			opensAt := *schedule.OpensAt - dayOffsetMinutes
+			schedule.OpensAt = &opensAt
+		}
+		if schedule.ClosesAt != nil {
+			closesAt := *schedule.ClosesAt - dayOffsetMinutes
+			schedule.ClosesAt = &closesAt
 		}
 		openingHours = append(openingHours, schedule)
 	}

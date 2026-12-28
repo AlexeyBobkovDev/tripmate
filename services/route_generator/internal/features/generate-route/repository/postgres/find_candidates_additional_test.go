@@ -84,8 +84,8 @@ func TestFindCandidates_SuccessWithWorkingHours(t *testing.T) {
 		Return(mockScheduleRows, nil)
 	expectRows(mockScheduleRows, 4, func(args ...any) error {
 		*args[0].(*int) = 5
-		*args[1].(**int) = new(9)
-		*args[2].(**int) = new(18)
+		*args[1].(**int) = new(4*1440 + 9)
+		*args[2].(**int) = new(4*1440 + 18)
 		*args[3].(*bool) = false
 		return nil
 	})
