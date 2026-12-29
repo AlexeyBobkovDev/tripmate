@@ -106,7 +106,7 @@ func TestProvider_DiagnosticsExplainDroppedElements(t *testing.T) {
 		overpassJSON(t, w, `{"elements":[
 			{"type":"node","id":10,"lat":56.3,"lon":44.0,"tags":{"name":"Музей","tourism":"museum"}},
 			{"type":"node","id":11,"lat":56.3,"lon":44.0,"tags":{"name":"Магазин","shop":"supermarket"}},
-			{"type":"node","id":12,"lat":56.3,"lon":44.0,"tags":{"name":"Парк развлечений","tourism":"theme_park"}},
+			{"type":"node","id":12,"lat":56.3,"lon":44.0,"tags":{"name":"Гостиница","tourism":"hotel"}},
 			{"type":"node","id":13,"lat":56.3,"lon":44.0,"tags":{"name":"Кафе","amenity":"cafe","disused:amenity":"cafe"}},
 			{"type":"node","id":14,"lat":56.3,"lon":44.0,"tags":{"tourism":"museum"}}
 		]}`)
@@ -123,7 +123,7 @@ func TestProvider_DiagnosticsExplainDroppedElements(t *testing.T) {
 		{Reason: "no matching category", Count: 2},
 		{Reason: "closed or disused upstream", Count: 1},
 		{Reason: "missing name", Count: 1},
-		{Reason: "unknown tourism=theme_park", Count: 1},
+		{Reason: "unknown tourism=hotel", Count: 1},
 	}, provider.Diagnostics())
 }
 
@@ -141,4 +141,40 @@ func TestBuildQuery(t *testing.T) {
 	assert.NotContains(t, query, "way[")
 	assert.NotContains(t, query, "relation[")
 	assert.True(t, strings.HasPrefix(query, "[out:json]"))
+}
+
+func TestBuildQuery_CoversEveryTagRule(t *testing.T) {
+	t.Parallel()
+
+	query := BuildQuery("1,2,3,4")
+
+	for _, rule := range tagRules {
+		if rule.value == "" {
+			// historic=* is queried without a value filter.
+			assert.Contains(t, query, `["historic"]`)
+			continue
+		}
+		assert.Contains(t, query, rule.value, "rule %s=%s is not queried by BuildQuery", rule.key, rule.value)
+	}
+}
+
+func TestProvider_UsesTheConfiguredLanguage(t *testing.T) {
+	t.Parallel()
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		overpassJSON(t, w, `{"elements":[
+			{"type":"node","id":10,"lat":52.5,"lon":13.4,"tags":{"name":"Berliner Museum","name:en":"Berlin Museum","name:ru":"Берлинский музей","tourism":"museum"}}
+		]}`)
+	}))
+	t.Cleanup(server.Close)
+
+	provider := NewProvider(newTestOverpassClient(server.URL))
+	provider.Mapper = Mapper{Language: "en", Currency: "EUR"}
+
+	candidates, err := provider.Fetch(context.Background(), domain.City{Name: "Berlin", BBox: "52.4,13.3,52.6,13.5"})
+
+	require.NoError(t, err)
+	require.Len(t, candidates, 1)
+	assert.Equal(t, "Berlin Museum", candidates[0].Place.Name)
+	assert.Equal(t, "Museum in Berlin.", candidates[0].Place.Description)
 }

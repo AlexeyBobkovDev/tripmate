@@ -38,6 +38,9 @@ type PBFProvider struct {
 	// Wikipedia fills missing descriptions and websites from the wikipedia
 	// and wikidata tags in batches. A nil value disables the enrichment.
 	Wikipedia *WikiEnricher
+	// Mapper selects the output language and default ticket currency. The
+	// zero value keeps Russian names and RUB.
+	Mapper Mapper
 	// Now supplies the clock for elements without an upstream timestamp.
 	// A nil value uses time.Now.
 	Now func() time.Time
@@ -108,7 +111,7 @@ func (p *PBFProvider) Stream(ctx context.Context, city domain.City, yield func(d
 		}
 		now := p.currentTime()
 		for _, element := range batch {
-			candidate, reason, ok := candidateFor(element, city.Name, now)
+			candidate, reason, ok := candidateFor(element, city.Name, now, p.Mapper)
 			if !ok {
 				issues[reason]++
 				if reason == dropReasonNoCategory {

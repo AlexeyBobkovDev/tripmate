@@ -151,6 +151,23 @@ func writePBF(t *testing.T, nodes []fixtureNode) []byte {
 	return out.Bytes()
 }
 
+func TestDecodePBFBlobIgnoresAnOversizedRawSizeHint(t *testing.T) {
+	t.Parallel()
+
+	payload := make([]byte, maxPBFBlobBytes+1)
+	var compressed bytes.Buffer
+	writer := zlib.NewWriter(&compressed)
+	_, err := writer.Write(payload)
+	require.NoError(t, err)
+	require.NoError(t, writer.Close())
+
+	blob := pbVarintField(nil, 2, uint64(1<<30))
+	blob = pbBytesField(blob, 3, compressed.Bytes())
+
+	_, err = decodePBFBlob(blob)
+	require.ErrorIs(t, err, ErrPBFUnsupported)
+}
+
 func TestPBFReader_StreamsDenseNodes(t *testing.T) {
 	t.Parallel()
 

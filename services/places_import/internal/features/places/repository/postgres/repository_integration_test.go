@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -411,6 +412,11 @@ func TestRepository_SourcesAndMatching(t *testing.T) {
 	require.NotNil(t, match)
 	assert.Equal(t, stored.PlaceID, match.PlaceID)
 	assert.False(t, match.ByWebsite)
+
+	caseInsensitive, err := repository.MatchPlaceByName(ctx, cityID, strings.ToUpper(place.Name), place.Coordinates())
+	require.NoError(t, err)
+	require.NotNil(t, caseInsensitive)
+	assert.Equal(t, stored.PlaceID, caseInsensitive.PlaceID)
 
 	far, err := repository.MatchPlaceByName(ctx, cityID, place.Name, domain.Coordinates{Latitude: 56.5, Longitude: 44.5})
 	require.NoError(t, err)

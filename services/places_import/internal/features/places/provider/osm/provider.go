@@ -24,6 +24,9 @@ type Provider struct {
 	// Wikipedia fills missing descriptions and websites from the wikipedia
 	// and wikidata tags. A nil value disables the enrichment.
 	Wikipedia *WikiEnricher
+	// Mapper selects the output language and default ticket currency. The
+	// zero value keeps Russian names and RUB.
+	Mapper Mapper
 	// Now supplies the clock for elements without an upstream timestamp.
 	// A nil value uses time.Now.
 	Now func() time.Time
@@ -79,7 +82,7 @@ func (p *Provider) Fetch(ctx context.Context, city domain.City) ([]domain.Candid
 	issues := make(map[string]int)
 	for _, element := range elements {
 		seen = append(seen, domain.SourceID{Type: element.Type, ID: element.ID})
-		candidate, reason, ok := candidateFor(element, city.Name, now)
+		candidate, reason, ok := candidateFor(element, city.Name, now, p.Mapper)
 		if !ok {
 			issues[reason]++
 			if reason == dropReasonNoCategory {
@@ -96,8 +99,8 @@ func (p *Provider) Fetch(ctx context.Context, city domain.City) ([]domain.Candid
 
 // candidateFor maps one element onto a candidate carrying its OSM identity,
 // or returns the drop reason.
-func candidateFor(element overpassElement, city string, now time.Time) (domain.Candidate, string, bool) {
-	place, reason, ok := mapElement(element, city, now)
+func candidateFor(element overpassElement, city string, now time.Time, mapper Mapper) (domain.Candidate, string, bool) {
+	place, reason, ok := mapper.MapElement(element, city, now)
 	if !ok {
 		return domain.Candidate{}, reason, false
 	}
@@ -164,10 +167,10 @@ func elementURL(element overpassElement) string {
 // drives refresh decisions, so an unchanged upstream record is skipped.
 func BuildQuery(bbox string) string {
 	filters := []string{
-		`["name"]["tourism"~"^(museum|attraction|gallery|viewpoint|zoo|aquarium)$"]`,
+		`["name"]["tourism"~"^(museum|attraction|gallery|viewpoint|zoo|aquarium|theme_park)$"]`,
 		`["name"]["historic"]`,
-		`["name"]["leisure"~"^(park|garden)$"]`,
-		`["name"]["amenity"~"^(theatre|cinema|restaurant|cafe|bar|fast_food|marketplace|place_of_worship)$"]`, //nolint:misspell // OSM uses the British spelling for the amenity tag
+		`["name"]["leisure"~"^(park|garden|stadium|water_park)$"]`,
+		`["name"]["amenity"~"^(theatre|cinema|restaurant|cafe|bar|fast_food|marketplace|place_of_worship|nightclub|concert_hall|events_venue|exhibition_centre)$"]`, //nolint:misspell // OSM uses the British spelling for the amenity tag
 	}
 
 	parts := make([]string, 0, len(filters))

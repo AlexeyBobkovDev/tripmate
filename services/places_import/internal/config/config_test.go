@@ -134,3 +134,18 @@ func TestDSN_EscapesCredentials(t *testing.T) {
 
 	assert.Equal(t, "postgres://tripmate:p%40ss%3Aword%2F1@db:5433/tripmate?sslmode=disable", cfg.DSN())
 }
+
+func TestDSN_BracketsAnIPv6Host(t *testing.T) {
+	t.Parallel()
+
+	cfg := Postgres{
+		User:     "tripmate",
+		Password: "secret",
+		Host:     "::1",
+		Database: "tripmate",
+		SSLMode:  "disable",
+		Port:     5432,
+	}
+
+	assert.Equal(t, "postgres://tripmate:secret@[::1]:5432/tripmate?sslmode=disable", cfg.DSN())
+}

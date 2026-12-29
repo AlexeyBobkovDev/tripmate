@@ -54,6 +54,76 @@ var tagRules = []tagRule{
 	{key: "amenity", value: "cafe", categories: []domain.Category{domain.CategoryCafe}, interests: []domain.Interest{domain.InterestFood}, placeType: domain.PlaceTypeInterior, duration: 45},
 	{key: "amenity", value: "bar", categories: []domain.Category{domain.CategoryBar}, interests: []domain.Interest{domain.InterestFood}, placeType: domain.PlaceTypeInterior, duration: 90},
 	{key: "amenity", value: "marketplace", categories: []domain.Category{domain.CategoryMarket}, interests: []domain.Interest{domain.InterestFood}, placeType: domain.PlaceTypeExterior, duration: 45},
+	{key: "tourism", value: "theme_park", categories: []domain.Category{domain.CategoryEntertainment}, interests: []domain.Interest{domain.InterestNature}, placeType: domain.PlaceTypeExterior, duration: 120},
+	{key: "leisure", value: "water_park", categories: []domain.Category{domain.CategoryEntertainment}, interests: []domain.Interest{domain.InterestNature}, placeType: domain.PlaceTypeExterior, duration: 120},
+	{key: "leisure", value: "stadium", categories: []domain.Category{domain.CategorySports}, interests: []domain.Interest{domain.InterestArchitecture}, placeType: domain.PlaceTypeExterior, duration: 60},
+	{key: "amenity", value: "nightclub", categories: []domain.Category{domain.CategoryEntertainment}, interests: []domain.Interest{domain.InterestFood}, placeType: domain.PlaceTypeInterior, duration: 90},
+	{key: "amenity", value: "concert_hall", categories: []domain.Category{domain.CategoryEventVenue}, interests: []domain.Interest{domain.InterestArchitecture}, placeType: domain.PlaceTypeInterior, duration: 120},
+	{key: "amenity", value: "events_venue", categories: []domain.Category{domain.CategoryEventVenue}, interests: []domain.Interest{domain.InterestArchitecture}, placeType: domain.PlaceTypeInterior, duration: 120},
+	{key: "amenity", value: "exhibition_centre", categories: []domain.Category{domain.CategoryEventVenue}, interests: []domain.Interest{domain.InterestArchitecture}, placeType: domain.PlaceTypeInterior, duration: 120}, //nolint:misspell // OSM uses the British spelling
+}
+
+// defaultLanguage is the place language used when Mapper.Language is empty.
+const defaultLanguage = "ru"
+
+// localLanguage selects the plain OSM name and description tags: no language
+// suffix is preferred.
+const localLanguage = "local"
+
+// defaultPhoneCountryCode is the country code used for national phone numbers
+// without an explicit plus when Mapper.PhoneCountryCode is empty.
+const defaultPhoneCountryCode = "7"
+
+// Mapper converts OSM tags into TripMate places. The zero value keeps the
+// original Russian/RUB output. Language "local" reads the plain name and
+// description tags; any other code (for example "en") prefers name:<code> and
+// description:<code>.
+type Mapper struct {
+	// Language is the preferred output language: "ru" by default, "local" for
+	// the plain OSM tags, or an OSM language code such as "en".
+	Language string
+	// Currency is assumed for a free place whose OSM tags carry no currency.
+	// Empty means RUB.
+	Currency string
+	// PhoneCountryCode is prepended to national phone numbers without a plus.
+	// Empty means 7, which keeps the Russian 8/7 expansion.
+	PhoneCountryCode string
+}
+
+// language returns the normalized preferred language.
+func (m Mapper) language() string {
+	if language := strings.ToLower(strings.TrimSpace(m.Language)); language != "" {
+		return language
+	}
+	return defaultLanguage
+}
+
+// currency returns the normalized default ticket currency.
+func (m Mapper) currency() string {
+	if currency := strings.ToUpper(strings.TrimSpace(m.Currency)); currency != "" {
+		return currency
+	}
+	return defaultTicketCurrency
+}
+
+// localize returns the value of key:<language>, falling back to the plain key.
+// "local" reads only the plain key.
+func (m Mapper) localize(tags map[string]string, key string) string {
+	if language := m.language(); language != localLanguage {
+		if value := tags[key+":"+language]; value != "" {
+			return value
+		}
+	}
+	return tags[key]
+}
+
+// phoneCountryCode returns the normalized country code used for national
+// phone numbers without a plus.
+func (m Mapper) phoneCountryCode() string {
+	if code := strings.TrimPrefix(strings.TrimSpace(m.PhoneCountryCode), "+"); code != "" {
+		return code
+	}
+	return defaultPhoneCountryCode
 }
 
 // tagMapping is the TripMate projection of one OSM tag set.
@@ -103,21 +173,67 @@ var unrestrictedCategories = map[domain.Category]struct{}{
 
 // categoryLabels are short Russian nouns used when OSM has no description.
 var categoryLabels = map[domain.Category]string{
-	domain.CategoryMuseum:       "Музей",
-	domain.CategoryArtGallery:   "Галерея",
-	domain.CategoryHistorical:   "Историческое место",
-	domain.CategoryObservation:  "Смотровая площадка",
-	domain.CategoryZoo:          "Зоопарк",
-	domain.CategoryAquarium:     "Океанариум",
-	domain.CategoryPark:         "Парк",
-	domain.CategoryGarden:       "Сад",
-	domain.CategoryReligious:    "Храм",
-	domain.CategoryTheater:      "Театр",
-	domain.CategoryCinema:       "Кинотеатр",
-	domain.CategoryRestaurant:   "Ресторан",
-	domain.CategoryCafe:         "Кафе",
-	domain.CategoryBar:          "Бар",
-	domain.CategoryArchitecture: "Архитектурный объект",
+	domain.CategoryMuseum:        "Музей",
+	domain.CategoryArtGallery:    "Галерея",
+	domain.CategoryTheater:       "Театр",
+	domain.CategoryCinema:        "Кинотеатр",
+	domain.CategoryMonument:      "Памятник",
+	domain.CategoryHistorical:    "Историческое место",
+	domain.CategoryReligious:     "Храм",
+	domain.CategoryPark:          "Парк",
+	domain.CategoryGarden:        "Сад",
+	domain.CategorySquare:        "Площадь",
+	domain.CategoryStreet:        "Улица",
+	domain.CategoryArchitecture:  "Архитектурный объект",
+	domain.CategoryObservation:   "Смотровая площадка",
+	domain.CategoryEntertainment: "Развлечения",
+	domain.CategoryRestaurant:    "Ресторан",
+	domain.CategoryCafe:          "Кафе",
+	domain.CategoryBar:           "Бар",
+	domain.CategoryShopping:      "Магазин",
+	domain.CategoryMarket:        "Рынок",
+	domain.CategoryNature:        "Природа",
+	domain.CategoryZoo:           "Зоопарк",
+	domain.CategoryAquarium:      "Океанариум",
+	domain.CategorySports:        "Спорт",
+	domain.CategoryEventVenue:    "Площадка для событий",
+}
+
+// categoryLabelsEnglish are short English nouns used for non-Russian output.
+var categoryLabelsEnglish = map[domain.Category]string{
+	domain.CategoryMuseum:        "Museum",
+	domain.CategoryArtGallery:    "Art gallery",
+	domain.CategoryTheater:       "Theater",
+	domain.CategoryCinema:        "Cinema",
+	domain.CategoryMonument:      "Monument",
+	domain.CategoryHistorical:    "Historical site",
+	domain.CategoryReligious:     "Religious site",
+	domain.CategoryPark:          "Park",
+	domain.CategoryGarden:        "Garden",
+	domain.CategorySquare:        "Square",
+	domain.CategoryStreet:        "Street",
+	domain.CategoryArchitecture:  "Architectural landmark",
+	domain.CategoryObservation:   "Observation deck",
+	domain.CategoryEntertainment: "Entertainment",
+	domain.CategoryRestaurant:    "Restaurant",
+	domain.CategoryCafe:          "Cafe",
+	domain.CategoryBar:           "Bar",
+	domain.CategoryShopping:      "Shop",
+	domain.CategoryMarket:        "Market",
+	domain.CategoryNature:        "Nature",
+	domain.CategoryZoo:           "Zoo",
+	domain.CategoryAquarium:      "Aquarium",
+	domain.CategorySports:        "Sports venue",
+	domain.CategoryEventVenue:    "Event venue",
+}
+
+// categoryLabelsFor returns the fallback labels of one output language. Only
+// Russian has its own labels; every other language falls back to English.
+func categoryLabelsFor(language string) map[domain.Category]string {
+	if language == defaultLanguage {
+		return categoryLabels
+	}
+	return categoryLabelsEnglish
 }
 
 // Drop reasons explain why an Overpass element did not become a candidate.
@@ -167,31 +283,48 @@ func closedReason(tags map[string]string) string {
 	return matches[0]
 }
 
-// MapElement converts one Overpass element into a domain place. It reports
-// false when the element is closed, has no name, no coordinates, no
-// recognizable TripMate category, or when the mapped place violates a schema
-// constraint. now is the clock used for elements without an upstream
-// timestamp.
+// MapElement converts one Overpass element into a domain place using the
+// default Russian/RUB mapping. It reports false when the element is closed,
+// has no name, no coordinates, no recognizable TripMate category, or when the
+// mapped place violates a schema constraint. now is the clock used for
+// elements without an upstream timestamp.
 func MapElement(element overpassElement, city string, now time.Time) (domain.Place, bool) {
-	place, _, ok := mapElement(element, city, now)
+	place, _, ok := Mapper{}.MapElement(element, city, now)
 	return place, ok
 }
 
-// mapElement is MapElement that also returns why the element was dropped, so
-// the import report can explain what was discarded. The reason is empty when
-// the element mapped.
-func mapElement(element overpassElement, city string, now time.Time) (domain.Place, string, bool) {
+// MapElement converts one Overpass element into a domain place and also
+// returns why the element was dropped, so the import report can explain what
+// was discarded. The reason is empty when the element mapped.
+func (m Mapper) MapElement(element overpassElement, city string, now time.Time) (domain.Place, string, bool) {
 	tags := element.Tags
 	if len(tags) == 0 {
 		return domain.Place{}, dropReasonNoTags, false
 	}
-	name := strings.TrimSpace(firstNonEmpty(tags["name:ru"], tags["name"]))
-	if name == "" {
+	if strings.TrimSpace(m.localize(tags, "name")) == "" {
 		return domain.Place{}, dropReasonNoName, false
 	}
 	latitude, longitude, ok := element.coordinates()
 	if !ok {
 		return domain.Place{}, dropReasonNoCoordinates, false
+	}
+	return m.MapTags(tags, latitude, longitude, elementURL(element), city, elementUpdatedAt(element.Timestamp, now))
+}
+
+// MapTags converts one tag set with known coordinates into a domain place.
+// sourceURL is stored as the ticket price provenance and updatedAt is the
+// upstream timestamp used as the clock of opening hours. It returns why the
+// tags were dropped when they do not map: a missing name, a closed place, no
+// matching category or an invalid place.
+func (m Mapper) MapTags(
+	tags map[string]string,
+	latitude, longitude float64,
+	sourceURL, city string,
+	updatedAt time.Time,
+) (domain.Place, string, bool) {
+	name := strings.TrimSpace(m.localize(tags, "name"))
+	if name == "" {
+		return domain.Place{}, dropReasonNoName, false
 	}
 	if reason := closedReason(tags); reason != "" {
 		return domain.Place{}, dropReasonClosed, false
@@ -202,12 +335,11 @@ func mapElement(element overpassElement, city string, now time.Time) (domain.Pla
 		return domain.Place{}, dropReasonNoCategory, false
 	}
 
-	updatedAt := elementUpdatedAt(element.Timestamp, now)
 	openingHoursStatus, weekly, exceptions, recurring := openingHoursFor(tags, mapping.Categories, updatedAt)
 
 	place := domain.Place{
 		Name:                 name,
-		Description:          descriptionFor(tags, mapping.Categories, city),
+		Description:          descriptionFor(tags, mapping.Categories, city, m),
 		Address:              addressFor(tags, city),
 		PlaceType:            mapping.PlaceType,
 		Categories:           mapping.Categories,
@@ -215,14 +347,14 @@ func mapElement(element overpassElement, city string, now time.Time) (domain.Pla
 		Latitude:             latitude,
 		Longitude:            longitude,
 		WebsiteURL:           websiteFor(tags),
-		Phone:                normalizePhone(firstNonEmpty(tags["phone"], tags["contact:phone"])),
+		Phone:                normalizePhone(firstNonEmpty(tags["phone"], tags["contact:phone"]), m.phoneCountryCode()),
 		VisitDurationMinutes: mapping.Duration,
 		Status:               domain.PlaceStatusActive,
 		OpeningHoursStatus:   openingHoursStatus,
 		OpeningHours:         weekly,
 		Exceptions:           exceptions,
 		RecurringExceptions:  recurring,
-		TicketPrices:         ticketPricesFor(tags, elementURL(element), updatedAt),
+		TicketPrices:         ticketPricesFor(tags, sourceURL, updatedAt, m.currency()),
 	}
 	if err := place.Validate(); err != nil {
 		return domain.Place{}, dropReasonInvalidPlace, false
@@ -299,19 +431,29 @@ func openingHoursStatusFor(categories []domain.Category) domain.OpeningHoursStat
 	return domain.OpeningHoursStatusUnrestricted
 }
 
-// descriptionFor prefers the OSM description and falls back to a short
-// factual line built from the main category.
-func descriptionFor(tags map[string]string, categories []domain.Category, city string) string {
-	if description := firstNonEmpty(tags["description:ru"], tags["description"]); description != "" {
+// descriptionFor prefers the OSM description in the output language and falls
+// back to a short factual line built from the main category.
+func descriptionFor(tags map[string]string, categories []domain.Category, city string, mapper Mapper) string {
+	if description := mapper.localize(tags, "description"); description != "" {
 		return description
 	}
-	label := "Место"
+	language := mapper.language()
+	labels := categoryLabelsFor(language)
+	label := ""
 	if len(categories) > 0 {
-		if localized, ok := categoryLabels[categories[0]]; ok {
-			label = localized
+		label = labels[categories[0]]
+	}
+	if label == "" {
+		if language == defaultLanguage {
+			label = "Место"
+		} else {
+			label = "Place"
 		}
 	}
-	return fmt.Sprintf("%s в городе %s.", label, city)
+	if language == defaultLanguage {
+		return fmt.Sprintf("%s в городе %s.", label, city)
+	}
+	return fmt.Sprintf("%s in %s.", label, city)
 }
 
 // addressFor joins the OSM address parts and falls back to the city name,
@@ -371,15 +513,15 @@ func normalizeWebsite(raw string) string {
 var phonePattern = regexp.MustCompile(`^\+[0-9]{10,15}$`)
 
 // normalizePhone keeps only the digits and a leading plus, expands the
-// Russian 8-prefix to +7, and returns nil when the result is not a valid
+// configured country code, and returns nil when the result is not a valid
 // E.164-ish number the database accepts.
-func normalizePhone(raw string) *string {
+func normalizePhone(raw, countryCode string) *string {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
 		return nil
 	}
 
-	digits := normalizePhonePrefix(phoneDigits(raw))
+	digits := normalizePhonePrefix(phoneDigits(raw), countryCode)
 	if !phonePattern.MatchString(digits) {
 		return nil
 	}
@@ -400,19 +542,29 @@ func phoneDigits(raw string) string {
 	return builder.String()
 }
 
-// normalizePhonePrefix expands the Russian 8 and 7 prefixes to +7 and adds a
-// plus to other numbers.
-func normalizePhonePrefix(digits string) string {
-	switch {
-	case strings.HasPrefix(digits, "+"):
+// normalizePhonePrefix turns a national number into an international one.
+// A number with an explicit plus is kept as is. The default country code 7
+// keeps the Russian behavior (8/7 prefixes become +7). Any other configured
+// code is prepended after dropping the national trunk zero.
+func normalizePhonePrefix(digits, countryCode string) string {
+	if strings.HasPrefix(digits, "+") {
 		return digits
-	case len(digits) == 11 && strings.HasPrefix(digits, "8"):
-		return "+7" + digits[1:]
-	case len(digits) == 11 && strings.HasPrefix(digits, "7"):
-		return "+" + digits
-	default:
-		return "+" + digits
 	}
+	code := strings.TrimPrefix(strings.TrimSpace(countryCode), "+")
+	if code == "" {
+		code = defaultPhoneCountryCode
+	}
+	if code == defaultPhoneCountryCode {
+		switch {
+		case len(digits) == 11 && strings.HasPrefix(digits, "8"):
+			return "+7" + digits[1:]
+		case len(digits) == 11 && strings.HasPrefix(digits, "7"):
+			return "+" + digits
+		default:
+			return "+" + digits
+		}
+	}
+	return "+" + code + strings.TrimLeft(digits, "0")
 }
 
 // firstNonEmpty returns the first non-empty value.

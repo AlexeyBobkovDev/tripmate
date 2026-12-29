@@ -532,8 +532,10 @@ func decodePBFBlob(data []byte) ([]byte, error) {
 		return raw, nil
 	}
 
+	// raw_size is a hint from the file: never let it raise the uncompressed
+	// limit above maxPBFBlobBytes.
 	limit := int64(maxPBFBlobBytes)
-	if rawSize > 0 {
+	if rawSize > 0 && rawSize < limit {
 		limit = rawSize
 	}
 	reader, err := zlib.NewReader(bytes.NewReader(zlibData))

@@ -277,7 +277,7 @@ func (c *Client) attempt(
 ) (payload *apiResponse, retryAfter time.Duration, err error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return nil, 0, fmt.Errorf("build request: %w", err)
+		return nil, 0, fmt.Errorf("build request: %w", redactRequestError(err))
 	}
 	request.Header.Set("Accept", "application/json")
 	request.Header.Set("User-Agent", twogisUserAgent)
@@ -288,7 +288,7 @@ func (c *Client) attempt(
 	}
 	response, err := client.Do(request)
 	if err != nil {
-		return nil, 0, fmt.Errorf("request: %w", err)
+		return nil, 0, fmt.Errorf("request: %w", redactRequestError(err))
 	}
 	defer func() {
 		if closeErr := response.Body.Close(); closeErr != nil {
@@ -345,6 +345,16 @@ func retryableError(err error) bool {
 		return false
 	}
 	return true
+}
+
+// redactRequestError removes the request URL from a transport error: the 2GIS
+// URL carries the API key in its query string, and *url.Error prints the full
+// URL. The underlying cause is kept, so callers can still classify the error.
+func redactRequestError(err error) error {
+	if urlErr, ok := errors.AsType[*url.Error](err); ok {
+		return fmt.Errorf("%s: %w", urlErr.Op, urlErr.Err)
+	}
+	return err
 }
 
 // parseRetryAfter accepts the delay-seconds form of Retry-After.

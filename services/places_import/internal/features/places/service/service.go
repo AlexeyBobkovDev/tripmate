@@ -18,8 +18,8 @@ type PlaceRepository interface {
 	CityID(ctx context.Context, name string) (int64, error)
 	// FindSource returns the stored source for an upstream identity, or nil.
 	FindSource(ctx context.Context, provider, externalType string, externalID int64) (*StoredSource, error)
-	// MatchPlaceByName returns the nearest place with the same name within
-	// 150 meters in the city, or nil.
+	// MatchPlaceByName returns the nearest place with the same name (ignoring
+	// case) within 150 meters in the city, or nil.
 	MatchPlaceByName(ctx context.Context, cityID int64, name string, coordinates domain.Coordinates) (*PlaceMatch, error)
 	// MatchPlaceByWebsite returns the place owning the website, or nil.
 	MatchPlaceByWebsite(ctx context.Context, website string) (*PlaceMatch, error)

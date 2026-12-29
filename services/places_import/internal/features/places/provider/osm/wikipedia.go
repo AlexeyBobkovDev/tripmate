@@ -9,6 +9,7 @@ import (
 	"maps"
 	"net/http"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -21,6 +22,10 @@ const (
 	defaultWikiLanguage = "ru"
 	// defaultWikiBatch is the MediaWiki limit for titles and ids per request.
 	defaultWikiBatch = 50
+	// defaultWikiParamBytes bounds the encoded titles or ids parameter of one
+	// request: percent-encoded non-ASCII titles overflow the URL limit of the
+	// API (HTTP 414) long before the batch size is reached.
+	defaultWikiParamBytes = 6000
 	// defaultWikiResponseBytes bounds one decoded MediaWiki response.
 	defaultWikiResponseBytes = 8 << 20
 	// defaultWikiUserAgent identifies the tool to the Wikimedia APIs.
@@ -58,6 +63,9 @@ type WikiEnricher struct {
 	UserAgent string
 	// MaxBatch is the maximum number of titles or ids per request.
 	MaxBatch int
+	// MaxParamBytes bounds the encoded length of the joined titles or ids of
+	// one request. Zero uses 6000 bytes.
+	MaxParamBytes int
 	// MaxAttempts bounds how often one MediaWiki request is tried. Zero
 	// uses 3 attempts.
 	MaxAttempts int
@@ -175,6 +183,21 @@ func (e wikiEntity) website() string {
 	return ""
 }
 
+// phone returns the first contact phone (P1329) of the entity, as raw as
+// Wikidata stores it: the OSM mapping normalizes and validates it.
+func (e wikiEntity) phone() string {
+	for _, claim := range e.Claims["P1329"] {
+		var value string
+		if err := json.Unmarshal(claim.MainSnak.DataValue.Value, &value); err != nil {
+			continue
+		}
+		if value = strings.TrimSpace(value); value != "" {
+			return value
+		}
+	}
+	return ""
+}
+
 // wikiTitlePair is one normalization or redirect entry of the query API.
 type wikiTitlePair struct {
 	From string `json:"from"`
@@ -202,8 +225,8 @@ type wikiQueryResponse struct {
 	Query wikiQuery `json:"query"`
 }
 
-// Enrich fills missing description and website tags of elements from their
-// wikipedia and wikidata tags. It mutates the element tags in place and
+// Enrich fills missing description, website and phone tags of elements from
+// their wikipedia and wikidata tags. It mutates the element tags in place and
 // returns an error when a MediaWiki request fails.
 func (e *WikiEnricher) Enrich(ctx context.Context, elements []overpassElement) error {
 	if e == nil || len(elements) == 0 {
@@ -249,7 +272,7 @@ func (e *WikiEnricher) Enrich(ctx context.Context, elements []overpassElement) e
 		return err
 	}
 
-	applyWikiFacts(elements, refs, entities, extracts)
+	applyWikiFacts(elements, refs, entities, extracts, e.defaultLanguage())
 	return nil
 }
 
@@ -306,13 +329,14 @@ func addWikiTitle(titles map[string]map[string]struct{}, lang, title string) {
 	titles[lang][title] = struct{}{}
 }
 
-// applyWikiFacts writes the resolved description and website into the tags of
-// every element that does not have them yet.
+// applyWikiFacts writes the resolved description, website and phone into the
+// tags of every element that does not have them yet.
 func applyWikiFacts(
 	elements []overpassElement,
 	refs []wikiRef,
 	entities map[string]wikiEntity,
 	extracts map[string]map[string]wikiExtract,
+	language string,
 ) {
 	for index := range elements {
 		tags := elements[index].Tags
@@ -320,25 +344,56 @@ func applyWikiFacts(
 			continue
 		}
 		ref := refs[index]
-		entity := entities[ref.id]
+		entity := wikiEntityFor(ref, entities[ref.id], extracts, entities)
 
-		if tags["description"] == "" && tags["description:ru"] == "" {
-			if description := wikiDescription(ref, entity, extracts); description != "" {
+		if !hasTagInLanguage(tags, "description", language) {
+			if description := wikiDescription(ref, entity, extracts, language); description != "" {
 				tags["description"] = description
 			}
 		}
 		if websiteFor(tags) == nil {
-			if website := wikiWebsite(ref, entity, extracts, entities); website != "" {
+			if website := entity.website(); website != "" {
 				tags["website"] = website
+			}
+		}
+		if tags["phone"] == "" && tags["contact:phone"] == "" {
+			if phone := entity.phone(); phone != "" {
+				tags["phone"] = phone
 			}
 		}
 	}
 }
 
-// wikiDescription returns the first available article summary, preferring
-// Russian, then the element's own article, then English, then the Wikidata
-// description.
-func wikiDescription(ref wikiRef, entity wikiEntity, extracts map[string]map[string]wikiExtract) string {
+// wikiEntityFor returns the Wikidata entity of an element: the one referenced
+// by its wikidata tag, or else the one of its Wikipedia article.
+func wikiEntityFor(
+	ref wikiRef,
+	entity wikiEntity,
+	extracts map[string]map[string]wikiExtract,
+	entities map[string]wikiEntity,
+) wikiEntity {
+	if ref.id != "" || ref.title == "" {
+		return entity
+	}
+	return entities[extracts[ref.lang][ref.title].wikibase]
+}
+
+// hasTagInLanguage reports whether tags already carry key or key:<language>.
+// "local" only checks the plain key.
+func hasTagInLanguage(tags map[string]string, key, language string) bool {
+	if tags[key] != "" {
+		return true
+	}
+	if language == "" || language == localLanguage {
+		return false
+	}
+	return tags[key+":"+language] != ""
+}
+
+// wikiDescription returns the first available article summary, preferring the
+// output language, then the element's own article, then English, then the
+// Wikidata description.
+func wikiDescription(ref wikiRef, entity wikiEntity, extracts map[string]map[string]wikiExtract, preferredLanguage string) string {
 	candidates := make([]wikiTitle, 0, 3)
 	seen := make(map[wikiTitle]struct{}, 3)
 	add := func(lang, title string) {
@@ -352,7 +407,7 @@ func wikiDescription(ref wikiRef, entity wikiEntity, extracts map[string]map[str
 		seen[candidate] = struct{}{}
 		candidates = append(candidates, candidate)
 	}
-	add("ru", entity.sitelink("ruwiki"))
+	add(preferredLanguage, entity.sitelink(preferredLanguage+"wiki"))
 	add(ref.lang, ref.title)
 	add("en", entity.sitelink("enwiki"))
 
@@ -361,25 +416,7 @@ func wikiDescription(ref wikiRef, entity wikiEntity, extracts map[string]map[str
 			return extract
 		}
 	}
-	return entity.description("ru", "en")
-}
-
-// wikiWebsite returns the official website of the element, from its Wikidata
-// entity or from the entity of its Wikipedia article.
-func wikiWebsite(
-	ref wikiRef,
-	entity wikiEntity,
-	extracts map[string]map[string]wikiExtract,
-	entities map[string]wikiEntity,
-) string {
-	if website := entity.website(); website != "" {
-		return website
-	}
-	if ref.title == "" {
-		return ""
-	}
-	wikibase := extracts[ref.lang][ref.title].wikibase
-	return entities[wikibase].website()
+	return entity.description(preferredLanguage, "en", "ru")
 }
 
 // fetchEntities loads Wikidata entities in batches.
@@ -388,13 +425,18 @@ func (e *WikiEnricher) fetchEntities(ctx context.Context, ids map[string]struct{
 	if len(ids) == 0 {
 		return entities, nil
 	}
-	for _, batch := range wikiBatches(sortedKeys(ids), e.maxBatch()) {
+	languages := wikiLanguages(e.defaultLanguage())
+	sitefilter := make([]string, 0, len(languages))
+	for _, language := range languages {
+		sitefilter = append(sitefilter, language+"wiki")
+	}
+	for _, batch := range wikiParamBatches(sortedKeys(ids), e.maxBatch(), e.maxParamBytes()) {
 		params := url.Values{}
 		params.Set("action", "wbgetentities")
 		params.Set("ids", strings.Join(batch, "|"))
 		params.Set("props", "claims|sitelinks|descriptions")
-		params.Set("languages", "ru|en")
-		params.Set("sitefilter", "ruwiki|enwiki")
+		params.Set("languages", strings.Join(languages, "|"))
+		params.Set("sitefilter", strings.Join(sitefilter, "|"))
 
 		var response struct {
 			Entities map[string]wikiEntity `json:"entities"`
@@ -415,7 +457,7 @@ func (e *WikiEnricher) fetchExtracts(
 	extracts := make(map[string]map[string]wikiExtract, len(titles))
 	for lang, langTitles := range titles {
 		extracts[lang] = make(map[string]wikiExtract, len(langTitles))
-		for _, batch := range wikiBatches(sortedKeys(langTitles), e.maxBatch()) {
+		for _, batch := range wikiParamBatches(sortedKeys(langTitles), e.maxBatch(), e.maxParamBytes()) {
 			params := url.Values{}
 			params.Set("action", "query")
 			params.Set("prop", "extracts|pageprops")
@@ -612,12 +654,31 @@ func (e *WikiEnricher) wikidataURL() string {
 	return defaultWikidataAPI
 }
 
-// defaultLanguage returns the language of unprefixed wikipedia tags.
+// defaultLanguage returns the language of unprefixed wikipedia tags. The
+// "local" pseudo-language has no Wikipedia of its own and uses English.
 func (e *WikiEnricher) defaultLanguage() string {
-	if e.DefaultLanguage != "" {
-		return e.DefaultLanguage
+	language := strings.ToLower(strings.TrimSpace(e.DefaultLanguage))
+	switch language {
+	case "":
+		return defaultWikiLanguage
+	case localLanguage:
+		return "en"
+	default:
+		return language
 	}
-	return defaultWikiLanguage
+}
+
+// wikiLanguages returns the languages requested from Wikidata: the preferred
+// one first, then Russian and English as fallbacks, without duplicates.
+func wikiLanguages(preferred string) []string {
+	languages := make([]string, 0, 3)
+	for _, language := range []string{preferred, "ru", "en"} {
+		if language == "" || slices.Contains(languages, language) {
+			continue
+		}
+		languages = append(languages, language)
+	}
+	return languages
 }
 
 // userAgent returns the User-Agent sent to the Wikimedia APIs.
@@ -634,6 +695,14 @@ func (e *WikiEnricher) maxBatch() int {
 		return e.MaxBatch
 	}
 	return defaultWikiBatch
+}
+
+// maxParamBytes returns the encoded titles or ids length limit.
+func (e *WikiEnricher) maxParamBytes() int {
+	if e.MaxParamBytes > 0 {
+		return e.MaxParamBytes
+	}
+	return defaultWikiParamBytes
 }
 
 // maxResponseBytes returns the response size limit.
@@ -654,12 +723,29 @@ func sortedKeys[T any](set map[string]T) []string {
 	return keys
 }
 
-// wikiBatches splits values into batches of at most size items.
-func wikiBatches[T any](values []T, size int) [][]T {
-	batches := make([][]T, 0, (len(values)+size-1)/size)
-	for start := 0; start < len(values); start += size {
-		end := min(start+size, len(values))
-		batches = append(batches, values[start:end])
+// wikiParamBatches splits values into batches that respect both an item limit
+// and the encoded length of the joined parameter: percent-encoded non-ASCII
+// titles can exceed the URL limit of the API long before the item limit is
+// reached.
+func wikiParamBatches(values []string, maxItems, maxBytes int) [][]string {
+	batches := make([][]string, 0, (len(values)+maxItems-1)/maxItems)
+	current := make([]string, 0, maxItems)
+	length := 0
+	for _, value := range values {
+		encoded := len(url.QueryEscape(value))
+		if len(current) > 0 && (len(current) >= maxItems || length+1+encoded > maxBytes) {
+			batches = append(batches, current)
+			current = make([]string, 0, maxItems)
+			length = 0
+		}
+		if len(current) > 0 {
+			length++ // the "|" separator
+		}
+		current = append(current, value)
+		length += encoded
+	}
+	if len(current) > 0 {
+		batches = append(batches, current)
 	}
 	return batches
 }

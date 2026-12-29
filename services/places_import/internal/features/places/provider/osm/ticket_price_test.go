@@ -136,7 +136,7 @@ func TestTicketPricesFor(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			prices := ticketPricesFor(tt.tags, sourceURL, verifiedAt)
+			prices := ticketPricesFor(tt.tags, sourceURL, verifiedAt, "")
 
 			require.Len(t, prices, tt.wantLen)
 			if tt.wantLen == 0 {
@@ -171,7 +171,7 @@ func FuzzTicketPricesFor(f *testing.F) {
 	verifiedAt := time.Date(2026, time.May, 1, 10, 0, 0, 0, time.UTC)
 	f.Fuzz(func(t *testing.T, fee, charge string) {
 		tags := map[string]string{"fee": fee, "charge": charge}
-		prices := ticketPricesFor(tags, "https://osm.example/node/1", verifiedAt)
+		prices := ticketPricesFor(tags, "https://osm.example/node/1", verifiedAt, "")
 		require.LessOrEqual(t, len(prices), 1)
 		for _, price := range prices {
 			require.NoError(t, price.Validate())
@@ -184,6 +184,6 @@ func BenchmarkTicketPricesFor(b *testing.B) {
 	verifiedAt := time.Date(2026, time.May, 1, 10, 0, 0, 0, time.UTC)
 	b.ReportAllocs()
 	for b.Loop() {
-		ticketPricesFor(tags, "https://osm.example/node/1", verifiedAt)
+		ticketPricesFor(tags, "https://osm.example/node/1", verifiedAt, "")
 	}
 }

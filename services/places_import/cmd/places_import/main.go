@@ -1,10 +1,11 @@
 // Command places_import synchronizes route_generator.places from
-// OpenStreetMap, 2GIS and the Wikipedia/Wikidata APIs.
+// OpenStreetMap, All The Places, 2GIS and the Wikipedia/Wikidata APIs.
 //
 // Every city is geocoded through Nominatim unless -bbox is given; -pbf
-// streams a local OSM extract instead of Overpass. Database runs read the
-// shared PostgreSQL variables and can import once, on -schedule, or with
-// -dry-run. See the flag descriptions for the provider and cleanup modes.
+// streams a local OSM extract and -atp reads an All The Places GeoJSON file
+// instead of Overpass. Database runs read the shared PostgreSQL variables and
+// can import once, on -schedule, or with -dry-run. See the flag descriptions
+// for the provider and cleanup modes.
 package main
 
 import (
@@ -25,6 +26,7 @@ import (
 
 	"github.com/AlexeyBobkovDev/tripmate/services/places_import/internal/config"
 	"github.com/AlexeyBobkovDev/tripmate/services/places_import/internal/core/domain"
+	places_atp_provider "github.com/AlexeyBobkovDev/tripmate/services/places_import/internal/features/places/provider/alltheplaces"
 	places_geocoder "github.com/AlexeyBobkovDev/tripmate/services/places_import/internal/features/places/provider/geocoder"
 	places_osm_provider "github.com/AlexeyBobkovDev/tripmate/services/places_import/internal/features/places/provider/osm"
 	places_twogis_provider "github.com/AlexeyBobkovDev/tripmate/services/places_import/internal/features/places/provider/twogis"
@@ -40,6 +42,10 @@ var (
 	errTwoGISKeyRequired = errors.New("2gis provider: -twogis-key or TWOGIS_API_KEY is required")
 	// errPBFIsOSMOnly is returned when -pbf is combined with the 2GIS provider.
 	errPBFIsOSMOnly = errors.New("-pbf is an OpenStreetMap source: drop -provider 2gis")
+	// errATPCannotBeTwoGIS is returned when -atp is combined with the 2GIS provider.
+	errATPCannotBeTwoGIS = errors.New("-atp cannot be combined with -provider 2gis")
+	// errConflictingSources is returned when both -pbf and -atp are given.
+	errConflictingSources = errors.New("-pbf and -atp cannot be used together")
 	// errUnknownProvider is returned for an unsupported -provider value.
 	errUnknownProvider = errors.New("unknown provider, want osm, 2gis or all")
 )
@@ -52,26 +58,77 @@ func main() {
 	}
 }
 
+// defaultPlaceLanguage is the language of names and descriptions when
+// -language is omitted.
+const defaultPlaceLanguage = "ru"
+
+// defaultPlaceCurrency is used for a free place when OSM carries no currency.
+const defaultPlaceCurrency = "RUB"
+
+// cliOptions holds the parsed command-line flags of one run.
+type cliOptions struct {
+	City             string
+	BBox             string
+	ProviderName     string
+	OverpassURLs     string
+	TwoGISKey        string
+	TwoGISQueries    string
+	PBFPath          string
+	ATPPath          string
+	CleanupSince     string
+	Language         string
+	Currency         string
+	PhoneCountryCode string
+	Limit            int
+	BatchSize        int
+	DryRun           bool
+	Wikipedia        bool
+	Refresh          bool
+	CleanupApply     bool
+	Schedule         time.Duration
+}
+
+// parseOptions parses args (the command line without the program name). It
+// returns flag.ErrHelp when -h or -help is passed.
+func parseOptions(args []string) (cliOptions, error) {
+	flags := flag.NewFlagSet("places_import", flag.ContinueOnError)
+	var opts cliOptions
+	flags.StringVar(&opts.City, "city", places_service.DefaultCity, "free-form city name; geocoded unless -bbox is given")
+	flags.StringVar(&opts.BBox, "bbox", "", "bounding box south,west,north,east (default: city default or Nominatim geocode)")
+	flags.IntVar(&opts.Limit, "limit", 0, "maximum number of mapped places to process (0 = all)")
+	flags.BoolVar(&opts.DryRun, "dry-run", false, "map and report without writing to the database")
+	flags.StringVar(&opts.OverpassURLs, "overpass", "", "comma-separated Overpass endpoints (default: built-in mirror list)")
+	flags.StringVar(&opts.ProviderName, "provider", "osm", "places source: osm, 2gis or all (osm then 2gis)")
+	flags.BoolVar(&opts.Wikipedia, "wikipedia", true, "enrich OSM elements from their wikipedia/wikidata tags")
+	flags.StringVar(&opts.TwoGISKey, "twogis-key", os.Getenv("TWOGIS_API_KEY"), "2GIS Places API key (provider 2gis)")
+	flags.StringVar(&opts.TwoGISQueries, "twogis-queries", "", "comma-separated 2GIS search queries (default: built-in rubric list)")
+	flags.BoolVar(&opts.Refresh, "refresh", true, "rewrite existing places from upstream data (false: keep existing rows)")
+	flags.StringVar(&opts.PBFPath, "pbf", "", "local OSM PBF file (for example a Geofabrik extract) instead of Overpass")
+	flags.StringVar(&opts.ATPPath, "atp", "", "local All The Places GeoJSON file (alltheplaces.xyz) instead of Overpass")
+	flags.IntVar(&opts.BatchSize, "batch", 0, "candidates per database transaction in streaming mode (0 = 100)")
+	flags.DurationVar(&opts.Schedule, "schedule", 0, "run imports periodically with this interval (0 = run once)")
+	flags.StringVar(&opts.CleanupSince, "cleanup-since", "", "RFC3339 time: list places created and fully synced after it (cleanup dry run)")
+	flags.BoolVar(&opts.CleanupApply, "cleanup-apply", false, "with -cleanup-since: delete the listed places instead of only listing them")
+	flags.StringVar(&opts.Language, "language", defaultPlaceLanguage, "place language: ru, en, local (plain OSM tags) or any OSM language code")
+	flags.StringVar(&opts.Currency, "currency", defaultPlaceCurrency, "currency of a free place when OSM gives none")
+	flags.StringVar(&opts.PhoneCountryCode, "phone-country-code", "7", "country code prepended to national phone numbers without a + (7 keeps the Russian 8/7 expansion)")
+	if err := flags.Parse(args); err != nil {
+		return cliOptions{}, err
+	}
+	return opts, nil
+}
+
 // run parses the flags, connects to PostgreSQL unless dry-running, and
 // synchronizes the places. It logs the run statistics and returns the sync
 // error.
 func run() error {
-	city := flag.String("city", places_service.DefaultCity, "free-form city name; geocoded unless -bbox is given")
-	bbox := flag.String("bbox", "", "bounding box south,west,north,east (default: city default or Nominatim geocode)")
-	limit := flag.Int("limit", 0, "maximum number of mapped places to process (0 = all)")
-	dryRun := flag.Bool("dry-run", false, "map and report without writing to the database")
-	overpassURLs := flag.String("overpass", "", "comma-separated Overpass endpoints (default: built-in mirror list)")
-	providerName := flag.String("provider", "osm", "places source: osm, 2gis or all (osm then 2gis)")
-	wikipedia := flag.Bool("wikipedia", true, "enrich OSM elements from their wikipedia/wikidata tags")
-	twogisKey := flag.String("twogis-key", os.Getenv("TWOGIS_API_KEY"), "2GIS Places API key (provider 2gis)")
-	twogisQueries := flag.String("twogis-queries", "", "comma-separated 2GIS search queries (default: built-in rubric list)")
-	refresh := flag.Bool("refresh", true, "rewrite existing places from upstream data (false: keep existing rows)")
-	pbfPath := flag.String("pbf", "", "local OSM PBF file (for example a Geofabrik extract) instead of Overpass")
-	batchSize := flag.Int("batch", 0, "candidates per database transaction in streaming mode (0 = 100)")
-	schedule := flag.Duration("schedule", 0, "run imports periodically with this interval (0 = run once)")
-	cleanupSince := flag.String("cleanup-since", "", "RFC3339 time: list places created and fully synced after it (cleanup dry run)")
-	cleanupApply := flag.Bool("cleanup-apply", false, "with -cleanup-since: delete the listed places instead of only listing them")
-	flag.Parse()
+	opts, err := parseOptions(os.Args[1:])
+	if err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return nil
+		}
+		return err
+	}
 
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()
@@ -80,46 +137,47 @@ func run() error {
 		pool      *pgxpool.Pool
 		opTimeout time.Duration
 	)
-	if !*dryRun {
-		cfg, err := config.FromEnv()
-		if err != nil {
-			return err
+	if !opts.DryRun {
+		cfg, configErr := config.FromEnv()
+		if configErr != nil {
+			return configErr
 		}
 		opTimeout = cfg.OpTimeout
-		pool, err = openPool(ctx, cfg)
-		if err != nil {
-			return err
+		var poolErr error
+		pool, poolErr = openPool(ctx, cfg)
+		if poolErr != nil {
+			return poolErr
 		}
 		defer pool.Close()
 	}
 
-	if *cleanupSince != "" {
-		return cleanup(ctx, pool, opTimeout, *cleanupSince, *cleanupApply)
+	if opts.CleanupSince != "" {
+		return cleanup(ctx, pool, opTimeout, opts.CleanupSince, opts.CleanupApply)
 	}
 
-	passes, err := importPasses(*providerName, *overpassURLs, *twogisKey, *twogisQueries, *pbfPath, *bbox, *wikipedia)
+	passes, err := importPasses(opts)
 	if err != nil {
 		return err
 	}
 
 	options := places_service.Options{
-		City:      *city,
-		BBox:      *bbox,
-		Limit:     *limit,
-		DryRun:    *dryRun,
-		Refresh:   *refresh,
-		BatchSize: *batchSize,
+		City:      opts.City,
+		BBox:      opts.BBox,
+		Limit:     opts.Limit,
+		DryRun:    opts.DryRun,
+		Refresh:   opts.Refresh,
+		BatchSize: opts.BatchSize,
 	}
 	job := func(ctx context.Context) (places_service.Stats, error) {
 		return runPasses(ctx, pool, opTimeout, passes, options)
 	}
 
-	if *schedule <= 0 {
+	if opts.Schedule <= 0 {
 		_, err := job(ctx)
 		return err
 	}
 	scheduler := places_scheduler.New(places_scheduler.Config{
-		Interval: *schedule,
+		Interval: opts.Schedule,
 		// Spread runs of several deployments over the interval.
 		Jitter: func(base time.Duration) time.Duration {
 			return time.Duration(rand.Int64N(int64(base / 10))) //nolint:gosec // spreading runs only, not security-sensitive
@@ -230,83 +288,130 @@ type importPass struct {
 
 // importPasses builds the provider runs of -provider. "all" runs OSM first,
 // because it is the base catalog, and 2GIS second, because it only enriches.
-// With pbfPath the OSM pass streams that file instead of querying Overpass.
-func importPasses(
-	providerName, overpassURLs, twogisKey, twogisQueries, pbfPath, bbox string,
-	wikipedia bool,
-) ([]importPass, error) {
-	osmPass := func() (importPass, error) {
-		if pbfPath != "" {
-			pbfProvider, err := newPBFProvider(pbfPath, bbox, wikipedia)
-			if err != nil {
-				return importPass{}, err
-			}
-			// A PBF extract does not retain the identity of every node in
-			// memory, so an unseen place is no proof that it disappeared.
-			return importPass{name: "osm-pbf", provider: pbfProvider, skipPrune: true}, nil
-		}
-		overpass := places_osm_provider.NewOverpassClient()
-		if overpassURLs != "" {
-			overpass = places_osm_provider.NewOverpassClient(strings.Split(overpassURLs, ",")...)
-		}
-		osmProvider := places_osm_provider.NewProvider(overpass)
-		if wikipedia {
-			osmProvider.Wikipedia = places_osm_provider.NewWikiEnricher()
-		}
-		return importPass{name: "osm", provider: osmProvider}, nil
-	}
-	twogisPass := func() (importPass, error) {
-		if strings.TrimSpace(twogisKey) == "" {
-			return importPass{}, errTwoGISKeyRequired
-		}
-		twoGIS := places_twogis_provider.NewProvider(places_twogis_provider.NewClient(twogisKey))
-		if twogisQueries != "" {
-			twoGIS.Queries = splitQueries(twogisQueries)
-		}
-		return importPass{
-			name:     "2gis",
-			provider: twoGIS,
-			enrich:   true,
-			// Paged search results are partial: an unseen object is no proof
-			// that it is gone.
-			skipPrune: true,
-		}, nil
+// With PBFPath the OSM pass streams that file and with ATPPath it reads an
+// All The Places GeoJSON file instead of querying Overpass.
+func importPasses(opts cliOptions) ([]importPass, error) {
+	if opts.PBFPath != "" && opts.ATPPath != "" {
+		return nil, errConflictingSources
 	}
 
-	switch providerName {
+	switch opts.ProviderName {
 	case "osm":
-		pass, err := osmPass()
+		pass, err := newOSMPass(opts)
 		if err != nil {
 			return nil, err
 		}
 		return []importPass{pass}, nil
 	case "2gis":
-		if pbfPath != "" {
+		if opts.PBFPath != "" {
 			return nil, errPBFIsOSMOnly
 		}
-		pass, err := twogisPass()
+		if opts.ATPPath != "" {
+			return nil, errATPCannotBeTwoGIS
+		}
+		pass, err := newTwoGISPass(opts)
 		if err != nil {
 			return nil, err
 		}
 		return []importPass{pass}, nil
 	case "all":
-		osm, err := osmPass()
+		osm, err := newOSMPass(opts)
 		if err != nil {
 			return nil, err
 		}
-		twoGIS, err := twogisPass()
+		twoGIS, err := newTwoGISPass(opts)
 		if err != nil {
 			return nil, err
 		}
 		return []importPass{osm, twoGIS}, nil
 	default:
-		return nil, fmt.Errorf("%w: %q", errUnknownProvider, providerName)
+		return nil, fmt.Errorf("%w: %q", errUnknownProvider, opts.ProviderName)
+	}
+}
+
+// newOSMPass builds the base catalog pass: Overpass by default, a local PBF
+// file with -pbf, or a local All The Places GeoJSON file with -atp.
+func newOSMPass(opts cliOptions) (importPass, error) {
+	mapper := places_osm_provider.Mapper{
+		Language:         opts.Language,
+		Currency:         opts.Currency,
+		PhoneCountryCode: opts.PhoneCountryCode,
+	}
+	if opts.PBFPath != "" {
+		pbfProvider, err := newPBFProvider(opts.PBFPath, opts.BBox, opts.Language, opts.Wikipedia)
+		if err != nil {
+			return importPass{}, err
+		}
+		pbfProvider.Mapper = mapper
+		// A PBF extract does not retain the identity of every node in
+		// memory, so an unseen place is no proof that it disappeared.
+		return importPass{name: "osm-pbf", provider: pbfProvider, skipPrune: true}, nil
+	}
+	if opts.ATPPath != "" {
+		atpProvider, err := newATPProvider(opts.ATPPath, opts.BBox, mapper)
+		if err != nil {
+			return importPass{}, err
+		}
+		// One All The Places file is one spider, not a whole city, so an
+		// unseen place is no proof that it disappeared.
+		return importPass{name: "alltheplaces", provider: atpProvider, skipPrune: true}, nil
+	}
+	overpass := places_osm_provider.NewOverpassClient()
+	if opts.OverpassURLs != "" {
+		overpass = places_osm_provider.NewOverpassClient(strings.Split(opts.OverpassURLs, ",")...)
+	}
+	osmProvider := places_osm_provider.NewProvider(overpass)
+	osmProvider.Mapper = mapper
+	if opts.Wikipedia {
+		osmProvider.Wikipedia = newWikiEnricher(opts.Language)
+	}
+	return importPass{name: "osm", provider: osmProvider}, nil
+}
+
+// newTwoGISPass builds the optional 2GIS enrichment pass.
+func newTwoGISPass(opts cliOptions) (importPass, error) {
+	if strings.TrimSpace(opts.TwoGISKey) == "" {
+		return importPass{}, errTwoGISKeyRequired
+	}
+	twoGIS := places_twogis_provider.NewProvider(places_twogis_provider.NewClient(opts.TwoGISKey))
+	if opts.TwoGISQueries != "" {
+		twoGIS.Queries = splitQueries(opts.TwoGISQueries)
+	}
+	return importPass{
+		name:     "2gis",
+		provider: twoGIS,
+		enrich:   true,
+		// Paged search results are partial: an unseen object is no proof
+		// that it is gone.
+		skipPrune: true,
+	}, nil
+}
+
+// newWikiEnricher builds the Wikipedia/Wikidata enricher for the output
+// language.
+func newWikiEnricher(language string) *places_osm_provider.WikiEnricher {
+	enricher := places_osm_provider.NewWikiEnricher()
+	enricher.DefaultLanguage = wikiLanguage(language)
+	return enricher
+}
+
+// wikiLanguage maps the place language to the language of unprefixed
+// wikipedia tags: Russian stays Russian, "local" uses English and every other
+// code is used as is.
+func wikiLanguage(language string) string {
+	switch normalized := strings.ToLower(strings.TrimSpace(language)); normalized {
+	case "", "ru":
+		return "ru"
+	case "local":
+		return "en"
+	default:
+		return normalized
 	}
 }
 
 // newPBFProvider opens a local OSM PBF file as the OSM source. An explicit
 // bounding box filters the stream, so a regional extract can feed one city.
-func newPBFProvider(path, bbox string, wikipedia bool) (*places_osm_provider.PBFProvider, error) {
+func newPBFProvider(path, bbox, language string, wikipedia bool) (*places_osm_provider.PBFProvider, error) {
 	provider := &places_osm_provider.PBFProvider{
 		Open: func() (io.ReadCloser, error) { return os.Open(path) }, //nolint:gosec // the operator chooses the file
 	}
@@ -318,7 +423,28 @@ func newPBFProvider(path, bbox string, wikipedia bool) (*places_osm_provider.PBF
 		provider.Filter = &filter
 	}
 	if wikipedia {
-		provider.Wikipedia = places_osm_provider.NewWikiEnricher()
+		provider.Wikipedia = newWikiEnricher(language)
+	}
+	return provider, nil
+}
+
+// newATPProvider opens a local All The Places GeoJSON file as the base source.
+// An explicit bounding box filters the features, so a spider file covering
+// many cities can feed one city.
+func newATPProvider(
+	path, bbox string,
+	mapper places_osm_provider.Mapper,
+) (*places_atp_provider.Provider, error) {
+	provider := &places_atp_provider.Provider{
+		Open:   func() (io.ReadCloser, error) { return os.Open(path) }, //nolint:gosec // the operator chooses the file
+		Mapper: mapper,
+	}
+	if strings.TrimSpace(bbox) != "" {
+		filter, err := domain.ParseBBox(bbox)
+		if err != nil {
+			return nil, err
+		}
+		provider.Filter = &filter
 	}
 	return provider, nil
 }

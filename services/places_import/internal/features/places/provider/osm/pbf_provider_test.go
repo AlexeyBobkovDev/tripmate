@@ -89,6 +89,25 @@ func TestPBFProvider_ReportsSkippedWays(t *testing.T) {
 	require.Contains(t, provider.Diagnostics(), domain.Diagnostic{Reason: dropReasonSkippedWays, Count: 1})
 }
 
+func TestPBFProvider_UsesTheConfiguredLanguage(t *testing.T) {
+	t.Parallel()
+
+	provider := pbfTestProvider(t, []fixtureNode{
+		{id: 1, lat: 52.5, lon: 13.4, tags: map[string]string{
+			"name": "Berliner Museum", "name:en": "Berlin Museum", "tourism": "museum",
+		}},
+	})
+	provider.Mapper = Mapper{Language: "en"}
+
+	var names []string
+	require.NoError(t, provider.Stream(context.Background(), domain.City{Name: "Berlin"}, func(candidate domain.Candidate) error {
+		names = append(names, candidate.Place.Name)
+		return nil
+	}))
+
+	require.Equal(t, []string{"Berlin Museum"}, names)
+}
+
 func TestPBFProvider_FetchDrainsTheStream(t *testing.T) {
 	t.Parallel()
 

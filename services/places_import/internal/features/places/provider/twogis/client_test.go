@@ -133,3 +133,23 @@ func TestClient_DoesNotRetryAClientError(t *testing.T) {
 	require.Error(t, err)
 	assert.Equal(t, 1, calls)
 }
+
+func TestClient_RequestErrorsDoNotLeakTheAPIKey(t *testing.T) {
+	t.Parallel()
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	baseURL := server.URL
+	server.Close()
+
+	client := NewClient("super-secret-key")
+	client.BaseURL = baseURL
+	client.Attempts = 1
+
+	_, err := client.CityID(context.Background(), 56.32, 44.0)
+
+	require.Error(t, err)
+	assert.NotContains(t, err.Error(), "super-secret-key")
+	assert.NotContains(t, err.Error(), "key=")
+}

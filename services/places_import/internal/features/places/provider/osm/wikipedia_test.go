@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strconv"
 	"strings"
 	"testing"
@@ -25,7 +26,9 @@ type wikiTestAPI struct {
 	fail              string
 	wikidataRequests  int
 	wikipediaRequests int
-	server            *httptest.Server
+	// maxTitlesParam is the longest encoded titles parameter seen.
+	maxTitlesParam int
+	server         *httptest.Server
 }
 
 // newWikiTestAPI starts the fake server and closes it with the test.
@@ -85,6 +88,9 @@ func (a *wikiTestAPI) handle(w http.ResponseWriter, r *http.Request) {
 	}
 
 	a.wikipediaRequests++
+	if titles := query.Get("titles"); titles != "" {
+		a.maxTitlesParam = max(a.maxTitlesParam, len(url.QueryEscape(titles)))
+	}
 	lang, _, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/"), "/")
 	if a.fail == "wikipedia" {
 		http.Error(w, "boom", http.StatusInternalServerError)
@@ -211,6 +217,128 @@ func TestWikiEnricher_BatchesRequests(t *testing.T) {
 	}
 	if api.wikidataRequests != 2 {
 		t.Errorf("wikidata requests = %d, want 2", api.wikidataRequests)
+	}
+}
+
+func TestWikiEnricher_UsesThePreferredLanguage(t *testing.T) {
+	api := newWikiTestAPI(t)
+	api.entities["Q100"] = wikiEntityFixture("Q100", "Русский музей", "https://museum.example")
+	api.entities["Q100"].Sitelinks["enwiki"] = wikiSitelink{Site: "enwiki", Title: "English museum"}
+	api.setPage("ru", "Русский музей", "Русское описание.", "Q100")
+	api.setPage("en", "English museum", "English description.", "Q100")
+
+	enricher := api.enricher()
+	enricher.DefaultLanguage = "en"
+	elements := []overpassElement{
+		wikiElement(map[string]string{"name": "A", "wikidata": "Q100"}),
+		wikiElement(map[string]string{"name": "B", "description:en": "existing", "wikidata": "Q100"}),
+	}
+	if err := enricher.Enrich(context.Background(), elements); err != nil {
+		t.Fatalf("Enrich: %v", err)
+	}
+	if got := elements[0].Tags["description"]; got != "English description." {
+		t.Errorf("description = %q", got)
+	}
+	if got := elements[1].Tags["description"]; got != "" {
+		t.Errorf("existing description:en was overwritten: %q", got)
+	}
+}
+
+func TestWikiEnricher_DefaultLanguage(t *testing.T) {
+	tests := map[string]string{
+		"":      "ru",
+		"ru":    "ru",
+		"en":    "en",
+		"de":    "de",
+		"local": "en",
+		"EN":    "en",
+	}
+	for input, want := range tests {
+		if got := (&WikiEnricher{DefaultLanguage: input}).defaultLanguage(); got != want {
+			t.Errorf("defaultLanguage(%q) = %q, want %q", input, got, want)
+		}
+	}
+	if got := wikiLanguages("de"); len(got) != 3 || got[0] != "de" || got[1] != "ru" || got[2] != "en" {
+		t.Errorf("wikiLanguages(de) = %v", got)
+	}
+	if got := wikiLanguages("ru"); len(got) != 2 || got[0] != "ru" || got[1] != "en" {
+		t.Errorf("wikiLanguages(ru) = %v", got)
+	}
+}
+
+func TestWikiParamBatches_RespectsItemAndByteLimits(t *testing.T) {
+	tests := []struct {
+		name     string
+		values   []string
+		maxItems int
+		maxBytes int
+		want     int
+	}{
+		{name: "item limit", values: []string{"a", "b", "c", "d", "e"}, maxItems: 2, maxBytes: 1000, want: 3},
+		{name: "byte limit", values: []string{"aaaa", "aaaa", "aaaa", "aaaa", "aaaa"}, maxItems: 10, maxBytes: 10, want: 3},
+		{name: "one oversized value", values: []string{strings.Repeat("я", 50), "b"}, maxItems: 10, maxBytes: 10, want: 2},
+		{name: "empty", values: nil, maxItems: 10, maxBytes: 10, want: 0},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := len(wikiParamBatches(test.values, test.maxItems, test.maxBytes)); got != test.want {
+				t.Errorf("batches = %d, want %d", got, test.want)
+			}
+		})
+	}
+}
+
+func TestWikiEnricher_BatchesLongTitlesByURLLength(t *testing.T) {
+	api := newWikiTestAPI(t)
+	enricher := api.enricher()
+	enricher.MaxBatch = 1000
+	enricher.MaxParamBytes = 500
+
+	elements := make([]overpassElement, 0, 12)
+	for index := range 12 {
+		title := strings.Repeat("Длинное название ", 3) + strconv.Itoa(index)
+		api.setPage("ru", title, "Краткое описание.", "")
+		elements = append(elements, wikiElement(map[string]string{
+			"name":      strconv.Itoa(index),
+			"wikipedia": "ru:" + title,
+		}))
+	}
+	if err := enricher.Enrich(context.Background(), elements); err != nil {
+		t.Fatalf("Enrich: %v", err)
+	}
+	if api.maxTitlesParam > enricher.MaxParamBytes {
+		t.Errorf("encoded titles parameter = %d bytes, want <= %d", api.maxTitlesParam, enricher.MaxParamBytes)
+	}
+	if api.wikipediaRequests < 2 {
+		t.Errorf("wikipedia requests = %d, want several batches", api.wikipediaRequests)
+	}
+	for index, element := range elements {
+		if got := element.Tags["description"]; got != "Краткое описание." {
+			t.Errorf("element %d description = %q", index, got)
+		}
+	}
+}
+
+func TestWikiEnricher_FillsPhoneFromWikidata(t *testing.T) {
+	api := newWikiTestAPI(t)
+	entity := wikiEntityFixture("Q200", "", "")
+	claim := wikiClaim{}
+	claim.MainSnak.DataValue.Value = json.RawMessage(`"+7 831 123-45-67"`)
+	entity.Claims["P1329"] = []wikiClaim{claim}
+	api.entities["Q200"] = entity
+
+	elements := []overpassElement{
+		wikiElement(map[string]string{"name": "A", "wikidata": "Q200"}),
+		wikiElement(map[string]string{"name": "B", "wikidata": "Q200", "phone": "+7 999 000-00-00"}),
+	}
+	if err := api.enricher().Enrich(context.Background(), elements); err != nil {
+		t.Fatalf("Enrich: %v", err)
+	}
+	if got := elements[0].Tags["phone"]; got != "+7 831 123-45-67" {
+		t.Errorf("wikidata phone = %q", got)
+	}
+	if got := elements[1].Tags["phone"]; got != "+7 999 000-00-00" {
+		t.Errorf("existing phone was replaced: %q", got)
 	}
 }
 

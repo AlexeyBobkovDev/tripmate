@@ -10,10 +10,10 @@ import (
 	"github.com/AlexeyBobkovDev/tripmate/services/places_import/internal/core/domain"
 )
 
-// defaultCurrency is assumed for a free place whose charge tag carries no
-// usable currency, because place_ticket_prices requires a currency even for
-// free prices. It matches the Russian market the importer targets.
-const defaultCurrency = "RUB"
+// defaultTicketCurrency is assumed for a free place whose charge tag carries
+// no usable currency, because place_ticket_prices requires a currency even for
+// free prices.
+const defaultTicketCurrency = "RUB"
 
 // chargePattern splits an OSM charge value into a decimal amount and the
 // remaining currency token, for example "300 RUB", "10.50€" or "300".
@@ -21,17 +21,21 @@ var chargePattern = regexp.MustCompile(`^([0-9]+(?:[.,][0-9]{1,2})?)(.*)$`)
 
 // currencyCodes maps the tokens contributors write to ISO 4217 codes.
 var currencyCodes = map[string]string{
-	"rub": defaultCurrency, "rur": defaultCurrency, "руб": defaultCurrency, "руб.": defaultCurrency, "₽": defaultCurrency,
+	"rub": defaultTicketCurrency, "rur": defaultTicketCurrency, "руб": defaultTicketCurrency, "руб.": defaultTicketCurrency, "₽": defaultTicketCurrency,
 	"eur": "EUR", "€": "EUR",
 	"usd": "USD", "$": "USD",
 }
 
 // ticketPricesFor maps the OSM fee and charge tags onto an adult ticket price
-// row. The amount is converted to minor units (kopecks), and the row is
-// verified at the upstream timestamp. It returns nothing when the price
-// cannot be represented faithfully: a paid place without a parseable amount
-// or currency, or a malformed amount.
-func ticketPricesFor(tags map[string]string, sourceURL string, verifiedAt time.Time) []domain.TicketPrice {
+// row. The amount is converted to minor units (hundredths), and the row is
+// verified at the upstream timestamp. fallbackCurrency is used for a free
+// place whose charge tag carries no currency; empty means RUB. It returns
+// nothing when the price cannot be represented faithfully: a paid place
+// without a parseable amount or currency, or a malformed amount.
+func ticketPricesFor(tags map[string]string, sourceURL string, verifiedAt time.Time, fallbackCurrency string) []domain.TicketPrice {
+	if fallbackCurrency == "" {
+		fallbackCurrency = defaultTicketCurrency
+	}
 	fee := strings.ToLower(strings.TrimSpace(tags["fee"]))
 	amount, currency, chargeOK := parseCharge(tags["charge"])
 
@@ -45,7 +49,7 @@ func ticketPricesFor(tags map[string]string, sourceURL string, verifiedAt time.T
 	switch {
 	case fee == "no":
 		if currency == "" {
-			currency = defaultCurrency
+			currency = fallbackCurrency
 		}
 		zero := int64(0)
 		price.PriceStatus = domain.PriceStatusFree

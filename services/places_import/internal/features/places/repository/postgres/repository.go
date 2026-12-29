@@ -154,8 +154,8 @@ WHERE s.provider = $1 AND s.external_type = $2 AND s.external_id = $3`,
 	return &source, nil
 }
 
-// MatchPlaceByName returns the nearest place with the same name within 150
-// meters of the coordinates in the city, or nil when none exists.
+// MatchPlaceByName returns the nearest place with the same name (ignoring case)
+// within 150 meters of the coordinates in the city, or nil when none exists.
 func (r *Repository) MatchPlaceByName(
 	ctx context.Context,
 	cityID int64,
@@ -170,7 +170,7 @@ func (r *Repository) MatchPlaceByName(
 SELECT id, name, ST_Y(location::geometry), ST_X(location::geometry)
 FROM route_generator.places
 WHERE city_id = $1
-  AND name = $2
+  AND LOWER(name) = LOWER($2)
   AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($3, $4), 4326)::geography, 150)
 ORDER BY ST_Distance(location, ST_SetSRID(ST_MakePoint($3, $4), 4326)::geography)
 LIMIT 1`, cityID, name, coordinates.Longitude, coordinates.Latitude).
@@ -459,15 +459,63 @@ type CleanupCandidate struct {
 	Sources int
 }
 
+// rowsQuerier is the read side shared by a pool and a transaction.
+type rowsQuerier interface {
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+}
+
 // PlacesCreatedAfter finds the places created after since whose every source
 // was synchronized after since: the fingerprint of the rows one import run
-// wrote. When apply is true it deletes them (details and sources cascade) and
-// returns the same list, so the caller can report before and after.
-func (r *Repository) PlacesCreatedAfter(ctx context.Context, since time.Time, apply bool) ([]CleanupCandidate, error) {
+// wrote. When apply is true it deletes them (details and sources cascade) in
+// the same transaction and returns the same list, so the caller can report
+// before and after.
+func (r *Repository) PlacesCreatedAfter(ctx context.Context, since time.Time, apply bool) (candidates []CleanupCandidate, err error) {
 	ctx, cancel := r.opCtx(ctx)
 	defer cancel()
 
-	rows, err := r.pool.Query(ctx, `
+	if !apply {
+		return r.placesCreatedAfter(ctx, r.pool, since)
+	}
+
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("begin cleanup transaction: %w", err)
+	}
+	defer func() {
+		if err != nil {
+			if rollbackErr := tx.Rollback(ctx); rollbackErr != nil {
+				err = errors.Join(err, rollbackErr)
+			}
+		}
+	}()
+
+	candidates, err = r.placesCreatedAfter(ctx, tx, since)
+	if err != nil {
+		return nil, err
+	}
+	if len(candidates) > 0 {
+		ids := make([]int64, 0, len(candidates))
+		for _, candidate := range candidates {
+			ids = append(ids, candidate.ID)
+		}
+		if _, err = tx.Exec(ctx, `DELETE FROM route_generator.places WHERE id = ANY($1)`, ids); err != nil {
+			return nil, fmt.Errorf("delete places %v: %w", ids, err)
+		}
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("commit cleanup transaction: %w", err)
+	}
+	return candidates, nil
+}
+
+// placesCreatedAfter runs the cleanup candidate query on a pool or a
+// transaction.
+func (r *Repository) placesCreatedAfter(
+	ctx context.Context,
+	queryer rowsQuerier,
+	since time.Time,
+) ([]CleanupCandidate, error) {
+	rows, err := queryer.Query(ctx, `
 SELECT p.id, p.name, COUNT(s.id)
 FROM route_generator.places AS p
 JOIN route_generator.place_sources AS s ON s.place_id = p.id
@@ -485,17 +533,6 @@ ORDER BY p.id`, since)
 	})
 	if collectErr != nil {
 		return nil, fmt.Errorf("collect places created after %s: %w", since.Format(time.RFC3339), collectErr)
-	}
-	if !apply || len(candidates) == 0 {
-		return candidates, nil
-	}
-
-	ids := make([]int64, 0, len(candidates))
-	for _, candidate := range candidates {
-		ids = append(ids, candidate.ID)
-	}
-	if _, err := r.exec(ctx, `DELETE FROM route_generator.places WHERE id = ANY($1)`, ids); err != nil {
-		return nil, fmt.Errorf("delete places %v: %w", ids, err)
 	}
 	return candidates, nil
 }

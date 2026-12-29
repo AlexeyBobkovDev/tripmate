@@ -1,6 +1,7 @@
 package places_osm_provider
 
 import (
+	"maps"
 	"math"
 	"strings"
 	"testing"
@@ -198,6 +199,54 @@ func TestMapElement(t *testing.T) {
 			wantDescription: "Парк в городе Nizhny Novgorod.",
 			wantOK:          true,
 		},
+		{
+			name: "theme park is entertainment",
+			element: overpassElement{
+				Type: "node", ID: 18, Lat: 56.3, Lon: 44.0,
+				Tags: map[string]string{"name": "Парк развлечений", "tourism": "theme_park"},
+			},
+			wantName:        "Парк развлечений",
+			wantCategories:  []domain.Category{domain.CategoryEntertainment},
+			wantInterests:   []domain.Interest{domain.InterestNature},
+			wantType:        domain.PlaceTypeExterior,
+			wantAddress:     city,
+			wantStatus:      domain.OpeningHoursStatusUnknown,
+			wantDuration:    120,
+			wantDescription: "Развлечения в городе Nizhny Novgorod.",
+			wantOK:          true,
+		},
+		{
+			name: "stadium is a sports venue",
+			element: overpassElement{
+				Type: "node", ID: 19, Lat: 56.3, Lon: 44.0,
+				Tags: map[string]string{"name": "Стадион", "leisure": "stadium"},
+			},
+			wantName:        "Стадион",
+			wantCategories:  []domain.Category{domain.CategorySports},
+			wantInterests:   []domain.Interest{domain.InterestArchitecture},
+			wantType:        domain.PlaceTypeExterior,
+			wantAddress:     city,
+			wantStatus:      domain.OpeningHoursStatusUnknown,
+			wantDuration:    60,
+			wantDescription: "Спорт в городе Nizhny Novgorod.",
+			wantOK:          true,
+		},
+		{
+			name: "concert hall is an event venue",
+			element: overpassElement{
+				Type: "node", ID: 20, Lat: 56.3, Lon: 44.0,
+				Tags: map[string]string{"name": "Концертный зал", "amenity": "concert_hall"},
+			},
+			wantName:        "Концертный зал",
+			wantCategories:  []domain.Category{domain.CategoryEventVenue},
+			wantInterests:   []domain.Interest{domain.InterestArchitecture},
+			wantType:        domain.PlaceTypeInterior,
+			wantAddress:     city,
+			wantStatus:      domain.OpeningHoursStatusUnknown,
+			wantDuration:    120,
+			wantDescription: "Площадка для событий в городе Nizhny Novgorod.",
+			wantOK:          true,
+		},
 	}
 
 	for _, tt := range tests {
@@ -279,7 +328,7 @@ func TestMapElement_DropReasons(t *testing.T) {
 			name: "unmapped category",
 			element: overpassElement{
 				Type: "node", ID: 5, Lat: 56.3, Lon: 44.0,
-				Tags: map[string]string{"name": "Парк развлечений", "tourism": "theme_park"},
+				Tags: map[string]string{"name": "Гостиница", "tourism": "hotel"},
 			},
 			wantReason: dropReasonNoCategory,
 		},
@@ -297,7 +346,7 @@ func TestMapElement_DropReasons(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			_, reason, ok := mapElement(tt.element, city, fixedNow)
+			_, reason, ok := Mapper{}.MapElement(tt.element, city, fixedNow)
 
 			require.False(t, ok)
 			assert.Equal(t, tt.wantReason, reason)
@@ -380,7 +429,7 @@ func FuzzNormalizePhone(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, raw string) {
-		phone := normalizePhone(raw)
+		phone := normalizePhone(raw, "")
 		if phone == nil {
 			return
 		}
@@ -439,6 +488,137 @@ func parseTagPairs(raw string) map[string]string {
 		tags[key] = value
 	}
 	return tags
+}
+
+func TestMapper_Language(t *testing.T) {
+	t.Parallel()
+
+	const city = "Berlin"
+	baseTags := map[string]string{
+		"name":           "Berliner Museum",
+		"name:ru":        "Берлинский музей",
+		"name:en":        "Berlin Museum",
+		"description":    "Ein Museum.",
+		"description:ru": "Музей.",
+		"description:en": "A museum.",
+		"tourism":        "museum",
+	}
+	tests := []struct {
+		mapper          Mapper
+		name            string
+		wantName        string
+		wantDescription string
+	}{
+		{name: "zero value prefers Russian", mapper: Mapper{}, wantName: "Берлинский музей", wantDescription: "Музей."},
+		{name: "Russian explicitly", mapper: Mapper{Language: "ru"}, wantName: "Берлинский музей", wantDescription: "Музей."},
+		{name: "English prefers English tags", mapper: Mapper{Language: "en"}, wantName: "Berlin Museum", wantDescription: "A museum."},
+		{name: "unknown language falls back to plain tags", mapper: Mapper{Language: "fr"}, wantName: "Berliner Museum", wantDescription: "Ein Museum."},
+		{name: "local reads only plain tags", mapper: Mapper{Language: "local"}, wantName: "Berliner Museum", wantDescription: "Ein Museum."},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			element := overpassElement{Type: "node", ID: 1, Lat: 52.5, Lon: 13.4, Tags: maps.Clone(baseTags)}
+			place, _, ok := tt.mapper.MapElement(element, city, fixedNow)
+
+			require.True(t, ok)
+			assert.Equal(t, tt.wantName, place.Name)
+			assert.Equal(t, tt.wantDescription, place.Description)
+		})
+	}
+}
+
+func TestMapper_FallbackDescriptionLanguage(t *testing.T) {
+	t.Parallel()
+
+	element := overpassElement{
+		Type: "node", ID: 1, Lat: 52.5, Lon: 13.4,
+		Tags: map[string]string{"name": "Museum", "tourism": "museum"},
+	}
+
+	tests := []struct {
+		mapper Mapper
+		name   string
+		want   string
+	}{
+		{name: "Russian fallback", mapper: Mapper{}, want: "Музей в городе Berlin."},
+		{name: "English fallback", mapper: Mapper{Language: "en"}, want: "Museum in Berlin."},
+		{name: "local fallback is English", mapper: Mapper{Language: "local"}, want: "Museum in Berlin."},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			place, _, ok := tt.mapper.MapElement(element, "Berlin", fixedNow)
+			require.True(t, ok)
+			assert.Equal(t, tt.want, place.Description)
+		})
+	}
+}
+
+func TestMapper_DefaultTicketCurrency(t *testing.T) {
+	t.Parallel()
+
+	element := overpassElement{
+		Type: "node", ID: 1, Lat: 52.5, Lon: 13.4,
+		Tags: map[string]string{"name": "Museum", "tourism": "museum", "fee": "no"},
+	}
+
+	place, _, ok := (Mapper{Currency: "EUR"}).MapElement(element, "Berlin", fixedNow)
+
+	require.True(t, ok)
+	require.Len(t, place.TicketPrices, 1)
+	require.NotNil(t, place.TicketPrices[0].Currency)
+	assert.Equal(t, "EUR", *place.TicketPrices[0].Currency)
+}
+
+func TestCategoryLabels_CoverEveryAllowedCategory(t *testing.T) {
+	t.Parallel()
+
+	for _, language := range []string{defaultLanguage, "en", localLanguage} {
+		labels := categoryLabelsFor(language)
+		for category := range domain.AllowedCategories {
+			assert.NotEmpty(t, labels[category], "language %s is missing a label for %s", language, category)
+		}
+	}
+}
+
+func TestNormalizePhone_CountryCode(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		want        *string
+		name        string
+		raw         string
+		countryCode string
+	}{
+		{name: "default expands Russian 8 prefix", raw: "8 (831) 123-45-67", want: new("+78311234567")},
+		{name: "default expands Russian 7 prefix", raw: "7 (831) 123-45-67", want: new("+78311234567")},
+		{name: "explicit plus is kept", raw: "+44 20 7946 0958", want: new("+442079460958")},
+		{name: "US national with code 1", raw: "(212) 555-1234", countryCode: "1", want: new("+12125551234")},
+		{name: "German national with code 49 drops the trunk zero", raw: "030 12345678", countryCode: "49", want: new("+493012345678")},
+		{name: "country code with a plus is accepted", raw: "020 7946 0958", countryCode: "+44", want: new("+442079460958")},
+		{name: "empty", raw: " ", want: nil},
+		{name: "too short", raw: "12345", countryCode: "1", want: nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			got := normalizePhone(tt.raw, tt.countryCode)
+
+			if tt.want == nil {
+				assert.Nil(t, got)
+				return
+			}
+			require.NotNil(t, got)
+			assert.Equal(t, *tt.want, *got)
+		})
+	}
 }
 
 func BenchmarkMapElement(b *testing.B) {
