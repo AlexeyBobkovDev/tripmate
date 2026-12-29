@@ -22,7 +22,7 @@ func generateItinerary(
 	if len(places) == 0 {
 		return nil, core_errors.ErrInvalidRouteDayStopsAmount
 	}
-	
+
 	date, err := time.Parse(core_consts.Layout, trip.StartDate.Format(core_consts.Layout))
 	if err != nil {
 		return nil, err
