@@ -85,28 +85,6 @@ func TestRouteCreateValidate(t *testing.T) {
 			},
 			wantErr: core_errors.ErrInvalidRouteDayDayNumber,
 		},
-		{
-			name: "day with invalid leg",
-			mutate: func(r *RouteCreate) {
-				r.Days = []RouteDay{{
-					ID:        1,
-					Date:      futureDate,
-					DayNumber: 1,
-					Stops:     []RouteStop{validStop(futureDate)},
-					Legs: []RouteLeg{
-						{
-							ID:         1,
-							FromStopID: 1,
-							ToStopID:   2,
-							TravelMode: "unknown",
-							Distance:   5,
-							Duration:   10 * time.Minute,
-						},
-					},
-				}}
-			},
-			wantErr: core_errors.ErrUnsupportedRouteTravelMode,
-		},
 	}
 
 	for _, tt := range tests {

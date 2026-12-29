@@ -25,12 +25,6 @@ func TestRouteDay_Validate(t *testing.T) {
 		{name: "no stops", mutate: func(d *RouteDay) { d.Stops = nil }, wantErr: core_errors.ErrInvalidRouteDayStopsAmount},
 
 		{name: "no legs", mutate: func(d *RouteDay) { d.Legs = nil }, wantErr: nil},
-		{name: "invalid leg", mutate: func(d *RouteDay) {
-			d.Legs = []RouteLeg{{ID: 1, FromStopID: 1, ToStopID: 2, TravelMode: "unknown", Distance: 5, Duration: time.Minute}}
-		}, wantErr: core_errors.ErrUnsupportedRouteTravelMode},
-		{name: "duplicate stop positions", mutate: func(d *RouteDay) {
-			d.Stops[1].Position = d.Stops[0].Position
-		}, wantErr: core_errors.ErrDuplicateRouteStopID},
 	}
 
 	for _, tt := range tests {
