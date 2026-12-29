@@ -26,9 +26,22 @@ WHERE owner_id=$1
 	AND deleted_at IS NULL;
 `
 
-// DeleteUser soft-deletes userID and all of the user's active trips in one
-// transaction. It returns ErrNotFound when the user does not exist. The change
-// is committed only on success.
+const deleteRoutesQuery = `
+UPDATE app.routes
+SET deleted_at=NOW(),
+	updated_at = NOW(),
+	version = version + 1
+WHERE trip_id IN (
+	SELECT id
+	FROM app.trips
+	WHERE owner_id=$1
+	)
+	AND deleted_at IS NULL;
+`
+
+// DeleteUser soft-deletes userID, all of the user's active trips, and the
+// routes of those trips in one transaction. It returns ErrNotFound when the
+// user does not exist. The change is committed only on success.
 func (s *UsersRepository) DeleteUser(
 	ctx context.Context,
 	userID int64,
@@ -61,6 +74,11 @@ func (s *UsersRepository) DeleteUser(
 	_, err = tx.Exec(ctx, deleteTripsQuery, userID)
 	if err != nil {
 		return fmt.Errorf("update trip deleted_at field: %w", err)
+	}
+
+	_, err = tx.Exec(ctx, deleteRoutesQuery, userID)
+	if err != nil {
+		return fmt.Errorf("update route deleted_at field: %w", err)
 	}
 
 	return nil

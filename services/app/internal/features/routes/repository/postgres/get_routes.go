@@ -18,11 +18,13 @@ SELECT id,
 	updated_at
 FROM app.routes
 WHERE trip_id=$1
+	AND deleted_at IS NULL
 ORDER BY id;
 `
 
-// GetRoutes loads every route of tripID with full details, ordered by ID. It
-// returns a nil slice when the trip has no routes.
+// GetRoutes loads every active route of tripID with full details, ordered by
+// ID. Soft-deleted routes are skipped. It returns a nil slice when the trip
+// has no active routes.
 func (r *RoutesRepository) GetRoutes(
 	ctx context.Context,
 	tripID int64,

@@ -9,14 +9,27 @@ import (
 )
 
 const deleteTripQuery = `
-DELETE FROM app.trips
+UPDATE app.trips
+SET deleted_at = NOW(),
+	updated_at = NOW(),
+	version = version + 1
 WHERE owner_id=$1
 	AND id=$2
 	AND deleted_at IS NULL;
 `
 
-// DeleteTrip removes tripID of ownerID. It returns ErrNotFound when no such
-// active trip exists. The deletion is committed only on success.
+const deleteRoutesQuery = `
+UPDATE app.routes
+SET deleted_at=NOW(),
+	updated_at = NOW(),
+	version = version + 1
+WHERE trip_id = $1
+	AND deleted_at IS NULL;
+`
+
+// DeleteTrip soft-deletes tripID of ownerID together with the routes of that
+// trip. It returns ErrNotFound when no such active trip exists. The deletion
+// is committed only on success.
 func (s *TripsRepository) DeleteTrip(
 	ctx context.Context,
 	ownerID int64,
@@ -41,10 +54,15 @@ func (s *TripsRepository) DeleteTrip(
 
 	cmdTag, err := tx.Exec(ctx, deleteTripQuery, ownerID, tripID)
 	if err != nil {
-		return fmt.Errorf("delete trip row: %w", err)
+		return fmt.Errorf("update trip deleted_at field: %w", err)
 	}
 	if cmdTag.RowsAffected() == 0 {
 		return fmt.Errorf("the trip %d does not exist: %w", tripID, core_errors.ErrNotFound)
+	}
+
+	_, err = tx.Exec(ctx, deleteRoutesQuery, tripID)
+	if err != nil {
+		return fmt.Errorf("update route deleted_at field: %w", err)
 	}
 
 	return nil

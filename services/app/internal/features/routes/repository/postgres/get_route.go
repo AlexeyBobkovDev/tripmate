@@ -21,7 +21,9 @@ SELECT id,
 	created_at,
 	updated_at
 FROM app.routes
-WHERE trip_id=$1 AND id=$2
+WHERE trip_id=$1
+	AND id=$2
+	AND deleted_at IS NULL
 ORDER BY id;
 `
 
@@ -77,7 +79,8 @@ WHERE route_stop_id=$1;
 `
 
 // GetRoute loads route routeID of tripID with all its days, stops, opening
-// hours, and legs. It returns ErrNotFound when the route does not exist.
+// hours, and legs. It returns ErrNotFound when the route does not exist or is
+// soft-deleted.
 func (r *RoutesRepository) GetRoute(
 	ctx context.Context,
 	tripID int64,

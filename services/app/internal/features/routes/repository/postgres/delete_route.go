@@ -9,12 +9,19 @@ import (
 )
 
 const deleteRouteQuery = `
-DELETE FROM app.routes
-WHERE trip_id=$1 AND id=$2;
+UPDATE app.routes
+SET deleted_at=NOW(),
+	updated_at = NOW(),
+	version = version + 1
+WHERE trip_id=$1
+	AND id=$2
+	AND deleted_at IS NULL;
 `
 
-// DeleteRoute removes route routeID of tripID. It returns ErrNotFound when no
-// such route exists. The deletion is committed only on success.
+// DeleteRoute soft-deletes route routeID of tripID. Its days, stops, and legs
+// stay stored but are no longer reachable through route reads. It returns
+// ErrNotFound when no such active route exists. The deletion is committed only
+// on success.
 func (r *RoutesRepository) DeleteRoute(
 	ctx context.Context,
 	tripID int64,
@@ -44,7 +51,7 @@ func (r *RoutesRepository) DeleteRoute(
 		routeID,
 	)
 	if err != nil {
-		return fmt.Errorf("delete route row: %w", err)
+		return fmt.Errorf("update route deleted_at field: %w", err)
 	}
 	if cmdTag.RowsAffected() == 0 {
 		return fmt.Errorf("the route %d does not exist: %w", routeID, core_errors.ErrNotFound)
