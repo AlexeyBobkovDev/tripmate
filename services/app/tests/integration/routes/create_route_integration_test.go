@@ -223,11 +223,9 @@ func TestRoutesService_CreateRoute_Integration_PersistsOpenWorkingHours(t *testi
 	assert.False(t, persistedIsClosed)
 }
 
-// BUG(T12): workingHoursDomainFromDTO only copies entries where both opens_at
-// and closes_at are set. A closed day (both NULL, is_closed = true) is silently
-// turned into an empty WorkingHours and is then either dropped or rejected by
-// the database CHECK constraint.
-func TestRoutesService_CreateRoute_Integration_PersistsClosedWorkingHours_Bug12(t *testing.T) {
+// A closed day (both times NULL, is_closed = true) must keep its is_closed flag:
+// dropping it loses the entry or violates the database CHECK constraint.
+func TestRoutesService_CreateRoute_Integration_PersistsClosedWorkingHours(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 

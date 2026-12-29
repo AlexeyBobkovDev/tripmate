@@ -220,10 +220,10 @@ func TestRoutesTransportHTTP_CreateRoute_E2E_RejectsMultiDayGeneratedRoute(t *te
 	assert.Empty(t, routes, "a rejected multi-day route must not be persisted")
 }
 
-// BUG(T14): a closed working-hours entry loses its is_closed flag and later
-// violates the opening_hours CHECK constraint, so a perfectly valid generated
-// route cannot be saved.
-func TestRoutesTransportHTTP_CreateRoute_E2E_PersistsClosedWorkingHours_Bug14(t *testing.T) {
+// A closed working-hours entry must keep its is_closed flag instead of
+// violating the opening_hours CHECK constraint, so a valid generated route can
+// be saved.
+func TestRoutesTransportHTTP_CreateRoute_E2E_PersistsClosedWorkingHours(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 

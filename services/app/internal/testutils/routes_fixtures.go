@@ -11,6 +11,8 @@ import (
 	route_generator_common_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1"
 )
 
+// RouteGeneratorResponseTest returns a one-day route generator response starting
+// on startDate, with two stops and one leg. TripMate only supports one-day trips.
 func RouteGeneratorResponseTest(
 	startDate time.Time,
 ) *route_generator_api_v1.GenerateRouteResponse {

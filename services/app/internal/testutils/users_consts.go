@@ -1,5 +1,6 @@
 package testutils
 
+// Shared values for user fixtures and request bodies.
 var (
 	TestName        = "Name"
 	TestSurname     = "Surname"

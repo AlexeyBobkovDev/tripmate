@@ -33,6 +33,8 @@ func UpdatedAtTest() time.Time {
 	)
 }
 
+// UserCreateTest returns a valid user creation payload built from the shared
+// user constants.
 func UserCreateTest() domain.UserCreate {
 	birthDate := BirthDateTest()
 	return domain.UserCreate{
@@ -46,6 +48,7 @@ func UserCreateTest() domain.UserCreate {
 	}
 }
 
+// UserTest returns a valid persisted user fixture.
 func UserTest() domain.User {
 	birthDate := BirthDateTest()
 	return domain.User{
@@ -64,6 +67,7 @@ func UserTest() domain.User {
 	}
 }
 
+// UserPatchTest returns a patch that sets every user profile field.
 func UserPatchTest() domain.UserPatch {
 	birthDate := BirthDateTest()
 
@@ -79,6 +83,7 @@ func UserPatchTest() domain.UserPatch {
 	}
 }
 
+// PatchRequestBodyTest returns a JSON patch body matching UserPatchTest.
 func PatchRequestBodyTest() *strings.Reader {
 	body := fmt.Sprintf(
 		`

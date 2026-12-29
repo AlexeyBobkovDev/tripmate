@@ -11,6 +11,7 @@ const (
 	rubCurrency = "RUB"
 )
 
+// TripTest returns a valid persisted trip fixture.
 func TripTest() domain.Trip {
 	startDate := time.Date(2026, time.November, 14, 0, 0, 0, 0, time.UTC)
 	endDate := startDate
@@ -51,6 +52,7 @@ func TripTest() domain.Trip {
 	}
 }
 
+// TripPatchTest returns a patch that changes only the trip name.
 func TripPatchTest() domain.TripPatch {
 	name := "Updated Trip Name"
 
@@ -71,6 +73,8 @@ func TripPatchTest() domain.TripPatch {
 	return *tp
 }
 
+// TripCreateTest returns a valid creation payload for ownerID with a future
+// single-day date range.
 func TripCreateTest(ownerID int64, name string) *domain.TripCreate {
 	startDate := time.Date(time.Now().Year()+1, time.March, 10, 0, 0, 0, 0, time.UTC)
 	endDate := startDate
