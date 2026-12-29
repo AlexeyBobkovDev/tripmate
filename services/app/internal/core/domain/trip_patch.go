@@ -67,14 +67,22 @@ func (t *TripPatch) Validate() error {
 	if err := validateNullable(t.Budget, validateBudget); err != nil {
 		return err
 	}
-	if err := validateNullable(t.Interests, validateInterests); err != nil {
+	if err := validatePatchedInterests(t.Interests); err != nil {
 		return err
-	}
-	if t.Interests.Set && len(*t.Interests.Value) == 0 {
-		return core_errors.ErrInvalidInterest
 	}
 	if err := validateNullable(t.TimeZone, validateTimeZone); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func validatePatchedInterests(interests Nullable[[]Interest]) error {
+	if err := validateNullable(interests, validateInterests); err != nil {
+		return err
+	}
+	if interests.Set && len(*interests.Value) == 0 {
+		return core_errors.ErrInvalidInterest
 	}
 
 	return nil

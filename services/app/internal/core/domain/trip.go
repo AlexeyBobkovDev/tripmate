@@ -149,15 +149,9 @@ func (t *Trip) ApplyPatch(patch *TripPatch) error {
 		return core_errors.ErrDifferentVersions
 	}
 
-	if patch.Name.Set {
-		tmp.Name = *patch.Name.Value
-	}
-	if patch.PlanningArea.Set {
-		tmp.PlanningArea = *patch.PlanningArea.Value
-	}
-	if patch.StartCoordinates.Set {
-		tmp.StartCoordinates = *patch.StartCoordinates.Value
-	}
+	applyNullable(&tmp.Name, patch.Name)
+	applyNullable(&tmp.PlanningArea, patch.PlanningArea)
+	applyNullable(&tmp.StartCoordinates, patch.StartCoordinates)
 	if patch.StartDate.Set {
 		tmp.StartDate = *patch.StartDate.Value
 		if err := tmp.validateStartDate(); err != nil {
@@ -170,21 +164,11 @@ func (t *Trip) ApplyPatch(patch *TripPatch) error {
 			return err
 		}
 	}
-	if patch.DailySchedule.Set {
-		tmp.DailySchedule = *patch.DailySchedule.Value
-	}
-	if patch.MealRequirements.Set {
-		tmp.MealRequirements = *patch.MealRequirements.Value
-	}
-	if patch.Budget.Set {
-		tmp.Budget = *patch.Budget.Value
-	}
-	if patch.Interests.Set {
-		tmp.Interests = *patch.Interests.Value
-	}
-	if patch.TimeZone.Set {
-		tmp.TimeZone = *patch.TimeZone.Value
-	}
+	applyNullable(&tmp.DailySchedule, patch.DailySchedule)
+	applyNullable(&tmp.MealRequirements, patch.MealRequirements)
+	applyNullable(&tmp.Budget, patch.Budget)
+	applyNullable(&tmp.Interests, patch.Interests)
+	applyNullable(&tmp.TimeZone, patch.TimeZone)
 
 	if err := tmp.validateBase(); err != nil {
 		return fmt.Errorf("validate patched trip: %w", err)
@@ -193,6 +177,12 @@ func (t *Trip) ApplyPatch(patch *TripPatch) error {
 	*t = tmp
 
 	return nil
+}
+
+func applyNullable[T any](dst *T, field Nullable[T]) {
+	if field.Set {
+		*dst = *field.Value
+	}
 }
 
 // NewTrip builds a Trip from persisted fields, including its identity,
