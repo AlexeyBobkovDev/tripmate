@@ -279,10 +279,11 @@ func TestGenerateRouteGRPCTransport_RejectsMissingMessageFields(t *testing.T) {
 		}
 	})
 
-	// BUG(T7): start_coordinates, daily_schedule and budget have no buf.validate
-	// rules, so validation lets them through and convertTripDTOToDomain
-	// dereferences nil. A malformed request must yield InvalidArgument, not a
-	// panic (or an Internal error from the recovery interceptor).
+	// Known defect: start_coordinates, daily_schedule and budget have no
+	// buf.validate rules, so validation lets them through and
+	// convertTripDTOToDomain dereferences nil. A malformed request must yield
+	// InvalidArgument, not a panic (or an Internal error from the recovery
+	// interceptor).
 	t.Run("missing nested messages are rejected instead of panicking", func(t *testing.T) {
 		tests := []struct {
 			mutate func(*route_generator_api_v1.GenerateRouteRequest)
