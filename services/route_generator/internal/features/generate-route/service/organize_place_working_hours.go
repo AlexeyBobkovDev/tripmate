@@ -1,6 +1,7 @@
 package generate_route_service
 
 import (
+	"fmt"
 	"sort"
 	"time"
 
@@ -116,10 +117,14 @@ func organizeWorkingHours(
 	workingHours := make([]domain.WorkingHours, 0, len(openingHoursMap))
 	for _, date := range dates {
 		for _, openingHour := range openingHoursMap[date] {
-			workingHours = append(workingHours, domain.WorkingHours{
+			wh := domain.WorkingHours{
 				Date:         keyToDate(date, location),
 				OpeningHours: openingHour,
-			})
+			}
+			if err := wh.Validate(); err != nil {
+				return nil, fmt.Errorf("validate working hours: %w", err)
+			}
+			workingHours = append(workingHours, wh)
 		}
 	}
 

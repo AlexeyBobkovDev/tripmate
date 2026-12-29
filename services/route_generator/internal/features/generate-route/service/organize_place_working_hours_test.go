@@ -213,7 +213,7 @@ func TestOrganizeWorkingHours(t *testing.T) {
 		assert.Empty(t, workingHours)
 	})
 
-	t.Run("closing time may be nil and is preserved", func(t *testing.T) {
+	t.Run("closing time may not be nil", func(t *testing.T) {
 		workingHours, err := organizeWorkingHours(
 			monday,
 			monday,
@@ -224,11 +224,8 @@ func TestOrganizeWorkingHours(t *testing.T) {
 			nil,
 		)
 
-		require.NoError(t, err)
-		require.Len(t, workingHours, 1)
-		require.NotNil(t, workingHours[0].OpensAt)
-		assert.Equal(t, 9, *workingHours[0].OpensAt)
-		assert.Nil(t, workingHours[0].ClosesAt)
+		require.ErrorIs(t, err, core_errors.ErrInvalidWorkingHoursData)
+		assert.Nil(t, workingHours)
 	})
 }
 
@@ -573,10 +570,10 @@ func TestOrganizePlacesWorkingHours(t *testing.T) {
 	})
 }
 
-// BUG(T10b): the "unknown" opening-hours status is a first-class domain value,
-// but organizePlacesWorkingHours treats it as an unsupported status and aborts
-// the whole route. Unknown hours must behave like unrestricted hours.
-func TestOrganizePlacesWorkingHours_UnknownStatusIsAccepted_Bug10b(t *testing.T) {
+// Known defect: the "unknown" opening-hours status is a first-class domain
+// value, but organizePlacesWorkingHours treats it as unsupported and aborts the
+// whole route. Unknown hours must behave like unrestricted hours.
+func TestOrganizePlacesWorkingHours_UnknownStatusIsAccepted(t *testing.T) {
 	date := time.Date(2030, time.May, 6, 12, 0, 0, 0, time.UTC)
 	places := []generate_route_dto.PlaceRecord{
 		{
