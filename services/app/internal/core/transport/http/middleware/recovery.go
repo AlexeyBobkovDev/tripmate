@@ -14,8 +14,9 @@ import (
 func RecoveryMiddleware() Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
 			defer func() {
-				logger := core_logger.FromContext(r.Context())
+				logger := core_logger.FromContext(ctx)
 
 				if p := recover(); p != nil {
 					logger.Error(
