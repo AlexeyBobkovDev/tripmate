@@ -265,3 +265,47 @@ func TestTripsTransportHTTP_PatchTrip_MealRequirementsSetToNull(t *testing.T) {
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 }
+
+func TestTripsTransportHTTP_PatchTrip_InterestsCannotBeCleared(t *testing.T) {
+	tests := []struct {
+		name string
+		body string
+	}{
+		{
+			name: "empty interests",
+			body: `{
+				"version": 1,
+				"interests": []
+			}`,
+		},
+		{
+			name: "null interests",
+			body: `{
+				"version": 1,
+				"interests": null
+			}`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			mockService := mocks.NewMockTripsService(ctrl)
+			handler := NewTripsHTTPHandler(mockService)
+
+			mockService.EXPECT().
+				PatchTrip(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+				Times(0)
+
+			rec, req := testutils.SetupHTTP(t, http.MethodPatch, "/trips/1/1", strings.NewReader(tt.body))
+			req.SetPathValue("ownerID", "1")
+			req.SetPathValue("tripID", "1")
+
+			req = withTestLogger(t, req)
+
+			handler.PatchTrip(rec, req)
+
+			assert.Equal(t, http.StatusBadRequest, rec.Code)
+		})
+	}
+}

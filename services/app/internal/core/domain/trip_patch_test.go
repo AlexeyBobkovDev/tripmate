@@ -177,6 +177,15 @@ func TestTripPatch_Validate(t *testing.T) {
 			wantErr: core_errors.ErrUnsupportedInterest,
 		},
 		{
+			name: "invalid interests - empty list",
+			patch: TripPatch{
+				OwnerID:   1,
+				Version:   1,
+				Interests: Nullable[[]Interest]{Value: &[][]Interest{{}}[0], Set: true},
+			},
+			wantErr: core_errors.ErrInvalidInterest,
+		},
+		{
 			name: "invalid time zone",
 			patch: TripPatch{
 				OwnerID:  1,
@@ -388,6 +397,39 @@ func TestTrip_ApplyPatch_LeavesTripUntouchedOnInvalidPatch(t *testing.T) {
 	err := trip.ApplyPatch(patch)
 	require.Error(t, err)
 
+	assert.Equal(t, before, *trip,
+		"a failed patch must not modify any field of the trip, including Version")
+}
+
+func TestTrip_ApplyPatch_RejectsEmptyInterests(t *testing.T) {
+	createdAt := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+	trip := &Trip{
+		ID:               7,
+		OwnerID:          3,
+		Version:          2,
+		Name:             "Trip to Moscow",
+		PlanningArea:     "Moscow",
+		StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+		StartDate:        time.Date(2035, time.October, 1, 0, 0, 0, 0, time.UTC),
+		EndDate:          time.Date(2035, time.October, 1, 0, 0, 0, 0, time.UTC),
+		DailySchedule:    DailySchedule{StartTime: "09:00", EndTime: "18:00"},
+		MealRequirements: []MealRequirement{},
+		Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
+		Interests:        []Interest{InterestHistory},
+		TimeZone:         "Europe/Moscow",
+		CreatedAt:        createdAt,
+		UpdatedAt:        createdAt,
+	}
+	before := *trip
+	emptyInterests := []Interest{}
+	patch := &TripPatch{
+		OwnerID:   3,
+		Version:   2,
+		Interests: Nullable[[]Interest]{Value: &emptyInterests, Set: true},
+	}
+
+	err := trip.ApplyPatch(patch)
+	require.ErrorIs(t, err, core_errors.ErrInvalidInterest)
 	assert.Equal(t, before, *trip,
 		"a failed patch must not modify any field of the trip, including Version")
 }

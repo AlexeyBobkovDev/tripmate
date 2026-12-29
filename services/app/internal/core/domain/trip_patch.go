@@ -70,6 +70,9 @@ func (t *TripPatch) Validate() error {
 	if err := validateNullable(t.Interests, validateInterests); err != nil {
 		return err
 	}
+	if t.Interests.Set && len(*t.Interests.Value) == 0 {
+		return core_errors.ErrInvalidInterest
+	}
 	if err := validateNullable(t.TimeZone, validateTimeZone); err != nil {
 		return err
 	}

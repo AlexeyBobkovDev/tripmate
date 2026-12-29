@@ -40,12 +40,18 @@ type PatchTripRequest struct {
 }
 
 // Validate checks that set date fields are non-null and use the 2006-01-02
-// layout. It returns ErrNilPatchTripRequest for a nil receiver,
+// layout, and that set interests are non-null and non-empty. It returns
+// ErrNilPatchTripRequest for a nil receiver, ErrInvalidInterest,
 // ErrInvalidTripStartDate, or ErrInvalidTripEndDate.
 func (request *PatchTripRequest) Validate() error {
 	if request == nil {
 		return core_errors.ErrNilPatchTripRequest
 	}
+
+	if request.Interests.Set && (request.Interests.Value == nil || len(*request.Interests.Value) == 0) {
+		return core_errors.ErrInvalidInterest
+	}
+
 	if request.StartDate.Set {
 		if request.StartDate.Value == nil {
 			return core_errors.ErrInvalidTripStartDate

@@ -72,6 +72,46 @@ func TestPatchTripRequest_Validate(t *testing.T) {
 		require.ErrorIs(t, err, core_errors.ErrInvalidTripEndDate)
 	})
 
+	t.Run("returns nil when interests are valid", func(t *testing.T) {
+		request := PatchTripRequest{
+			Interests: core_http_types.Nullable[[]domain.Interest]{
+				Value: &[]domain.Interest{domain.InterestHistory},
+				Set:   true,
+			},
+		}
+
+		require.NoError(t, request.Validate())
+	})
+
+	t.Run("returns nil when interests are not set", func(t *testing.T) {
+		request := PatchTripRequest{}
+
+		require.NoError(t, request.Validate())
+	})
+
+	t.Run("returns invalid interest error when interests are empty", func(t *testing.T) {
+		request := PatchTripRequest{
+			Interests: core_http_types.Nullable[[]domain.Interest]{
+				Value: &[]domain.Interest{},
+				Set:   true,
+			},
+		}
+
+		err := request.Validate()
+
+		require.ErrorIs(t, err, core_errors.ErrInvalidInterest)
+	})
+
+	t.Run("returns invalid interest error when interests are set to null", func(t *testing.T) {
+		request := PatchTripRequest{
+			Interests: core_http_types.Nullable[[]domain.Interest]{Value: nil, Set: true},
+		}
+
+		err := request.Validate()
+
+		require.ErrorIs(t, err, core_errors.ErrInvalidInterest)
+	})
+
 	t.Run("nil request returns nil request error", func(t *testing.T) {
 		var request *PatchTripRequest
 

@@ -1,17 +1,24 @@
 package routes_service
 
 import (
+	"fmt"
+
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	route_generator_api_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/api/v1"
 	route_generator_common_v1 "github.com/AlexeyBobkovDev/tripmate/contracts/gen/go/tripmate/route_generator/common/v1"
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 )
 
 // tripDomainToDTO maps a stored trip to the route generator request. It returns
-// an error when a schedule time cannot be parsed.
+// an error when a schedule time cannot be parsed or the trip has no interests.
 func tripDomainToDTO(trip *domain.Trip) (*route_generator_api_v1.GenerateRouteRequest, error) {
+	if len(trip.Interests) == 0 {
+		return nil, fmt.Errorf("trip interests must not be empty: %w", core_errors.ErrBadRequest)
+	}
+
 	dailySchedule, err := dailyScheduleDomainToDTO(trip.DailySchedule)
 	if err != nil {
 		return nil, err
