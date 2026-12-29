@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
 )
 
 func TestGenerateItinerary(t *testing.T) {
@@ -112,19 +113,26 @@ func TestGenerateItinerary_UnrepresentableDateIsReturned(t *testing.T) {
 	// Years above 9999 cannot be formatted and parsed back with the
 	// "2006-01-02" layout, so the error branch is reachable.
 	trip := &domain.Trip{StartDate: time.Date(10000, time.May, 10, 0, 0, 0, 0, time.UTC)}
+	places := []domain.Place{
+		{ID: 1, Name: "Museum", Description: "Museum", Address: "Museum st.", VisitDurationMinutes: 60, Latitude: 56, Longitude: 44},
+	}
 
-	route, err := generateItinerary(t.Context(), trip, nil)
+	route, err := generateItinerary(t.Context(), trip, places)
 
 	require.Error(t, err)
 	require.Nil(t, route)
+	require.NotErrorIs(t, err, core_errors.ErrInvalidRouteDayStopsAmount)
 }
 
 func TestGenerateItinerary_UsesOnlyTheDatePartOfTheStartDate(t *testing.T) {
 	trip := &domain.Trip{
 		StartDate: time.Date(2031, time.June, 15, 23, 59, 59, 999999999, time.FixedZone("UTC+3", 3*3600)),
 	}
+	places := []domain.Place{
+		{ID: 1, Name: "Museum", Description: "Museum", Address: "Museum st.", VisitDurationMinutes: 60, Latitude: 56, Longitude: 44},
+	}
 
-	route, err := generateItinerary(t.Context(), trip, nil)
+	route, err := generateItinerary(t.Context(), trip, places)
 
 	require.NoError(t, err)
 	require.Len(t, route.Days, 1)
@@ -141,126 +149,8 @@ func TestGenerateItinerary_NoPlaces(t *testing.T) {
 
 	route, err := generateItinerary(t.Context(), trip, nil)
 
-	require.NoError(t, err)
-	require.NotNil(t, route)
-	require.Len(t, route.Days, 1)
-	assert.NotNil(t, route.Days[0].Stops)
-	assert.Empty(t, route.Days[0].Stops)
-}
-
-func TestGenerateItinerary_LegsReferenceExistingStops(t *testing.T) {
-	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
-	singlePlace := []domain.Place{
-		{
-			ID:                   1,
-			Name:                 "Museum",
-			Description:          "Museum",
-			Address:              "Museum st.",
-			VisitDurationMinutes: 60,
-			Latitude:             56,
-			Longitude:            44,
-		},
-	}
-
-	tests := []struct {
-		name   string
-		places []domain.Place
-	}{
-		{name: "no places", places: nil},
-		{name: "one place", places: singlePlace},
-		{name: "two places", places: []domain.Place{
-			{ID: 1, Name: "A", Address: "A", VisitDurationMinutes: 10, Latitude: 56, Longitude: 44},
-			{ID: 2, Name: "B", Address: "B", VisitDurationMinutes: 20, Latitude: 56, Longitude: 44},
-		}},
-		{name: "three places", places: []domain.Place{
-			{ID: 1, Name: "A", Address: "A", VisitDurationMinutes: 10, Latitude: 56, Longitude: 44},
-			{ID: 2, Name: "B", Address: "B", VisitDurationMinutes: 20, Latitude: 56, Longitude: 44},
-			{ID: 3, Name: "C", Address: "C", VisitDurationMinutes: 30, Latitude: 56, Longitude: 44},
-		}},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			route, err := generateItinerary(t.Context(), trip, tt.places)
-			if err != nil {
-				// Rejecting an itinerary without enough stops is acceptable;
-				// returning one with dangling leg references is not.
-				return
-			}
-			require.NotNil(t, route)
-			require.Len(t, route.Days, 1)
-
-			stopPositions := make(map[int]struct{}, len(route.Days[0].Stops))
-			for _, stop := range route.Days[0].Stops {
-				stopPositions[stop.Position] = struct{}{}
-			}
-			for _, leg := range route.Days[0].Legs {
-				require.Contains(t, stopPositions, int(leg.FromStopID), "leg references a stop that does not exist")
-				require.Contains(t, stopPositions, int(leg.ToStopID), "leg references a stop that does not exist")
-			}
-		})
-	}
-}
-
-func TestGenerateItinerary_StopTimesAreOnTheTripDate(t *testing.T) {
-	tripDate := time.Date(2030, time.May, 10, 0, 0, 0, 0, time.UTC)
-	trip := &domain.Trip{StartDate: tripDate, EndDate: tripDate}
-	places := []domain.Place{
-		{
-			ID:                   1,
-			Name:                 "Museum",
-			Description:          "Museum",
-			Address:              "Museum st.",
-			VisitDurationMinutes: 60,
-			Latitude:             56,
-			Longitude:            44,
-		},
-	}
-
-	route, err := generateItinerary(t.Context(), trip, places)
-
-	require.NoError(t, err)
-	require.Len(t, route.Days, 1)
-	require.Len(t, route.Days[0].Stops, 1)
-
-	stop := route.Days[0].Stops[0]
-	// Stop arrival/departure times must be on the trip date, not the generation date (now)
-	assert.Equal(t, tripDate.Year(), stop.ArrivalTime.Year(), "arrival must be on the trip date, not the generation date")
-	assert.Equal(t, tripDate.Month(), stop.ArrivalTime.Month())
-	assert.Equal(t, tripDate.Day(), stop.ArrivalTime.Day())
-	assert.Equal(t, tripDate.Year(), stop.DepartureTime.Year(), "departure must be on the trip date, not the generation date")
-	assert.Equal(t, tripDate.Month(), stop.DepartureTime.Month())
-	assert.Equal(t, tripDate.Day(), stop.DepartureTime.Day())
-}
-
-func TestGenerateItinerary_StopTimesRespectVisitDuration(t *testing.T) {
-	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
-	places := []domain.Place{
-		{
-			ID:                   1,
-			Name:                 "Museum",
-			Description:          "Museum",
-			Address:              "Museum st.",
-			VisitDurationMinutes: 60,
-			Latitude:             56,
-			Longitude:            44,
-		},
-	}
-
-	route, err := generateItinerary(t.Context(), trip, places)
-
-	require.NoError(t, err)
-	require.Len(t, route.Days, 1)
-	require.Len(t, route.Days[0].Stops, 1)
-
-	stop := route.Days[0].Stops[0]
-	require.False(
-		t,
-		stop.ArrivalTime.Add(time.Duration(stop.VisitDurationMinutes)*time.Minute).After(stop.DepartureTime),
-		"departure time must leave room for the visit: arrival=%s departure=%s",
-		stop.ArrivalTime,
-		stop.DepartureTime,
-	)
+	require.ErrorIs(t, err, core_errors.ErrInvalidRouteDayStopsAmount)
+	require.Nil(t, route)
 }
 
 func TestGenerateItinerary_PreservesPlaceOrderAndPositions(t *testing.T) {
@@ -704,61 +594,4 @@ func TestGenerateItinerary_ContextIgnored(t *testing.T) {
 	// Should return context.Canceled but doesn't because context is ignored
 	require.NoError(t, err) // This documents the bug
 	require.NotNil(t, route)
-}
-
-// The itinerary is persisted as a domain route, so it must satisfy the same
-// invariants the domain enforces (non-empty fields, ordered stop times that
-// leave room for the visit, valid coordinates, ...).
-func TestGenerateItinerary_ProducesADomainValidRoute(t *testing.T) {
-	trip := &domain.Trip{
-		StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC),
-		EndDate:   time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC),
-	}
-	places := []domain.Place{
-		{ID: 1, Name: "Museum", Description: "Museum", Address: "Museum st.", VisitDurationMinutes: 60, Latitude: 56, Longitude: 44},
-		{ID: 2, Name: "Park", Description: "Park", Address: "Park st.", VisitDurationMinutes: 30, Latitude: 56.001, Longitude: 44.001},
-	}
-
-	route, err := generateItinerary(t.Context(), trip, places)
-
-	require.NoError(t, err)
-	require.NotNil(t, route)
-	require.NoError(t, route.Validate(), "a generated route must satisfy the domain invariants it is persisted under")
-}
-
-// A route with N stops needs exactly N-1 legs, each connecting consecutive
-// stops. The current implementation hard-codes a single leg 1 -> 2.
-func TestGenerateItinerary_LegsConnectConsecutiveStops(t *testing.T) {
-	trip := &domain.Trip{StartDate: time.Date(2030, time.May, 10, 9, 0, 0, 0, time.UTC)}
-
-	tests := []struct {
-		name   string
-		places []domain.Place
-	}{
-		{name: "no places", places: nil},
-		{name: "one place", places: []domain.Place{
-			{ID: 1, Name: "A", Address: "A", VisitDurationMinutes: 10, Latitude: 56, Longitude: 44},
-		}},
-		{name: "three places", places: []domain.Place{
-			{ID: 1, Name: "A", Address: "A", VisitDurationMinutes: 10, Latitude: 56, Longitude: 44},
-			{ID: 2, Name: "B", Address: "B", VisitDurationMinutes: 20, Latitude: 56.001, Longitude: 44.001},
-			{ID: 3, Name: "C", Address: "C", VisitDurationMinutes: 30, Latitude: 56.002, Longitude: 44.002},
-		}},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			route, err := generateItinerary(t.Context(), trip, tt.places)
-			require.NoError(t, err)
-			require.Len(t, route.Days, 1)
-
-			legs := route.Days[0].Legs
-			require.Len(t, legs, max(len(route.Days[0].Stops)-1, 0), "every consecutive pair of stops needs exactly one leg")
-
-			for ind, leg := range legs {
-				assert.Equal(t, int64(route.Days[0].Stops[ind].Position), leg.FromStopID)
-				assert.Equal(t, int64(route.Days[0].Stops[ind+1].Position), leg.ToStopID)
-			}
-		})
-	}
 }

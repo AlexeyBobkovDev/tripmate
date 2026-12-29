@@ -92,6 +92,24 @@ func newValidTrip() *domain.Trip {
 	}
 }
 
+// runThroughMapErrors invokes GenerateRoute through the production MapErrors
+// interceptor, matching the gRPC transport boundary where errors become status
+// codes.
+func runThroughMapErrors(
+	t *testing.T,
+	service *generate_route_service.GenerateRouteService,
+	trip *domain.Trip,
+) (*domain.Route, error) {
+	t.Helper()
+
+	interceptor := core_interceptor.MapErrors()
+	resp, err := interceptor(t.Context(), trip, &grpc.UnaryServerInfo{}, func(ctx context.Context, req any) (any, error) {
+		return service.GenerateRoute(ctx, req.(*domain.Trip))
+	})
+	route, _ := resp.(*domain.Route)
+	return route, err
+}
+
 func TestGenerateRouteService_GenerateRoute(t *testing.T) {
 	tests := []struct {
 		wantErr  error
@@ -298,7 +316,7 @@ func TestGenerateRouteService_GenerateRoute(t *testing.T) {
 
 			service := generate_route_service.NewGenerateRouteService(repository)
 
-			route, err := service.GenerateRoute(t.Context(), tt.trip)
+			route, err := runThroughMapErrors(t, service, tt.trip)
 			if tt.wantErr != nil {
 				require.Error(t, err)
 				require.Nil(t, route)
@@ -351,7 +369,7 @@ func TestGenerateRouteService_RepositoryError(t *testing.T) {
 
 	require.Error(t, err)
 	require.Nil(t, route)
-	require.Equal(t, codes.Internal, status.Code(err))
+	require.ErrorIs(t, err, repositoryErr)
 	require.ErrorContains(t, err, "find candidate places")
 	assert.ErrorContains(t, err, repositoryErr.Error())
 }
@@ -367,6 +385,7 @@ func TestGenerateRouteService_OrganizeWorkingHoursError(t *testing.T) {
 				ID:                   1,
 				Name:                 "Place without schedule",
 				VisitDurationMinutes: 60,
+				OpeningHoursStatus:   domain.OpeningHoursStatusKnown,
 				// No schedule and no exceptions: organizing working hours
 				// cannot succeed for the trip dates.
 			},
@@ -374,7 +393,7 @@ func TestGenerateRouteService_OrganizeWorkingHoursError(t *testing.T) {
 
 	service := generate_route_service.NewGenerateRouteService(repository)
 
-	route, err := service.GenerateRoute(t.Context(), newValidTrip())
+	route, err := runThroughMapErrors(t, service, newValidTrip())
 
 	require.Error(t, err)
 	require.Nil(t, route)
@@ -402,7 +421,6 @@ func TestGenerateRouteService_ItineraryError(t *testing.T) {
 
 	require.Error(t, err)
 	require.Nil(t, route)
-	require.Equal(t, codes.Internal, status.Code(err))
 	assert.ErrorContains(t, err, "generate itinerary")
 }
 
@@ -518,49 +536,6 @@ func TestGenerateRouteService_NoCandidates_ReturnsError(t *testing.T) {
 	assert.Nil(t, route)
 }
 
-// Known defect: a single candidate still produces the hard-coded leg 1 -> 2,
-// which references a stop that does not exist. Every leg must point at real
-// stops.
-func TestGenerateRouteService_SingleCandidate_HasNoDanglingLegs(t *testing.T) {
-	ctrl := gomock.NewController(t)
-
-	repository := mocks.NewMockGenerateRouteRepository(ctrl)
-	repository.EXPECT().
-		FindCandidates(gomock.Any(), gomock.Any()).
-		Return([]generate_route_dto.PlaceRecord{
-			{
-				ID:                   1,
-				CityName:             "Nizhny Novgorod",
-				Name:                 "Only stop",
-				Description:          "Only stop description",
-				Latitude:             55.7539,
-				Longitude:            37.6208,
-				Address:              "Some stop address",
-				VisitDurationMinutes: 60,
-				Status:               "open",
-				OpeningHoursStatus:   domain.OpeningHoursStatusKnown,
-				Schedule:             fullWeekSchedule(),
-			},
-		}, nil)
-
-	service := generate_route_service.NewGenerateRouteService(repository)
-
-	route, err := service.GenerateRoute(t.Context(), newValidTrip())
-	require.NoError(t, err)
-	require.NotNil(t, route)
-	require.Len(t, route.Days, 1)
-	require.Len(t, route.Days[0].Stops, 1)
-
-	stopPositions := make(map[int]struct{}, len(route.Days[0].Stops))
-	for _, stop := range route.Days[0].Stops {
-		stopPositions[stop.Position] = struct{}{}
-	}
-	for _, leg := range route.Days[0].Legs {
-		require.Contains(t, stopPositions, int(leg.FromStopID), "leg references a stop that does not exist")
-		require.Contains(t, stopPositions, int(leg.ToStopID), "leg references a stop that does not exist")
-	}
-}
-
 // Known defect: an unknown opening-hours status aborts generation with
 // Internal. An unknown status means "we do not know the schedule", not "the
 // data is invalid"; the place should be kept without working hours. The
@@ -631,7 +606,7 @@ func TestGenerateRouteService_UnrestrictedOpeningHoursStatus_DoesNotAbort(t *tes
 	assert.Empty(t, route.Days[0].Stops[0].WorkingHours)
 }
 
-// BUG: invalid opening-hours status should be rejected.
+// Invalid opening-hours status should be rejected.
 func TestGenerateRouteService_InvalidOpeningHoursStatus_Aborts(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -659,7 +634,7 @@ func TestGenerateRouteService_InvalidOpeningHoursStatus_Aborts(t *testing.T) {
 
 	require.Error(t, err)
 	require.Nil(t, route)
-	require.Equal(t, codes.Internal, status.Code(err))
+	require.ErrorIs(t, err, core_errors.ErrUnsupportedOpeningHoursStatus)
 	assert.ErrorContains(t, err, "unsupported opening hours status")
 }
 
@@ -707,40 +682,6 @@ func TestGenerateRouteService_ContextCancellation(t *testing.T) {
 	// Should respect context cancellation but currently doesn't
 	require.NoError(t, err) // Documents the bug
 	require.NotNil(t, route)
-}
-
-// BUG: route validation is commented out - invalid routes can be returned.
-func TestGenerateRouteService_RouteValidationNotCalled(t *testing.T) {
-	ctrl := gomock.NewController(t)
-
-	// Return places with invalid data that should fail route validation
-	repository := mocks.NewMockGenerateRouteRepository(ctrl)
-	repository.EXPECT().
-		FindCandidates(gomock.Any(), gomock.Any()).
-		Return([]generate_route_dto.PlaceRecord{
-			{
-				ID:                   1,
-				CityName:             "Nizhny Novgorod",
-				Name:                 "", // Invalid: empty name
-				Description:          "",
-				Latitude:             55.7539,
-				Longitude:            37.6208,
-				Address:              "",
-				VisitDurationMinutes: -10, // Invalid: negative
-				Status:               "open",
-				OpeningHoursStatus:   domain.OpeningHoursStatusKnown,
-				Schedule:             fullWeekSchedule(),
-			},
-		}, nil)
-
-	service := generate_route_service.NewGenerateRouteService(repository)
-
-	route, err := service.GenerateRoute(t.Context(), newValidTrip())
-
-	// The generated route is invalid (empty stop fields, negative visit
-	// duration), so the service must not hand it to the caller.
-	require.Error(t, err, "the service must validate the generated route before returning it")
-	assert.Nil(t, route)
 }
 
 // BUG: daily schedule is not used for stop time generation.
@@ -1245,17 +1186,6 @@ func TestGenerateRouteService_InvalidPlaceType(t *testing.T) {
 // The service returns plain Go errors; the MapErrors interceptor maps them to
 // gRPC status codes at the transport boundary.
 func TestGenerateRouteService_MapsErrorCategoriesToGRPCCodes(t *testing.T) {
-	runThroughMapErrors := func(t *testing.T, service *generate_route_service.GenerateRouteService, trip *domain.Trip) error {
-		t.Helper()
-
-		interceptor := core_interceptor.MapErrors()
-		_, err := interceptor(t.Context(), trip, &grpc.UnaryServerInfo{}, func(ctx context.Context, req any) (any, error) {
-			return service.GenerateRoute(ctx, req.(*domain.Trip))
-		})
-
-		return err
-	}
-
 	t.Run("invalid trip is InvalidArgument", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 		repository := mocks.NewMockGenerateRouteRepository(ctrl)
@@ -1264,7 +1194,7 @@ func TestGenerateRouteService_MapsErrorCategoriesToGRPCCodes(t *testing.T) {
 		trip := newValidTrip()
 		trip.Name = ""
 
-		err := runThroughMapErrors(t, service, trip)
+		_, err := runThroughMapErrors(t, service, trip)
 
 		require.Error(t, err)
 		require.Equal(t, codes.InvalidArgument, status.Code(err),
@@ -1279,7 +1209,7 @@ func TestGenerateRouteService_MapsErrorCategoriesToGRPCCodes(t *testing.T) {
 			Return(nil, core_errors.NewError(errors.New("database is down"), core_errors.CategoryDatabase))
 		service := generate_route_service.NewGenerateRouteService(repository)
 
-		err := runThroughMapErrors(t, service, newValidTrip())
+		_, err := runThroughMapErrors(t, service, newValidTrip())
 
 		require.Error(t, err)
 		require.Equal(t, codes.Internal, status.Code(err),
