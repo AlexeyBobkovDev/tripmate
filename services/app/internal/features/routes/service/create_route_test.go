@@ -210,7 +210,7 @@ func TestRoutesService_CreateRoute_GenerateRouteError(t *testing.T) {
 	mockTripsRepository.
 		EXPECT().
 		GetTrip(t.Context(), int64(1), int64(1)).
-		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1, DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"}}, nil)
+		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1, DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"}, Interests: []domain.Interest{"history"}}, nil)
 
 	returnedRoute, err := routesService.CreateRoute(t.Context(), int64(1), int64(1))
 	require.Error(t, err)
@@ -256,7 +256,7 @@ func TestRoutesService_CreateRoute_RepositoryError(t *testing.T) {
 	mockTripsRepository.
 		EXPECT().
 		GetTrip(t.Context(), int64(1), int64(1)).
-		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1, DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"}}, nil)
+		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1, DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"}, Interests: []domain.Interest{"history"}}, nil)
 
 	repoError := errRepoError
 	mockRoutesRepository.
@@ -269,10 +269,9 @@ func TestRoutesService_CreateRoute_RepositoryError(t *testing.T) {
 	assert.Nil(t, returnedRoute)
 }
 
-// Regression guard for T5: TripMate is a one-day-trip product, so a multi-day
-// response from the route generator must be rejected before anything is
-// persisted.
-func TestRoutesService_CreateRoute_RejectsMultiDayGeneratedRoute_Bug5(t *testing.T) {
+// TripMate is a one-day-trip product, so a multi-day response from the route
+// generator must be rejected before anything is persisted.
+func TestRoutesService_CreateRoute_RejectsMultiDayGeneratedRoute(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockRoutesRepository := mocks.NewMockRoutesRepository(ctrl)
 	mockTripsRepository := trips_mocks.NewMockTripsRepository(ctrl)
@@ -298,6 +297,7 @@ func TestRoutesService_CreateRoute_RejectsMultiDayGeneratedRoute_Bug5(t *testing
 			Version:   1,
 			StartDate: startDate,
 			EndDate:   startDate,
+			Interests: []domain.Interest{"history"},
 		}, nil)
 
 	// A rejected route must never reach persistence.
@@ -312,9 +312,9 @@ func TestRoutesService_CreateRoute_RejectsMultiDayGeneratedRoute_Bug5(t *testing
 	assert.Nil(t, returnedRoute)
 }
 
-// BUG(T6): a generator client that returns (nil, nil) makes the service panic
-// in routeDomainFromDTO instead of returning a descriptive error.
-func TestRoutesService_CreateRoute_RejectsNilGeneratedRoute_Bug6(t *testing.T) {
+// A generator client that returns (nil, nil) must yield a descriptive error
+// instead of a panic in routeDomainFromDTO.
+func TestRoutesService_CreateRoute_RejectsNilGeneratedRoute(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockRoutesRepository := mocks.NewMockRoutesRepository(ctrl)
 	mockTripsRepository := trips_mocks.NewMockTripsRepository(ctrl)
@@ -327,7 +327,7 @@ func TestRoutesService_CreateRoute_RejectsNilGeneratedRoute_Bug6(t *testing.T) {
 	mockTripsRepository.
 		EXPECT().
 		GetTrip(t.Context(), int64(1), int64(1)).
-		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1, DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"}}, nil)
+		Return(&domain.Trip{ID: 1, OwnerID: 1, Version: 1, DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"}, Interests: []domain.Interest{"history"}}, nil)
 
 	var (
 		returnedRoute *domain.Route
@@ -341,9 +341,9 @@ func TestRoutesService_CreateRoute_RejectsNilGeneratedRoute_Bug6(t *testing.T) {
 	assert.Nil(t, returnedRoute)
 }
 
-// BUG(T15): a generator response without days is persisted as a route with no
-// itinerary. TripMate needs exactly one generated day per trip.
-func TestRoutesService_CreateRoute_RejectsZeroDayGeneratedRoute_Bug15(t *testing.T) {
+// A generator response without days must be rejected: TripMate needs exactly
+// one generated day per trip.
+func TestRoutesService_CreateRoute_RejectsZeroDayGeneratedRoute(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockRoutesRepository := mocks.NewMockRoutesRepository(ctrl)
 	mockTripsRepository := trips_mocks.NewMockTripsRepository(ctrl)
@@ -366,6 +366,7 @@ func TestRoutesService_CreateRoute_RejectsZeroDayGeneratedRoute_Bug15(t *testing
 			Version:   1,
 			StartDate: startDate,
 			EndDate:   startDate,
+			Interests: []domain.Interest{"history"},
 		}, nil)
 
 	mockRoutesRepository.
@@ -406,6 +407,7 @@ func TestRoutesService_CreateRoute_RejectsDayWithoutStops(t *testing.T) {
 			Version:   1,
 			StartDate: startDate,
 			EndDate:   startDate,
+			Interests: []domain.Interest{"history"},
 		}, nil)
 
 	mockRoutesRepository.
@@ -452,6 +454,7 @@ func TestRoutesService_CreateRoute_RejectsDayWithoutStops_RealTrip(t *testing.T)
 			StartDate:     startDate,
 			EndDate:       startDate,
 			DailySchedule: domain.DailySchedule{StartTime: "09:00", EndTime: "18:00"},
+			Interests:     []domain.Interest{"history"},
 		}, nil)
 
 	mockRoutesRepository.
