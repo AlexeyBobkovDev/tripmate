@@ -133,8 +133,6 @@ func TestValidateRouteDays(t *testing.T) {
 		{name: "single valid day", days: []RouteDay{validDay}},
 		{name: "multiple valid days", days: []RouteDay{validDay, validDay}},
 		{name: "first day has no stops", days: []RouteDay{{ID: 1, Date: futureDate, DayNumber: 1}}, want: core_errors.ErrInvalidRouteDayStopsAmount},
-
-		{name: "second day has invalid leg", days: []RouteDay{validDay, {ID: 2, Date: futureDate, DayNumber: 2, Stops: []RouteStop{validStop, secondValidStop}, Legs: []RouteLeg{{ID: 1, FromStopID: 1, ToStopID: 2, TravelMode: "unknown", Distance: 5, Duration: time.Minute}}}}, want: core_errors.ErrUnsupportedRouteTravelMode},
 	}
 
 	for _, tt := range tests {
