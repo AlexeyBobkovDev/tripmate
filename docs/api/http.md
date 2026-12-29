@@ -53,7 +53,7 @@ sequenceDiagram
 | POST | `/users` | `201` | Validates profile, email, E.164 phone, birth date, password; hashes with Argon2id |
 | GET | `/users/{userID}` | `200` | `404` if missing/deleted |
 | PATCH | `/users/{userID}` | `200` | Partial update with `version`; `409` on conflict |
-| DELETE | `/users/{userID}` | `204` | Soft-deletes the user and their trips |
+| DELETE | `/users/{userID}` | `204` | Soft-deletes the user, their trips, and the routes of those trips |
 
 ### Trips
 
@@ -63,7 +63,7 @@ sequenceDiagram
 | GET | `/trips/{ownerID}` | `200` | All trips of the owner |
 | GET | `/trips/{ownerID}/{tripID}` | `200` | `404` if the trip is not the owner's |
 | PATCH | `/trips/{ownerID}/{tripID}` | `200` | Partial update with `version`; `409` on conflict |
-| DELETE | `/trips/{ownerID}/{tripID}` | `204` | Soft delete |
+| DELETE | `/trips/{ownerID}/{tripID}` | `204` | Soft-deletes the trip and its routes |
 
 A trip represents the planning constraints:
 
@@ -87,7 +87,7 @@ A trip represents the planning constraints:
 | POST | `/routes/{ownerID}/{tripID}` | `201` | Calls the route generator, validates and persists the itinerary |
 | GET | `/routes/{tripID}` | `200` | List routes of a trip |
 | GET | `/routes/{tripID}/{routeID}` | `200` | Full itinerary: days -> stops + legs |
-| DELETE | `/routes/{tripID}/{routeID}` | `204` | Hard delete of the route aggregate |
+| DELETE | `/routes/{tripID}/{routeID}` | `204` | Soft delete of the route |
 
 Route generation is synchronous: the request returns when the itinerary is persisted. It depends on `route_generator` being reachable - a dependency failure is reported as `500` to the client, never as a partial route.
 
