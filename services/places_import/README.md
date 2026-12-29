@@ -3,7 +3,8 @@
 `places_import` fills the `places` catalog that the route generator reads. It
 is a CLI, not a network service: one run fetches places for a city or a
 bounding box, maps them onto the TripMate domain, deduplicates them and writes
-them into the `route_generator` PostgreSQL schema.
+them into the `route_generator` PostgreSQL schema. OpenStreetMap is the base
+catalog; All The Places GeoJSON files can be imported too.
 
 The route generator only uses rows with `status = 'active'`
 (`services/route_generator/internal/features/generate-route/repository/postgres/find_candidates.go`),
@@ -39,13 +40,16 @@ values are `active`, `inactive` and `temporarily_closed`.
 
 ```
 OSM Overpass ──> osm provider ──> domain.Candidate ──> Importer ──> postgres repository
-Wikimedia API ──> wiki enricher  (description, website)
+All The Places  ──> alltheplaces provider ──> domain.Candidate ──> Importer ──> postgres repository
+Wikimedia API ──> wiki enricher  (description, website, phone)
 ```
 
 - `internal/features/places/provider/osm/` - Overpass query
-  (`BuildQuery`, `overpass.go`), tag mapping (`mapping.go`), opening hours
-  (`opening_hours.go`), ticket prices (`ticket_price.go`), Wikipedia/Wikidata
-  enrichment (`wikipedia.go`).
+  (`BuildQuery`, `overpass.go`), tag mapping (`mapping.go`, `Mapper`), opening
+  hours (`opening_hours.go`), ticket prices (`ticket_price.go`),
+  Wikipedia/Wikidata enrichment (`wikipedia.go`).
+- `internal/features/places/provider/alltheplaces/` - All The Places GeoJSON
+  provider (CC0 places and opening hours from companies' own websites).
 - `internal/features/places/provider/twogis/` - optional 2GIS enrichment
   (opening hours, phone, website).
 - `internal/features/places/service/` - orchestration, city resolution,
@@ -57,13 +61,17 @@ Wikimedia API ──> wiki enricher  (description, website)
 
 - **OpenStreetMap through Overpass** - the base catalog (`-provider osm`, the
   default). Only named objects with a mapped `tourism`, `historic`, `leisure`
-  or `amenity` tag are requested.
+  or `amenity` tag are requested (see `tagRules` in `provider/osm/mapping.go`).
 - **OpenStreetMap through a local PBF file** - `-pbf region.osm.pbf` streams a
   Geofabrik extract (`https://download.geofabrik.de/`) with bounded memory
   instead of querying Overpass. The same tag filtering and mapping applies;
   `-bbox` keeps one city of a regional file. Only nodes are imported from a
   PBF file (a way or relation has no single coordinate); the report counts the
   skipped ways and relations.
+- **All The Places** - `-atp places.geojson` reads a local All The Places
+  GeoJSON file (`https://alltheplaces.xyz`, CC0). It uses the same tag rules
+  and opening hours parser as OSM. One file is one spider, not a whole city,
+  so an unseen place never deactivates anything.
 - **Wikipedia/Wikidata** - enrichment of the OSM elements that have
   `wikipedia`/`wikidata` tags (`-wikipedia=false` disables it).
 - **2GIS** - optional enrichment (`-provider 2gis` or `all`,
@@ -132,15 +140,37 @@ Useful flags (`cmd/places_import/main.go`):
 | `-bbox s,w,n,e` | explicit bounding box, skips geocoding; also filters `-pbf` |
 | `-provider osm\|2gis\|all` | which source runs |
 | `-pbf file` | stream a local OSM PBF extract instead of Overpass |
+| `-atp file` | read a local All The Places GeoJSON file instead of Overpass |
 | `-batch N` | streamed candidates per database transaction (default 100) |
 | `-limit N` | process at most N mapped places (trial runs) |
 | `-dry-run` | no database writes |
 | `-refresh=false` | keep existing rows instead of rewriting them |
 | `-overpass URL,...` | use specific Overpass mirrors |
 | `-wikipedia=false` | disable Wikipedia/Wikidata enrichment |
+| `-language ru\|en\|local\|<code>` | output language: `name:<code>`/`description:<code>` are preferred over plain tags, and `local` uses only the plain tags (default `ru`) |
+| `-currency EUR` | currency of a free place when OSM gives none (default `RUB`) |
+| `-phone-country-code 49` | country code prepended to national phone numbers without `+`; `7` (default) keeps the Russian 8/7 expansion |
 | `-schedule 6h` | repeat the import with this interval until stopped |
 | `-cleanup-since RFC3339` | list places created and fully synced after it |
 | `-cleanup-apply` | with `-cleanup-since`: delete the listed places |
+
+## Importing another country or language
+
+The mapping is configurable without code changes. For European cities use the
+plain OSM tags (`name`, `description`), the local currency for free places and
+the city's phone country code:
+
+```bash
+make dry-run ARGS='-city "Berlin" -language local -currency EUR -phone-country-code 49'
+make import  ARGS='-city "Paris" -language local -currency EUR -phone-country-code 33'
+make import  ARGS='-city "Berlin" -language en -currency EUR'
+```
+
+With `-language en`, `name:en`/`description:en` are preferred and the generated
+fallback description is English (`"Museum in Berlin."`). With `-language local`,
+the plain `name`/`description` tags win and the fallback description is English.
+Unprefixed `wikipedia` tags use the selected language (`ru` by default, `en`
+for `local`).
 
 ## Adding a city or region
 
