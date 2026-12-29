@@ -198,7 +198,7 @@ The following diagram illustrates the relational database structure of the TripM
 
 <div align="center">
 
-<img src="app_database_diagram.png" alt="TripMate application database schema" width="100%" />
+<img src="docs/architecture/database/app_database_diagram.png" alt="TripMate application database schema" width="100%" />
 
 <sub>Application PostgreSQL — Entity Relationship Diagram</sub>
 
@@ -251,18 +251,15 @@ tripmate/
 │
 ├── docs/
 │   ├── README.md                 # Documentation index
-│   ├── tech-doc.md               # Technical design overview
-│   ├── testing.md                # Test strategy and conventions
-│   ├── operations.md             # Configuration, migrations, runbook
-│   ├── api/
-│   │   ├── http.md               # HTTP API reference
-│   │   └── grpc.md               # gRPC service contract
-│   ├── database/
-│   │   ├── app.md                # Application database schema
-│   │   └── route-generator.md    # Route-generator database schema
-│   ├── bug-audit-2026-12-12.md   # Engineering bug audit
-│   └── diagrams/
-│       └── app_database_diagram.png
+│   ├── architecture/             # System design: overview, API, database, testing, operations
+│   ├── product/                  # Bot spec, Mini App plan, quality bar, paywall, support
+│   ├── planning/                 # Business plan, strategy, launch checklist, bug audit
+│   ├── marketing/                # Marketing kit, content, channels, brand, assets
+│   ├── presentations/            # Pitch, March deck, pre-defense, demo script
+│   ├── learning/                 # Go, frontend, mock interview, MIT, reading list
+│   ├── legal/                    # Privacy policy and terms drafts
+│   ├── ru/                       # Russian translations
+│   └── tools/                    # Internal tool documentation
 │
 ├── services/
 │   │
@@ -351,13 +348,13 @@ Deep-dive documentation lives in [`docs/`](docs/README.md):
 
 | Document | Contents |
 |---|---|
-| [docs/tech-doc.md](docs/tech-doc.md) | Technical design overview |
-| [docs/api/http.md](docs/api/http.md) | HTTP API reference |
-| [docs/api/grpc.md](docs/api/grpc.md) | gRPC service contract |
-| [docs/database/app.md](docs/database/app.md) | Application database schema |
-| [docs/database/route-generator.md](docs/database/route-generator.md) | Route-generator database schema |
-| [docs/testing.md](docs/testing.md) | Test strategy and conventions |
-| [docs/operations.md](docs/operations.md) | Configuration, migrations, runbook |
+| [docs/architecture/tech-doc.md](docs/architecture/tech-doc.md) | Technical design overview |
+| [docs/architecture/api/http.md](docs/architecture/api/http.md) | HTTP API reference |
+| [docs/architecture/api/grpc.md](docs/architecture/api/grpc.md) | gRPC service contract |
+| [docs/architecture/database/app.md](docs/architecture/database/app.md) | Application database schema |
+| [docs/architecture/database/route-generator.md](docs/architecture/database/route-generator.md) | Route-generator database schema |
+| [docs/architecture/testing.md](docs/architecture/testing.md) | Test strategy and conventions |
+| [docs/architecture/operations.md](docs/architecture/operations.md) | Configuration, migrations, runbook |
 
 ---
 
