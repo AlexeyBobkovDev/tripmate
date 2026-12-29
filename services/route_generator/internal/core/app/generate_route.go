@@ -75,6 +75,7 @@ func NewApplication(ctx context.Context) (*Application, error) {
 	grpcServer := core_server.NewGRPCServer(
 		core_server.NewConfigMust(),
 		logger,
+		core_interceptor.MapErrors(),
 		core_interceptor.LoggerInterceptor(logger),
 		core_interceptor.RequestIDInterceptor(),
 		core_interceptor.TraceInterceptor(),

@@ -12,11 +12,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	core_consts "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/consts"
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/domain"
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/errors"
+	core_interceptor "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/core/transport/grpc/interceptors"
 	generate_route_dto "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/dto"
 	generate_route_service "github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/service"
 	"github.com/AlexeyBobkovDev/tripmate/services/route_generator/internal/features/generate-route/service/mocks"
@@ -496,10 +499,10 @@ func TestGenerateRouteService_GeneratedRouteUsesTripStartDate(t *testing.T) {
 	assert.Equal(t, trip.StartDate.Format(core_consts.Layout), route.Days[0].Date.Format(core_consts.Layout))
 }
 
-// BUG(T8): with zero candidate places the service happily returns a route whose
-// only day has no stops. The app then persists an empty itinerary, which is not
-// a valid route. Generation must fail instead.
-func TestGenerateRouteService_NoCandidates_ReturnsError_Bug8(t *testing.T) {
+// Known defect: with zero candidate places the service returns a route whose
+// only day has no stops, so the app persists an empty itinerary. Generation
+// must fail instead.
+func TestGenerateRouteService_NoCandidates_ReturnsError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
 	repository := mocks.NewMockGenerateRouteRepository(ctrl)
@@ -515,9 +518,10 @@ func TestGenerateRouteService_NoCandidates_ReturnsError_Bug8(t *testing.T) {
 	assert.Nil(t, route)
 }
 
-// BUG(T9): a single candidate still produces the hard-coded leg 1 -> 2, which
-// references a stop that does not exist. Every leg must point at real stops.
-func TestGenerateRouteService_SingleCandidate_HasNoDanglingLegs_Bug9(t *testing.T) {
+// Known defect: a single candidate still produces the hard-coded leg 1 -> 2,
+// which references a stop that does not exist. Every leg must point at real
+// stops.
+func TestGenerateRouteService_SingleCandidate_HasNoDanglingLegs(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
 	repository := mocks.NewMockGenerateRouteRepository(ctrl)
@@ -557,11 +561,11 @@ func TestGenerateRouteService_SingleCandidate_HasNoDanglingLegs_Bug9(t *testing.
 	}
 }
 
-// BUG(T10): an unknown opening-hours status currently aborts generation with
-// Internal. An unknown status means "we do not know the schedule", not "the data
-// is invalid"; the place should be kept without working hours.
-// Current implementation only handles "unrestricted" and "known" - "unknown" falls to default error case.
-func TestGenerateRouteService_UnknownOpeningHoursStatus_DoesNotAbort_Bug10(t *testing.T) {
+// Known defect: an unknown opening-hours status aborts generation with
+// Internal. An unknown status means "we do not know the schedule", not "the
+// data is invalid"; the place should be kept without working hours. The
+// implementation only handles "unrestricted" and "known".
+func TestGenerateRouteService_UnknownOpeningHoursStatus_DoesNotAbort(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
 	repository := mocks.NewMockGenerateRouteRepository(ctrl)
@@ -1236,4 +1240,49 @@ func TestGenerateRouteService_InvalidPlaceType(t *testing.T) {
 	assert.Equal(t, []domain.Category(nil), stop.Categories)
 	// The PlaceType is not directly accessible on RouteStop - it's only in domain.Place
 	// This test documents that invalid PlaceType is accepted without validation
+}
+
+// The service returns plain Go errors; the MapErrors interceptor maps them to
+// gRPC status codes at the transport boundary.
+func TestGenerateRouteService_MapsErrorCategoriesToGRPCCodes(t *testing.T) {
+	runThroughMapErrors := func(t *testing.T, service *generate_route_service.GenerateRouteService, trip *domain.Trip) error {
+		t.Helper()
+
+		interceptor := core_interceptor.MapErrors()
+		_, err := interceptor(t.Context(), trip, &grpc.UnaryServerInfo{}, func(ctx context.Context, req any) (any, error) {
+			return service.GenerateRoute(ctx, req.(*domain.Trip))
+		})
+
+		return err
+	}
+
+	t.Run("invalid trip is InvalidArgument", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		repository := mocks.NewMockGenerateRouteRepository(ctrl)
+		service := generate_route_service.NewGenerateRouteService(repository)
+
+		trip := newValidTrip()
+		trip.Name = ""
+
+		err := runThroughMapErrors(t, service, trip)
+
+		require.Error(t, err)
+		require.Equal(t, codes.InvalidArgument, status.Code(err),
+			"a rejected trip must be InvalidArgument, got %s: %v", status.Code(err), err)
+	})
+
+	t.Run("repository failure is Internal", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		repository := mocks.NewMockGenerateRouteRepository(ctrl)
+		repository.EXPECT().
+			FindCandidates(gomock.Any(), gomock.Any()).
+			Return(nil, core_errors.NewError(errors.New("database is down"), core_errors.CategoryDatabase))
+		service := generate_route_service.NewGenerateRouteService(repository)
+
+		err := runThroughMapErrors(t, service, newValidTrip())
+
+		require.Error(t, err)
+		require.Equal(t, codes.Internal, status.Code(err),
+			"a database failure must be Internal, got %s: %v", status.Code(err), err)
+	})
 }
