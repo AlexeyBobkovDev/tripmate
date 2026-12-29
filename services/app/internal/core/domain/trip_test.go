@@ -625,3 +625,43 @@ func TestTrip_ApplyPatchWithMealRequirementsAndTimeZone(t *testing.T) {
 	require.Equal(t, MealBreakfast, trip.MealRequirements[0].Type)
 	require.Equal(t, "Europe/Moscow", trip.TimeZone)
 }
+
+// A trip that has already started (its start date is in the past) can still be
+// loaded from the database, but any PATCH on it is rejected because
+// Trip.ApplyPatch revalidates the unchanged start date against the current
+// time. Renaming an old trip must not fail.
+func TestTrip_ApplyPatch_PastTripCanBePatched(t *testing.T) {
+	now := time.Now()
+	startDate := now.Add(-48 * time.Hour)
+
+	trip := Trip{
+		ID:               1,
+		OwnerID:          1,
+		Version:          3,
+		Name:             "Old Trip",
+		PlanningArea:     "Moscow",
+		StartCoordinates: Coordinates{Latitude: 55.7539, Longitude: 37.6208},
+		StartDate:        startDate,
+		EndDate:          startDate,
+		DailySchedule:    DailySchedule{StartTime: "09:00", EndTime: "18:00"},
+		MealRequirements: []MealRequirement{},
+		Budget:           Money{AmountMinorUnits: 1500000, Currency: "RUB"},
+		Interests:        []Interest{InterestHistory},
+		TimeZone:         "Europe/Moscow",
+		CreatedAt:        now.Add(-72 * time.Hour),
+		UpdatedAt:        now.Add(-72 * time.Hour),
+	}
+
+	newName := "Renamed Trip"
+	patch := &TripPatch{
+		OwnerID: 1,
+		Version: 3,
+		Name:    Nullable[string]{Value: &newName, Set: true},
+	}
+
+	err := trip.ApplyPatch(patch)
+
+	require.NoError(t, err, "renaming a trip that already started must succeed")
+	require.Equal(t, newName, trip.Name)
+	require.NotErrorIs(t, err, core_errors.ErrInvalidTripStartDate)
+}

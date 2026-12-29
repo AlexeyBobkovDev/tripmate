@@ -44,6 +44,19 @@ func (t *Trip) Validate() error {
 	if t == nil {
 		return core_errors.ErrNilTrip
 	}
+	if err := t.validateStartDate(); err != nil {
+		return err
+	}
+	if err := t.validateEndDate(); err != nil {
+		return err
+	}
+	if err := t.validateBase(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (t *Trip) validateBase() error {
 	if err := t.validateIdentity(); err != nil {
 		return err
 	}
@@ -75,12 +88,6 @@ func (t *Trip) validateIdentity() error {
 }
 
 func (t *Trip) validateSchedule() error {
-	if err := validateTripStartDate(t.StartDate); err != nil {
-		return err
-	}
-	if err := validateTripEndDate(t.EndDate); err != nil {
-		return err
-	}
 	if err := t.DailySchedule.Validate(); err != nil {
 		return err
 	}
@@ -91,6 +98,14 @@ func (t *Trip) validateSchedule() error {
 	}
 
 	return nil
+}
+
+func (t Trip) validateStartDate() error {
+	return validateTripStartDate(t.StartDate)
+}
+
+func (t Trip) validateEndDate() error {
+	return validateTripEndDate(t.EndDate)
 }
 
 func (t *Trip) validateTail() error {
@@ -121,6 +136,9 @@ func (t *Trip) validateTail() error {
 // ErrDifferentVersions is returned. The trip is modified only on success; on
 // error it is left unchanged.
 func (t *Trip) ApplyPatch(patch *TripPatch) error {
+	if t == nil {
+		return core_errors.ErrNilTrip
+	}
 	if err := patch.Validate(); err != nil {
 		return fmt.Errorf("validate trip patch: %w", err)
 	}
@@ -142,9 +160,15 @@ func (t *Trip) ApplyPatch(patch *TripPatch) error {
 	}
 	if patch.StartDate.Set {
 		tmp.StartDate = *patch.StartDate.Value
+		if err := tmp.validateStartDate(); err != nil {
+			return err
+		}
 	}
 	if patch.EndDate.Set {
 		tmp.EndDate = *patch.EndDate.Value
+		if err := tmp.validateEndDate(); err != nil {
+			return err
+		}
 	}
 	if patch.DailySchedule.Set {
 		tmp.DailySchedule = *patch.DailySchedule.Value
@@ -162,7 +186,7 @@ func (t *Trip) ApplyPatch(patch *TripPatch) error {
 		tmp.TimeZone = *patch.TimeZone.Value
 	}
 
-	if err := tmp.Validate(); err != nil {
+	if err := tmp.validateBase(); err != nil {
 		return fmt.Errorf("validate patched trip: %w", err)
 	}
 
