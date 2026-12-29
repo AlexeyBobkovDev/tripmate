@@ -60,7 +60,7 @@ func TestUsersRepository_DeleteUser_Integration_UserNotFound(t *testing.T) {
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 }
 
-func TestUsersRepository_DeleteUser_Integration_SoftDeletesUserTrips(t *testing.T) {
+func TestUsersRepository_DeleteUser_Integration_SoftDeletesUserTripsAndRoutes(t *testing.T) {
 	checkIfDatabaseIsDirty(t)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -93,6 +93,26 @@ func TestUsersRepository_DeleteUser_Integration_SoftDeletesUserTrips(t *testing.
 	)
 	require.NoError(t, err)
 	require.NotNil(t, otherUserTrip)
+
+	var deletedUserRouteID int64
+	require.NoError(t, usersRepository.pool.QueryRow(
+		ctx,
+		`INSERT INTO app.routes (trip_id, trip_version, status)
+		VALUES ($1, $2, 'generated')
+		RETURNING id;`,
+		deletedUserTrip.ID,
+		deletedUserTrip.Version,
+	).Scan(&deletedUserRouteID))
+
+	var otherUserRouteID int64
+	require.NoError(t, usersRepository.pool.QueryRow(
+		ctx,
+		`INSERT INTO app.routes (trip_id, trip_version, status)
+		VALUES ($1, $2, 'generated')
+		RETURNING id;`,
+		otherUserTrip.ID,
+		otherUserTrip.Version,
+	).Scan(&otherUserRouteID))
 
 	registerCleanup(t, func(ctx context.Context) error {
 		if _, err := usersRepository.pool.Exec(
@@ -165,6 +185,25 @@ func TestUsersRepository_DeleteUser_Integration_SoftDeletesUserTrips(t *testing.
 	assert.Equal(t, otherUserTrip.ID, (*otherUserTrips)[0].ID)
 	assert.Equal(t, otherUserTrip.Version, (*otherUserTrips)[0].Version)
 	assert.Nil(t, (*otherUserTrips)[0].DeletedAt)
+
+	var routeDeletedAt *time.Time
+	err = usersRepository.pool.QueryRow(
+		ctx,
+		`SELECT deleted_at FROM app.routes WHERE id=$1;`,
+		deletedUserRouteID,
+	).Scan(&routeDeletedAt)
+	require.NoError(t, err)
+	require.NotNil(t, routeDeletedAt, "DeleteUser must soft-delete the routes of the user's trips")
+	assert.False(t, routeDeletedAt.IsZero())
+
+	var otherRouteDeletedAt *time.Time
+	err = usersRepository.pool.QueryRow(
+		ctx,
+		`SELECT deleted_at FROM app.routes WHERE id=$1;`,
+		otherUserRouteID,
+	).Scan(&otherRouteDeletedAt)
+	require.NoError(t, err)
+	assert.Nil(t, otherRouteDeletedAt, "another user's route must not be soft-deleted")
 
 	otherUserAfterDelete, err := usersRepository.GetUser(ctx, otherUser.ID)
 	require.NoError(t, err)

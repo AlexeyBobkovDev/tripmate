@@ -35,13 +35,15 @@ func TestRoutesRepository_DeleteRoute_Integration_Success(t *testing.T) {
 	err = routesRepository.DeleteRoute(ctx, trip.ID, createdRoute.ID)
 	require.NoError(t, err)
 
-	var routeCounter int
+	var routeDeletedAt time.Time
+	var routeVersion int64
 	require.NoError(t, poolForIntegrationTesting.QueryRow(
 		ctx,
-		`SELECT COUNT(*) FROM app.routes WHERE id=$1;`,
+		`SELECT deleted_at, version FROM app.routes WHERE id=$1;`,
 		createdRoute.ID,
-	).Scan(&routeCounter))
-	assert.Zero(t, routeCounter)
+	).Scan(&routeDeletedAt, &routeVersion))
+	assert.False(t, routeDeletedAt.IsZero(), "DeleteRoute must soft-delete the route row")
+	assert.Equal(t, createdRoute.Version+1, routeVersion)
 
 	for _, routeDayID := range routeDayIDs {
 		var dayCounter int
@@ -50,7 +52,7 @@ func TestRoutesRepository_DeleteRoute_Integration_Success(t *testing.T) {
 			`SELECT COUNT(*) FROM app.route_days WHERE id=$1;`,
 			routeDayID,
 		).Scan(&dayCounter))
-		assert.Zero(t, dayCounter)
+		assert.NotZero(t, dayCounter, "route days stay stored with the soft-deleted route")
 
 		var stopCounter int
 		require.NoError(t, poolForIntegrationTesting.QueryRow(
@@ -58,7 +60,7 @@ func TestRoutesRepository_DeleteRoute_Integration_Success(t *testing.T) {
 			`SELECT COUNT(*) FROM app.route_stops WHERE route_day_id=$1;`,
 			routeDayID,
 		).Scan(&stopCounter))
-		assert.Zero(t, stopCounter)
+		assert.NotZero(t, stopCounter, "route stops stay stored with the soft-deleted route")
 
 		var legCounter int
 		require.NoError(t, poolForIntegrationTesting.QueryRow(
@@ -66,7 +68,7 @@ func TestRoutesRepository_DeleteRoute_Integration_Success(t *testing.T) {
 			`SELECT COUNT(*) FROM app.route_legs WHERE route_day_id=$1;`,
 			routeDayID,
 		).Scan(&legCounter))
-		assert.Zero(t, legCounter)
+		assert.NotZero(t, legCounter, "route legs stay stored with the soft-deleted route")
 	}
 
 	retrievedRoute, err := routesRepository.GetRoute(ctx, trip.ID, createdRoute.ID)
@@ -165,9 +167,21 @@ func TestRoutesRepository_DeleteRoute_Integration_TripDeleted(t *testing.T) {
 
 	require.NoError(t, tripsRepository.DeleteTrip(ctx, trip.OwnerID, trip.ID))
 
+	var routeDeletedAt time.Time
+	require.NoError(t, poolForIntegrationTesting.QueryRow(
+		ctx,
+		`SELECT deleted_at FROM app.routes WHERE id=$1;`,
+		createdRoute.ID,
+	).Scan(&routeDeletedAt))
+	assert.False(t, routeDeletedAt.IsZero(), "DeleteTrip must soft-delete the trip's routes")
+
 	retrievedRoute, err := routesRepository.GetRoute(ctx, trip.ID, createdRoute.ID)
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 	assert.Nil(t, retrievedRoute)
+
+	routes, err := routesRepository.GetRoutes(ctx, trip.ID)
+	require.NoError(t, err)
+	assert.Empty(t, routes)
 
 	require.ErrorIs(
 		t,

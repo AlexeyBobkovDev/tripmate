@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/domain"
+	core_errors "github.com/AlexeyBobkovDev/tripmate/services/app/internal/core/errors"
 	users_postgres_repository "github.com/AlexeyBobkovDev/tripmate/services/app/internal/features/users/repository/postgres"
 )
 
@@ -105,10 +106,8 @@ func TestRoutesRepository_GetRoutes_Integration_NonExistentTrip_Empty(t *testing
 	assert.Empty(t, routes)
 }
 
-// DeleteUser soft-deletes the user and their trips, but routes are only removed
-// by a trip DELETE (ON DELETE CASCADE). Route queries do not check the trip's
-// deleted_at, so a deleted account's itinerary stays readable through
-// GET /routes/{tripID} while GET /trips/{ownerID}/{tripID} returns 404.
+// DeleteUser soft-deletes the user, their trips, and the routes of those trips.
+// Route reads must not return a deleted account's itinerary.
 func TestRoutesRepository_GetRoutes_Integration_DeletedUserRoutesAreNotReturned(t *testing.T) {
 	checkIfDatabaseIsDirty(t)
 
@@ -125,10 +124,21 @@ func TestRoutesRepository_GetRoutes_Integration_DeletedUserRoutesAreNotReturned(
 
 	require.NoError(t, usersRepository.DeleteUser(ctx, trip.OwnerID))
 
+	var routeDeletedAt time.Time
+	require.NoError(t, poolForIntegrationTesting.QueryRow(
+		ctx,
+		`SELECT deleted_at FROM app.routes WHERE id=$1;`,
+		createdRoute.ID,
+	).Scan(&routeDeletedAt))
+	assert.False(t, routeDeletedAt.IsZero(), "DeleteUser must soft-delete the routes of the user's trips")
+
 	routes, err := routesRepository.GetRoutes(ctx, trip.ID)
-	if err == nil {
-		assert.Empty(t, routes, "routes of a deleted user's trip must not be returned")
-	}
+	require.NoError(t, err)
+	assert.Empty(t, routes, "routes of a deleted user's trip must not be returned")
+
+	retrievedRoute, err := routesRepository.GetRoute(ctx, trip.ID, createdRoute.ID)
+	require.ErrorIs(t, err, core_errors.ErrNotFound)
+	assert.Nil(t, retrievedRoute)
 }
 
 // TestRoutesRepository_GetRoutes_Integration_Ordering inserts days and stops in

@@ -44,6 +44,14 @@ func TestTripsRepository_DeleteTrip_Success(t *testing.T) {
 		Return(mockCommandTag, nil)
 	mockTx.
 		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteRoutesQuery,
+			tripID,
+		).
+		Return(mockCommandTag, nil)
+	mockTx.
+		EXPECT().
 		Rollback(gomock.Any()).
 		Return(nil).AnyTimes()
 	mockTx.
@@ -129,6 +137,61 @@ func TestTripsRepository_DeleteTrip_ExecError(t *testing.T) {
 	require.ErrorIs(t, err, txExecError)
 }
 
+func TestTripsRepository_DeleteTrip_RoutesUpdateError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockCommandTag := mocks.NewMockCommandTag(ctrl)
+	mockTx := mocks.NewMockTx(ctrl)
+	mockPool := mocks.NewMockPool(ctrl)
+	tripsRepository := NewTripsRepository(mockPool)
+
+	ownerID := int64(1)
+	tripID := int64(1)
+	txExecError := errors.New("update routes error")
+
+	mockPool.
+		EXPECT().
+		OpTimeout().
+		Return(5 * time.Second)
+
+	mockCommandTag.
+		EXPECT().
+		RowsAffected().
+		Return(int64(1))
+
+	mockTx.
+		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteTripQuery,
+			ownerID,
+			tripID,
+		).
+		Return(mockCommandTag, nil)
+	mockTx.
+		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteRoutesQuery,
+			tripID,
+		).
+		Return(mockCommandTag, txExecError)
+	mockTx.
+		EXPECT().
+		Rollback(gomock.Any()).
+		Return(nil).AnyTimes()
+
+	mockPool.
+		EXPECT().
+		Begin(
+			gomock.Any(),
+		).
+		Return(mockTx, nil)
+
+	err := tripsRepository.DeleteTrip(context.Background(), ownerID, tripID)
+	require.Error(t, err)
+	require.ErrorIs(t, err, txExecError)
+}
+
 func TestTripsRepository_DeleteTrip_RollbackErrorIsJoined(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockCommandTag := mocks.NewMockCommandTag(ctrl)
@@ -199,6 +262,14 @@ func TestTripsRepository_DeleteTrip_CommitError(t *testing.T) {
 			gomock.Any(),
 			deleteTripQuery,
 			ownerID,
+			tripID,
+		).
+		Return(mockCommandTag, nil)
+	mockTx.
+		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteRoutesQuery,
 			tripID,
 		).
 		Return(mockCommandTag, nil)

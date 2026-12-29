@@ -30,13 +30,17 @@ func TestTripsRepository_DeleteTrip_Integration_Success(t *testing.T) {
 
 	require.NoError(t, tripsRepository.DeleteTrip(ctx, ownerID, createdTrip.ID))
 
-	var tripCounter int
-	require.NoError(t, poolForIntegrationTesting.QueryRow(
+	var tripDeletedAt time.Time
+	var tripVersion int64
+	err = poolForIntegrationTesting.QueryRow(
 		ctx,
-		`SELECT COUNT(*) FROM app.trips WHERE id=$1;`,
+		`SELECT deleted_at, version FROM app.trips WHERE owner_id=$1 AND id=$2;`,
+		ownerID,
 		createdTrip.ID,
-	).Scan(&tripCounter))
-	assert.Zero(t, tripCounter, "DeleteTrip must remove the trip row")
+	).Scan(&tripDeletedAt, &tripVersion)
+	require.NoError(t, err)
+	assert.False(t, tripDeletedAt.IsZero(), "DeleteTrip must soft-delete the trip row")
+	assert.Equal(t, createdTrip.Version+1, tripVersion)
 
 	var mealRequirementsCounter int
 	require.NoError(t, poolForIntegrationTesting.QueryRow(
@@ -44,7 +48,11 @@ func TestTripsRepository_DeleteTrip_Integration_Success(t *testing.T) {
 		`SELECT COUNT(*) FROM app.meal_requirements WHERE trip_id=$1;`,
 		createdTrip.ID,
 	).Scan(&mealRequirementsCounter))
-	assert.Zero(t, mealRequirementsCounter, "meal requirements must be removed when the trip is deleted")
+	assert.NotZero(
+		t,
+		mealRequirementsCounter,
+		"meal requirements stay stored with the soft-deleted trip",
+	)
 
 	retrievedTrip, err := tripsRepository.GetTrip(ctx, ownerID, createdTrip.ID)
 	require.ErrorIs(t, err, core_errors.ErrNotFound)

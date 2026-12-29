@@ -50,6 +50,14 @@ func TestUsersRepository_DeleteUser_Success(t *testing.T) {
 		Return(mockCommandTag, nil)
 	mockTx.
 		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteRoutesQuery,
+			userID,
+		).
+		Return(mockCommandTag, nil)
+	mockTx.
+		EXPECT().
 		Rollback(gomock.Any()).
 		Return(nil).AnyTimes()
 	mockTx.
@@ -101,6 +109,67 @@ func TestUsersRepository_DeleteUser_TripsUpdateError(t *testing.T) {
 		Exec(
 			gomock.Any(),
 			deleteTripsQuery,
+			userID,
+		).
+		Return(mockCommandTag, txExecError)
+	mockTx.
+		EXPECT().
+		Rollback(gomock.Any()).
+		Return(nil).AnyTimes()
+
+	mockPool.
+		EXPECT().
+		Begin(
+			gomock.Any(),
+		).
+		Return(mockTx, nil)
+
+	err := usersRepository.DeleteUser(context.Background(), userID)
+	require.Error(t, err)
+	require.ErrorIs(t, err, txExecError)
+}
+
+func TestUsersRepository_DeleteUser_RoutesUpdateError(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockCommandTag := mocks.NewMockCommandTag(ctrl)
+	mockTx := mocks.NewMockTx(ctrl)
+	mockPool := mocks.NewMockPool(ctrl)
+	usersRepository := NewUsersRepository(mockPool)
+
+	userID := int64(1)
+	txExecError := errors.New("update routes error")
+
+	mockPool.
+		EXPECT().
+		OpTimeout().
+		Return(5 * time.Second)
+
+	mockCommandTag.
+		EXPECT().
+		RowsAffected().
+		Return(int64(1))
+
+	mockTx.
+		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteUserQuery,
+			userID,
+		).
+		Return(mockCommandTag, nil)
+	mockTx.
+		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteTripsQuery,
+			userID,
+		).
+		Return(mockCommandTag, nil)
+	mockTx.
+		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteRoutesQuery,
 			userID,
 		).
 		Return(mockCommandTag, txExecError)
@@ -218,6 +287,14 @@ func TestUsersRepository_DeleteUser_CommitError(t *testing.T) {
 		Exec(
 			gomock.Any(),
 			deleteTripsQuery,
+			userID,
+		).
+		Return(mockCommandTag, nil)
+	mockTx.
+		EXPECT().
+		Exec(
+			gomock.Any(),
+			deleteRoutesQuery,
 			userID,
 		).
 		Return(mockCommandTag, nil)
