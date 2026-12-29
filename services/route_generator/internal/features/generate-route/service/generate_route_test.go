@@ -573,7 +573,6 @@ func TestGenerateRouteService_UnknownOpeningHoursStatus_DoesNotAbort(t *testing.
 	assert.Empty(t, route.Days[0].Stops[0].WorkingHours)
 }
 
-// BUG: unrestricted opening-hours status should be accepted.
 func TestGenerateRouteService_UnrestrictedOpeningHoursStatus_DoesNotAbort(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
@@ -939,7 +938,6 @@ func TestGenerateRouteService_PlaceCategoriesInterestsNotUsed(t *testing.T) {
 	require.Len(t, route.Days[0].Stops, 1)
 }
 
-// BUG: exceptions in opening hours are not handled correctly.
 func TestGenerateRouteService_OpeningHoursExceptions(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
