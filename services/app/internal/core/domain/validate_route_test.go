@@ -92,6 +92,7 @@ func TestValidateRouteDays(t *testing.T) {
 		Position:             1,
 		Name:                 "Stop",
 		Description:          "Stop description",
+		Interests:            []Interest{InterestHistory},
 		Address:              "Some stop address",
 		Coordinates:          Coordinates{Latitude: 55.7539, Longitude: 37.6208},
 		WebsiteURL:           &websiteURL,

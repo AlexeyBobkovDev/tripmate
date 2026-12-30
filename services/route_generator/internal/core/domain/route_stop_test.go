@@ -30,6 +30,7 @@ func TestRouteStop_Validate(t *testing.T) {
 		Position:             1,
 		Name:                 "Stop",
 		Description:          "Stop description",
+		Interests:            []Interest{InterestHistory},
 		Address:              "Some stop address",
 		WebsiteURL:           &websiteURL,
 		VisitDurationMinutes: 60,

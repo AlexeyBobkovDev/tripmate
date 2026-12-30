@@ -72,8 +72,8 @@ func TestValidateInterests(t *testing.T) {
 		name   string
 		values []Interest
 	}{
-		{name: "nil list"},
-		{name: "empty list", values: []Interest{}},
+		{name: "nil list", want: core_errors.ErrInvalidInterest},
+		{name: "empty list", values: []Interest{}, want: core_errors.ErrInvalidInterest},
 		{name: "single supported", values: []Interest{InterestHistory}},
 		{name: "multiple supported", values: []Interest{InterestHistory, InterestNature, InterestFood, InterestArchitecture}},
 		{name: "blank interest", values: []Interest{" "}, want: core_errors.ErrInvalidInterest},

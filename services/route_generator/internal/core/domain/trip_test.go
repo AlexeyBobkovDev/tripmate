@@ -34,7 +34,7 @@ func TestTrip_Validate(t *testing.T) {
 		{name: "valid trip"},
 		{name: "start location omitted", mutate: func(trip *Trip) { trip.StartCoordinates = Coordinates{} }, wantErr: nil},
 		{name: "budget omitted", mutate: func(trip *Trip) { trip.Budget = Money{} }, wantErr: core_errors.ErrInvalidBudget},
-		{name: "empty interests allowed", mutate: func(trip *Trip) { trip.Interests = nil }},
+		{name: "empty interests rejected", mutate: func(trip *Trip) { trip.Interests = nil }, wantErr: core_errors.ErrInvalidInterest},
 
 		{name: "blank name", mutate: func(trip *Trip) { trip.Name = " \t " }, wantErr: core_errors.ErrInvalidTripName},
 		{name: "blank planning area", mutate: func(trip *Trip) { trip.PlanningArea = "  " }, wantErr: core_errors.ErrInvalidPlanningArea},

@@ -76,6 +76,9 @@ func validateCoordinates(coordinates Coordinates) error {
 }
 
 func validateInterests(interests []Interest) error {
+	if len(interests) == 0 {
+		return core_errors.ErrInvalidInterest
+	}
 	for _, interest := range interests {
 		if len([]rune(strings.TrimSpace(string(interest)))) == 0 {
 			return core_errors.ErrInvalidInterest
